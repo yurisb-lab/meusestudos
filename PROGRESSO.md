@@ -1,6 +1,6 @@
 # Progresso
 
-Passo atual: **1 (Fase 1)**, esperando o Yuri conferir o `edital.json` e aprovar o plano. Os passos estão em `ROTEIRO.md`.
+Passo atual: **1 (Fase 1)**, programada e testada. Falta publicar e usar por uma semana no celular. Depois, passo 2. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
 - [x] Cargos escolhidos (provas em dias diferentes, item 3.5.3 dos editais):
@@ -13,9 +13,10 @@ Passo atual: **1 (Fase 1)**, esperando o Yuri conferir o `edital.json` e aprovar
 ## Próximos passos
 - [ ] Passo 1: Fase 1 (base)
   - [x] `edital.json` montado com os dois cargos e comparado com o texto dos PDFs
-  - [ ] `edital.json` conferido pelo Yuri
-  - [ ] Plano aprovado
-  - [ ] App programado e testado
+  - [x] Plano aprovado pelo Yuri (25/12/2026)
+  - [x] App programado e testado no computador, em 320, 380, 768 e 1440 px
+  - [ ] Publicado (PR, merge e GitHub Pages)
+  - [ ] "Pronto quando": uma semana de estudo registrada no celular
 - [ ] Passo 2: Fase 2 (memória)
 - [ ] Passo 3: lei seca e conteúdo
 - [ ] Passo 4: provas e simulados
@@ -38,6 +39,25 @@ Passo atual: **1 (Fase 1)**, esperando o Yuri conferir o `edital.json` e aprovar
 - Edital 03/2026: Português 15, Município 5, Raciocínio Lógico 5, Informática 5 (peso 1) e Específicos 20 (peso 2), com o mesmo corte de 50%.
 - Português, Município e Raciocínio Lógico têm conteúdo idêntico nos dois editais: estudar uma vez vale para os dois.
 - Agente de Trânsito tem outras fases eliminatórias depois da prova: teste físico (15 e 16/05/2027), psicológica, saúde com toxicológico, investigação social e curso de formação.
+
+## Fase 1: como ficou
+- `index.html` tem tudo (sem biblioteca externa). Só o objeto `Dados` conhece o banco `estudos` no `IndexedDB`; a demonstração usa `estudos-demo`.
+- Disciplina e tópico têm um campo `grupo`. Itens iguais de concursos diferentes dividem o mesmo grupo: status e histórico valem para todos. `sessoes.topicoId` e `materiais.topicoIds` guardam o grupo.
+- As disciplinas ficam dentro de cada item de `concursos`; os tópicos apontam para elas por `disciplinaId`.
+- Todos os concursos marcados "no ciclo" entram na fila, não só o principal.
+- Divisão da semana: raiz quadrada de (questões × peso) × dificuldade, com pelo menos 1 bloco por disciplina. Decisão aprovada: a proporção pura deixaria as disciplinas pequenas, que também eliminam, quase sem tempo. Dá para mudar em Ajustes.
+- Importar de novo o mesmo concurso atualiza: mantém status e arquiva o que saiu do edital.
+- `sw.js` busca a versão nova a cada abertura com internet; não é preciso mudar número de versão. Os caches começam com `estudos-` e só eles são apagados.
+
+### Não testado em celular de verdade
+- Instalar na tela inicial, enviar o backup para o Drive, som e vibração na troca de etapa.
+
+### Limites conhecidos
+- Com a tela apagada ou o app fechado, o cronômetro continua contando, mas não apita.
+- Os limites do alerta (Ajustes) só passam a valer na Fase 2.
+
+## UFC (nível médio)
+- O Yuri quer também o concurso técnico-administrativo da UFC, cargos de nível médio. Em 25/12/2026 não achei edital novo; notícias falam em dezembro de 2026 ou janeiro de 2027, com 132 vagas. Conferir de novo em progep.ufc.br. Quando sair, entra por "+ Adicionar", "Edital".
 
 ## Observações
 - `edital.json` é uma lista com um item por concurso, cada um no formato da seção 3.1. O importador deve aceitar um item só ou uma lista.

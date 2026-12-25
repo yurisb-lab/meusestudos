@@ -1,0 +1,28 @@
+[
+ {
+  "id": "itaitinga-estatuto",
+  "nome": "Lei municipal nº 386, de 27 de maio de 2010",
+  "apelido": "Estatuto dos Servidores",
+  "ementa": "Dispõe sobre o Estatuto dos Servidores Públicos do Município de Itaitinga.",
+  "fonte": "https://www.itaitinga.ce.gov.br/leis.php?id=284",
+  "conferidoEm": "2026-12-25",
+  "artigos": 283,
+  "temas": [
+   "Estatuto dos Servidores Públicos do Município"
+  ],
+  "versao": "dd99a122"
+ },
+ {
+  "id": "itaitinga-lei-organica",
+  "nome": "Lei Orgânica do Município de Itaitinga",
+  "apelido": "Lei Orgânica",
+  "ementa": "A “constituição” do Município de Itaitinga.",
+  "fonte": "https://www.itaitinga.ce.gov.br/leis.php?id=84",
+  "conferidoEm": "2026-12-25",
+  "artigos": 275,
+  "temas": [
+   "Lei Orgânica da Cidade"
+  ],
+  "versao": "5fcddbb3"
+ }
+]

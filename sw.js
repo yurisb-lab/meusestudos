@@ -1,17 +1,20 @@
 /* Guarda o app para abrir sem internet e busca a versão nova sempre que houver rede.
    Os caches começam com "estudos-" porque outros apps dividem o mesmo endereço (yurisb-lab.github.io). */
-const CACHE='estudos-app-1',FONTES='estudos-fontes-1';
+const CACHE='estudos-app-1',FONTES='estudos-fontes-1',LIVROS='estudos-bibliotecas-1';
+const FSRS='https://cdn.jsdelivr.net/npm/ts-fsrs@6.0.1/dist/index.umd.js';
 const CASCA=['./','manifest.json','edital.json','icones/icone-192.png','icones/icone-512.png'];
 const RAIZ=new URL('./',self.location).href;
 
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
   await c.addAll(CASCA.map(u=>new Request(u,{cache:'reload'})));
+  /* sem a biblioteca o app abre do mesmo jeito; ela entra no cache quando der */
+  await caches.open(LIVROS).then(async l=>await l.match(FSRS)||await l.add(new Request(FSRS,{mode:'cors',credentials:'omit'}))).catch(()=>{});
   await self.skipWaiting();
 })()));
 
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith('estudos-')&&k!==CACHE&&k!==FONTES)await caches.delete(k);
+  for(const k of await caches.keys())if(k.startsWith('estudos-')&&k!==CACHE&&k!==FONTES&&k!==LIVROS)await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -53,6 +56,13 @@ self.addEventListener('fetch',e=>{
       const c=await caches.open(CACHE);
       try{const r=await fetch(req);if(r.ok&&CASCA.some(p=>new URL(p,RAIZ).href===u.href))await c.put(u.href,r.clone());return r}
       catch(err){const g=await c.match(u.href);if(g)return g;throw err}
+    })());
+    return;
+  }
+  if(u.href===FSRS){
+    e.respondWith((async()=>{
+      const c=await caches.open(LIVROS),g=await c.match(FSRS);if(g)return g;
+      const r=await fetch(req);if(r.ok)await c.put(FSRS,r.clone());return r;
     })());
     return;
   }

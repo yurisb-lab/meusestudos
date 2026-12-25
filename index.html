@@ -71,7 +71,7 @@ main{max-width:680px;margin:auto;padding:var(--e4) var(--e4) calc(110px + env(sa
 .sec>h2,.sec>header h2{font-size:1.125rem;font-weight:700}
 .sec>header{display:flex;justify-content:space-between;align-items:center;gap:var(--e3);min-height:44px}
 .sec>h2{margin-bottom:var(--e2)}
-.sec>header .b{margin-right:calc(var(--e2)*-1)}
+.sec>header .b.liso{margin-right:calc(var(--e2)*-1)}
 .lista{border-top:1.5px solid var(--linha-forte)}
 .lista>li{border-bottom:1px solid var(--linha)}
 .linha{display:flex;align-items:center;gap:var(--e3);min-height:56px;padding:var(--e2) 0;color:inherit;text-decoration:none;width:100%}
@@ -81,7 +81,7 @@ main{max-width:680px;margin:auto;padding:var(--e4) var(--e4) calc(110px + env(sa
 a.linha:hover b{text-decoration:underline;text-underline-offset:3px}
 .num{font-weight:700;white-space:nowrap}
 .nota{color:var(--tinta2);font-size:.9375rem}
-.mt1{margin-top:var(--e2)}.mt2{margin-top:var(--e4)}.mt3{margin-top:var(--e5)}
+.mt1{margin-top:var(--e2)}.mt2{margin-top:var(--e4)}.mt3{margin-top:var(--e5)}.mb3{margin-bottom:var(--e5)}
 
 /* botões */
 .b{display:inline-flex;align-items:center;justify-content:center;gap:var(--e2);min-height:48px;padding:var(--e2) var(--e4);border-radius:6px;border:1.5px solid var(--linha-forte);background:var(--campo);color:var(--tinta);font:inherit;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;text-align:center}
@@ -120,6 +120,33 @@ a.linha:hover b{text-decoration:underline;text-underline-offset:3px}
 .etapas li.feita{border-color:var(--caneta)}
 .etapas li.agora{border-image:linear-gradient(90deg,var(--caneta) var(--p,0%),var(--linha) var(--p,0%)) 1}
 .relogio{font-size:clamp(4.5rem,25vw,7rem);line-height:1;font-weight:700;font-stretch:75%;letter-spacing:-.02em;margin-top:var(--e3)}
+
+/* questões e revisão */
+.enun{white-space:pre-line;font-size:1.0625rem}
+.enun.grande{font-size:1.375rem;font-weight:600;line-height:1.35}
+.alts{margin-top:var(--e3);border-top:1.5px solid var(--linha-forte)}
+.alts li{border-bottom:1px solid var(--linha)}
+.alts li:not(:has(button)),.alts button{display:flex;align-items:flex-start;gap:var(--e3);width:100%;min-height:52px;padding:var(--e3) 0;text-align:left}
+.alts button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.alts button:hover .bolha,.alts button:active .bolha{border-color:var(--caneta);background:var(--caneta-tom)}
+.alts .certa b{color:var(--caneta)}
+.alts .errada b{color:var(--erro)}
+.alts .errada .bolha{border-color:var(--erro);color:var(--erro)}
+.notas{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--e2)}
+.notas .b{flex-direction:column;gap:2px;min-height:64px;padding:var(--e2) var(--e1)}
+.notas small{font-weight:400;font-size:.875rem}
+#como{font-size:1.125rem}#como:focus{outline:none}
+.quatro{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2)}
+.quatro label{position:relative;cursor:pointer}
+.quatro input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.quatro .op{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--linha-forte);border-radius:6px;background:var(--campo);font-weight:600}
+.quatro input:checked+.op{background:var(--caneta-tom);border-color:var(--caneta);color:var(--caneta)}
+.quatro input:focus-visible+.op{outline:3px solid var(--caneta);outline-offset:2px}
+.extra,.linha small.extra{display:flex;align-items:center;gap:6px;color:var(--erro);font-weight:600;font-size:.9375rem}
+.extra svg,.ruim svg{width:18px;height:18px}
+.alerta>svg,.alerta b{color:var(--erro)}
+.ruim th,.ruim td{color:var(--erro)}
+.ruim small{display:flex;align-items:center;gap:4px;font-weight:600}
 
 /* formulários */
 .campo{display:block;margin-top:var(--e4)}
@@ -162,7 +189,9 @@ details>.dentro{padding-bottom:var(--e4)}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:var(--e2) var(--e1);border-bottom:1px solid var(--linha);font-weight:400}
 thead th{font-weight:600;border-color:var(--linha-forte)}
-td,thead th+th{text-align:right}
+td,thead th+th{text-align:right;white-space:nowrap}
+thead th{font-size:.875rem}
+tbody th{overflow-wrap:anywhere;hyphens:auto}
 
 dialog{border:1.5px solid var(--linha-forte);border-radius:8px;background:var(--campo);color:var(--tinta);padding:var(--e5);width:min(420px,calc(100vw - 32px))}
 dialog::backdrop{background:rgb(25 12 20/.6)}
@@ -192,7 +221,7 @@ dialog h2{font-size:1.25rem;margin-bottom:var(--e2)}
 <script>
 'use strict';
 /* ============ utilidades ============ */
-const VERSAO='1.0 (Fase 1)';
+const VERSAO='2.0 (Fase 2)';
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const FUSO='America/Fortaleza';
 const $=(s,r=document)=>r.querySelector(s);
@@ -233,15 +262,17 @@ const P={
  add:'<path d="M12 5v14M5 12h14"/>',menos:'<path d="M5 12h14"/>',
  volta:'<path d="M15 5l-7 7 7 7"/>',vai:'<path d="M9 5l7 7-7 7"/>',abre:'<path d="M5 9l7 7 7-7"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>',pausa:'<path d="M8 5v14M16 5v14"/>',ok:'<path d="M5 13l4 4L19 7"/>',
- fora:'<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>'
+ fora:'<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
+ alerta:'<path d="M12 4L2.500 20h19zM12 10v4M12 17h.01"/>'
 };
 const ic=n=>new Cru(`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`);
 
 /* ============ dados: único lugar que conhece o banco ============ */
-const FORMATO=1;
-const COLECOES=['concursos','topicos','sessoes','materiais','config'];
+/* 1: fase 1. 2: questoes, tentativas e cartoes. O 'grupo' da disciplina se chama 'frente' em sessoes e 'materia' em questoes e cartoes */
+const FORMATO=2;
+const COLECOES=['concursos','topicos','sessoes','materiais','questoes','tentativas','cartoes','config'];
 const PADRAO={id:'config',concursoPrincipal:null,minutosSemana:780,duracaoBloco:50,blocosSimulado:2,divisao:null,
-  limiteAcerto:50,minimoQuestoes:10,fila:[],feitos:[],rodada:1,ultimoBackup:null};
+  limiteAcerto:50,minimoQuestoes:10,fila:[],feitos:[],rodada:1,ultimoBackup:null,errosPendentes:null};
 const Dados=(()=>{
   let db,mem,aoMudar=()=>{};
   const nome=DEMO?'estudos-demo':'estudos';
@@ -257,7 +288,7 @@ const Dados=(()=>{
     const r=indexedDB.open(nome,FORMATO);
     /* formato novo: acrescente a conversão aqui, sem apagar coleção com dados */
     r.onupgradeneeded=()=>{for(const c of COLECOES)if(!r.result.objectStoreNames.contains(c))r.result.createObjectStore(c,{keyPath:'id'})};
-    r.onerror=()=>no(r.error);
+    r.onerror=()=>no(r.error&&r.error.name==='VersionError'?new Error('Esta é uma cópia antiga do app. Conecte à internet e abra de novo.'):r.error);
     r.onblocked=()=>no(new Error('Feche as outras abas do app e abra de novo.'));
     r.onsuccess=async()=>{db=r.result;db.onversionchange=()=>{db.close();location.reload()};
       try{await carrega();ok()}catch(e){no(e)}};
@@ -363,8 +394,8 @@ function intercala(qtd){
 /* ajusta a fila à divisão atual, mantendo a ordem que o usuário deixou */
 function acertaFila(c=cfg(),fs=frentes()){
   const alvo=divisao(c,fs),falta={...alvo};let feitos=c.feitos,rodada=c.rodada;
-  for(const b of feitos)if(falta[b.frente])falta[b.frente]--;
-  let fila=c.fila.filter(b=>falta[b.frente]>0&&falta[b.frente]--);
+  for(const b of feitos)if(!b.extra&&falta[b.frente])falta[b.frente]--;
+  let fila=c.fila.filter(b=>b.extra?alvo[b.frente]:falta[b.frente]>0&&falta[b.frente]--);
   const novos=intercala(falta);
   if(!fila.length)fila=novos;else novos.forEach((b,i)=>fila.splice(Math.round((i+1)*(fila.length+1)/(novos.length+1)),0,b));
   if(!fila.length&&Object.keys(alvo).length){fila=intercala(alvo);if(feitos.length)rodada++;feitos=[]}
@@ -372,11 +403,11 @@ function acertaFila(c=cfg(),fs=frentes()){
 }
 function conclui(c,blocoId,sessaoId){
   const b=c.fila.find(x=>x.id===blocoId);if(!b)return{};
-  const n={...c,fila:c.fila.filter(x=>x!==b),feitos:[...c.feitos,{id:b.id,frente:b.frente,sessaoId}]};
+  const n={...c,fila:c.fila.filter(x=>x!==b),feitos:[...c.feitos,{id:b.id,frente:b.frente,sessaoId,...(b.extra?{extra:true}:{})}]};
   if(!n.fila.length)return{fila:intercala(divisao(c)),feitos:[],rodada:c.rodada+1};
   return{fila:n.fila,feitos:n.feitos};
 }
-const reajusta=async()=>gravaCfg(acertaFila());
+const reajusta=async()=>{await gravaCfg(acertaFila());await confereAlerta()};
 
 /* ============ cronômetro (sobrevive a fechar o app: guarda a hora de início) ============ */
 const crono=()=>Dados.pega('config','cronometro');
@@ -384,7 +415,7 @@ const decorrido=t=>t.acumulado+(t.rodando?Date.now()-t.inicio:0);
 function etapas(tipo,dur){
   if(tipo==='simulado')return[{nome:'Simulado',min:dur}];
   const a=Math.round(dur*.2),b=Math.round(dur*.4);
-  return[{nome:'Reler erros',min:a},{nome:'Teoria ou lei',min:b},{nome:'Questões',min:dur-a-b}];
+  return[{nome:'Revisão',min:a},{nome:'Teoria ou lei',min:b},{nome:'Questões',min:dur-a-b}];
 }
 function situacao(t){
   const et=etapas(t.frente==='simulado'?'simulado':'',t.duracao),s=decorrido(t)/1000;let ini=0;
@@ -422,6 +453,110 @@ function tique(){
   const e=$('.etapas li.agora');if(e&&x.p!=null)e.style.setProperty('--p',x.p+'%');
 }
 setInterval(tique,500);
+
+/* ============ revisão espaçada (FSRS) ============ */
+const FSRS_URL='https://cdn.jsdelivr.net/npm/ts-fsrs@6.0.1/dist/index.umd.js';
+const FSRS_SRI='sha384-oK8pdnNlYqK0ycQJzskAhXrNyCa3rmZy/rOTTCSAIk0qDPWvSTjwd4ReznZU5ZMt';
+let motor=null,motorVindo=null;
+function carregaMotor(){
+  if(motor)return Promise.resolve(motor);
+  return motorVindo=motorVindo||new Promise((ok,no)=>{
+    const s=document.createElement('script');s.src=FSRS_URL;s.integrity=FSRS_SRI;s.crossOrigin='anonymous';
+    /* sem passos de minutos: tudo conta em dias, e o que você errou volta amanhã */
+    s.onload=()=>{motor=FSRS.fsrs({enable_short_term:false,enable_fuzz:false});ok(motor)};
+    s.onerror=()=>{motorVindo=null;s.remove();no(new Error('Conecte à internet uma vez para o app baixar o cálculo das revisões. Depois disso funciona sem internet.'))};
+    document.head.append(s);
+  });
+}
+const NOTAS=[[1,'Errei'],[2,'Difícil'],[3,'Bom'],[4,'Fácil']];
+/* o meio-dia do dia local evita que a revisão das 22h conte como do dia seguinte */
+const meioDia=d=>new Date(utc(d)+432e5);
+function avalia(c,nota){
+  const ult=c.estadoFsrs&&c.estadoFsrs.last_review?String(c.estadoFsrs.last_review).slice(0,10):'',dia=ult>hoje()?ult:hoje();
+  const r=motor.next(c.estadoFsrs||FSRS.createEmptyCard(meioDia(dia)),meioDia(dia),nota).card;
+  return{...c,estadoFsrs:JSON.parse(JSON.stringify(r)),proximaRevisao:r.due.toISOString().slice(0,10)};
+}
+/* registrar um erro já é a primeira resposta "errei". Sem a biblioteca, marca amanhã, que é o mesmo dia que ela daria */
+async function cartaoDoErro(q){
+  const c={id:novoId(),questaoId:q.id,frente:'',verso:'',materia:q.materia,topicoId:q.topicoId,artigo:'',estadoFsrs:null,proximaRevisao:somaDias(hoje(),1),criadoEm:Date.now(),arquivado:false};
+  try{await Promise.race([carregaMotor(),new Promise((_,no)=>setTimeout(no,3000))]);return avalia(c,1)}catch(e){return c}
+}
+const cartoes=()=>Dados.todos('cartoes').filter(c=>!c.arquivado);
+const vencidos=(materia='')=>cartoes().filter(c=>c.proximaRevisao<=hoje()).sort((a,b)=>(b.materia===materia)-(a.materia===materia)||a.proximaRevisao.localeCompare(b.proximaRevisao)||a.criadoEm-b.criadoEm);
+const emDias=d=>{const n=difDias(hoje(),d);return n<=0?'hoje':n===1?'amanhã':n<30?`em ${n} dias`:`em ${fmtData(d)}`};
+
+/* ============ caderno de erros ============ */
+const MOTIVOS={naosabia:'Não sabia',confundi:'Confundi',limal:'Li errado',chutei:'Chutei'};
+const LETRAS=['A','B','C','D','E'];
+/* separa as alternativas que vieram coladas junto com a questão, uma por linha */
+function separaQuestao(txt,gabarito){
+  let ls=String(txt).replace(/\r/g,'').trim().split('\n');
+  const g=/^\s*(?:gabarito|resposta(?: correta)?)\s*:?\s*(?:letra\s*)?\(?([a-e]|certo|errado)\)?\.?\s*$/i.exec(ls[ls.length-1]);
+  if(g&&ls.length>1){ls.pop();const v=g[1].toUpperCase();if(!gabarito)gabarito=v.length>1?v[0]+v.slice(1).toLowerCase():v}
+  const re=/^\s*\(?([A-Ea-e])\s*[).:–-]\s*(\S.*)$/,ach=ls.map(l=>re.exec(l));
+  for(let i=0;i<ls.length;i++)if(ach[i]&&ach[i][1].toUpperCase()==='A'){
+    const alt=[];for(let j=i;j<ls.length;j++){const m=ach[j];
+      if(m&&m[1].toUpperCase()===LETRAS[alt.length])alt.push(m[2].trim());else if(ls[j].trim())alt[alt.length-1]+=' '+ls[j].trim()}
+    if(alt.length>1)return{enunciado:ls.slice(0,i).join('\n').trim(),alternativas:alt,gabarito};
+  }
+  return{enunciado:ls.join('\n').trim(),alternativas:[],gabarito};
+}
+const juntaQuestao=q=>[q.enunciado,...q.alternativas.map((a,i)=>`${LETRAS[i]}) ${a}`)].filter(Boolean).join('\n');
+const tentativasDe=q=>Dados.todos('tentativas').filter(t=>t.questaoId===q).sort((a,b)=>b.criadaEm-a.criadaEm);
+const tentativaMotivo=q=>tentativasDe(q).find(t=>t.motivo);
+const cartaoDaQuestao=q=>Dados.todos('cartoes').find(c=>c.questaoId===q);
+const resumo=t=>{t=String(t).replace(/\s+/g,' ').trim();return t.length>95?t.slice(0,93)+'…':t};
+const nomeMateria=(id,velho)=>{const f=id&&frente(id);return f?nomeFrente(f):velho||''};
+const bancas=()=>{const m=new Map();for(const b of[...Dados.todos('concursos'),...Dados.todos('questoes'),...Dados.todos('sessoes')])if(b.banca&&!m.has(norm(b.banca)))m.set(norm(b.banca),b.banca);return[...m.values()].sort()};
+const ultimaBanca=()=>{const s=[...Dados.todos('sessoes'),...Dados.todos('questoes')].filter(x=>x.banca).sort((a,b)=>b.criadaEm-a.criadaEm)[0];return s?s.banca:''};
+function pedidoQuestao(q){
+  const t=tentativaMotivo(q.id),r=t&&t.resposta;
+  return`Estou estudando para concurso e errei esta questão. Me ajude a entender.
+
+${[q.banca&&`Banca: ${q.banca}`,q.ano&&`Ano: ${q.ano}`,nomeMateria(q.materia,q.disciplina)&&`Disciplina: ${nomeMateria(q.materia,q.disciplina)}`,q.topico&&`Assunto: ${curto(q.topico)}`].filter(Boolean).join('\n')}
+
+${juntaQuestao(q)}
+
+${q.gabarito?`Gabarito: ${q.gabarito}`:'Não tenho o gabarito.'}${r?`\nEu marquei: ${r}`:''}${t?`\nPor que errei: ${MOTIVOS[t.motivo].toLowerCase()}`:''}
+
+1. Explique, em português simples, por que o gabarito está certo.
+2. Diga o erro de cada uma das outras alternativas.
+3. Cite a lei e o artigo, se houver. Se não tiver certeza, diga que preciso conferir na fonte oficial. Não invente.
+4. Termine com uma frase curta para eu memorizar.`;
+}
+
+/* ============ alerta de disciplina esquecida ============ */
+function numeros(l){const r={minutos:0,feitas:0,acertos:0};for(const s of l){r.minutos+=s.minutos;r.feitas+=s.feitas;r.acertos+=s.acertos}r.pct=r.feitas?Math.round(r.acertos/r.feitas*100):null;return r}
+/* nos primeiros 14 dias (do app ou do concurso) ter poucas questões ainda não é esquecimento */
+function alertas(){
+  const c=cfg(),d=hoje(),ss=Dados.todos('sessoes');if(!ss.length)return[];
+  const desde=somaDias(d,-13),primeira=ss.reduce((a,s)=>s.data<a?s.data:a,d),r=[];
+  for(const f of frentes()){
+    const ini=f.partes.map(x=>diaDe(x.c.criadoEm||0)).sort()[0],comeco=ini>primeira?ini:primeira;
+    const n=numeros(ss.filter(s=>s.frente===f.id&&s.data>=desde)),min=Math.max(0,...f.partes.map(x=>x.d.minimo||0))||c.limiteAcerto;
+    const pouco=n.feitas<c.minimoQuestoes&&difDias(comeco,d)>=14,baixo=n.feitas>0&&n.acertos/n.feitas*100<min&&(n.feitas>=c.minimoQuestoes||pouco);
+    if(pouco||baixo)r.push({f,texto:[pouco&&`${n.feitas?`só ${plural(n.feitas,'questão','questões')}`:'nenhuma questão'} em 14 dias (o mínimo é ${c.minimoQuestoes})`,baixo&&`${n.pct}% de acerto (o corte é ${min}%)`].filter(Boolean).join(' e ')});
+  }
+  return r;
+}
+/* cada disciplina em alerta ganha um bloco extra por rodada, logo depois do próximo */
+async function confereAlerta(){
+  const c=cfg(),al=new Set(alertas().map(a=>a.f.id));
+  const fila=c.fila.filter(b=>!b.extra||al.has(b.frente));
+  if(fila.length)for(const id of al)if(![...fila,...c.feitos].some(b=>b.extra&&b.frente===id)){
+    let i=fila.findIndex((b,k)=>k>0&&b.frente!==id&&fila[k-1].frente!==id);if(i<0)i=fila.length;
+    fila.splice(i,0,{id:novoId(),frente:id,extra:true});
+  }
+  if(fila.length!==c.fila.length||fila.some((b,i)=>b!==c.fila[i]))await gravaCfg({fila});
+}
+
+/* ============ sequência de dias ============ */
+function sequencia(){
+  const dias=new Set([...Dados.todos('sessoes'),...Dados.todos('tentativas')].map(x=>x.data)),h=hoje();
+  let n=0,d=dias.has(h)?h:somaDias(h,-1);while(dias.has(d)){n++;d=somaDias(d,-1)}
+  let melhor=0,k=0,ant=null;for(const x of[...dias].sort()){k=ant&&difDias(ant,x)===1?k+1:1;melhor=Math.max(melhor,k);ant=x}
+  return{n,melhor,dias};
+}
 
 /* ============ importar edital ============ */
 const PEDIDO=`Leia o edital em anexo e devolva SOMENTE um JSON, sem nenhum texto antes ou depois, neste formato:
@@ -541,17 +676,18 @@ const linhaSessao=s=>linha('sessao/'+s.id,s.disciplina,[s.topico?curto(s.topico)
 const T={};
 T.hoje=()=>{
   const c=cfg(),t=crono(),cs=concursos(),fs=frentes(),d=hoje(),w=semana();
-  const corpo=[];
+  const av=avisosHoje(),corpo=[av.antes];
   if(!cs.length)corpo.push(vazio('Comece pelo concurso','Adicione o edital e o app monta a fila de blocos: você abre e já sabe o que estudar.',
     h`${temEditalSite&&h`<button class="b pri gr" data-a="editalSite">Usar o edital que já está no app</button>`}<a class="b ${temEditalSite?'':'pri'}" href="#/adicionar">Adicionar concurso</a><a class="b" href="#/backup">Restaurar um backup</a>`));
   else if(t)corpo.push(blocoAndando(t));
   else if(c.fila.length)corpo.push(proximoBloco(c.fila[0]));
   else corpo.push(vazio('A fila está vazia','Nenhum concurso com disciplinas está no ciclo.',h`<a class="b pri" href="#/concursos">Ver concursos</a>`));
+  corpo.push(av.depois);
   if(cs.length){
-    const n=blocosSemana(c),cheias=w.minutos/c.duracaoBloco,mais=Math.max(0,Math.floor(cheias)-n);
+    const n=blocosSemana(c),cheias=w.minutos/c.duracaoBloco,mais=Math.max(0,Math.floor(cheias)-n),sq=sequencia().n;
     corpo.push(h`<section class="sec"><h2>Semana: ${fmtMin(w.minutos)} de ${fmtMin(c.minutosSemana)}</h2>
       <div class="cartela" role="img" aria-label="${Math.min(n,Math.floor(cheias))} de ${n} blocos da semana preenchidos">${Array.from({length:Math.min(n,60)},(_,i)=>bolha(cheias>=i+1?'cheia':cheias>=i+.5?'meia':'',i+1,cheias>=i+1&&i>=Math.floor(cheias)-novasBolhas))}</div>
-      <p class="nota mt1">${mais?`${plural(mais,'bloco','blocos')} além da meta. `:''}${w.feitas?`${plural(w.feitas,'questão','questões')}, ${Math.round(w.acertos/w.feitas*100)}% de acerto. `:''}Vai de ${fmtData(w.ini).slice(0,5)} a ${fmtData(w.fim).slice(0,5)}.</p></section>`);
+      <p class="nota mt1">${mais?`${plural(mais,'bloco','blocos')} além da meta. `:''}${w.feitas?`${plural(w.feitas,'questão','questões')}, ${Math.round(w.acertos/w.feitas*100)}% de acerto. `:''}Vai de ${fmtData(w.ini).slice(0,5)} a ${fmtData(w.fim).slice(0,5)}.${sq>1?` ${sq} dias seguidos de estudo.`:''}</p>${Dados.todos('sessoes').length>0&&h`<a class="b liso" style="padding-left:0" href="#/desempenho">Ver desempenho</a>`}</section>`);
     novasBolhas=0;
     const prova=cs.filter(x=>x.dataProva);
     if(prova.length)corpo.push(h`<section class="sec"><h2>Provas</h2><ul class="lista">${prova.map(x=>linha('edital/'+x.id,x.cargo||x.nome,`${diaSemana(x.dataProva)}, ${fmtData(x.dataProva)}`,faltam(x.dataProva)))}</ul></section>`);
@@ -561,7 +697,7 @@ T.hoje=()=>{
     corpo.push(h`<section class="sec"><header><h2>Feito hoje</h2><a class="b liso" href="#/sessao/nova">Registrar estudo</a></header>${hj.length?h`<ul class="lista">${hj.map(linhaSessao)}</ul>`:h`<p class="nota">Nada registrado ainda. Estudou longe do app? Registre aqui.</p>`}</section>`);
   }
   const ss=Dados.todos('sessoes'),desde=c.ultimoBackup||(ss.length?Math.min(...ss.map(s=>s.criadaEm)):null);
-  if(!DEMO&&desde&&Date.now()-desde>7*864e5)corpo.splice(1,0,h`<section class="sec aviso"><p><b>${c.ultimoBackup?`Último backup em ${fmtData(diaDe(c.ultimoBackup))}.`:'Você ainda não fez backup.'}</b> Seus dados ficam só neste aparelho.</p><a class="b mt1" href="#/backup">Fazer backup</a></section>`);
+  if(!DEMO&&desde&&Date.now()-desde>7*864e5)corpo.splice(2,0,h`<section class="sec aviso"><p><b>${c.ultimoBackup?`Último backup em ${fmtData(diaDe(c.ultimoBackup))}.`:'Você ainda não fez backup.'}</b> Seus dados ficam só neste aparelho.</p><a class="b mt1" href="#/backup">Fazer backup</a></section>`);
   return{titulo:`${diaSemana(d)[0].toUpperCase()+diaSemana(d).slice(1)}, ${fmtData(d).slice(0,5)}`,corpo};
 };
 const faixaEtapas=(et,i=-1,p=0)=>h`<ol class="etapas">${et.map((e,k)=>h`<li class="${k<i?'feita':k===i?'agora':''}" style="flex:${e.min} 1 0;--p:${p}%"${new Cru(k===i?' aria-current="step"':'')}><b>${e.min} min</b>${e.nome}</li>`)}</ol>`;
@@ -577,7 +713,7 @@ const itemMaterial=m=>h`<li class="linha"><a class="txt" style="color:inherit;te
 function proximoBloco(b){
   const c=cfg(),f=frente(b.frente),t=topicoDoBloco(b),sim=b.frente==='simulado';
   const[a,resto]=t?parteTitulo(t.titulo):['',''];
-  return h`<section class="bloco"><h2>${f.nome}</h2>${f.detalhe&&h`<p class="nota">${f.detalhe}</p>`}
+  return h`<section class="bloco"><h2>${f.nome}</h2>${f.detalhe&&h`<p class="nota">${f.detalhe}</p>`}${b.extra&&h`<p class="extra">${ic('alerta')}Bloco extra: disciplina em alerta</p>`}
     ${sim?h`<p class="topico">Resolva uma prova anterior, ou parte dela, com o tempo contado.</p>`:t?h`<p class="topico"><b>${a}</b></p>${resto&&h`<p class="nota">${resto}</p>`}`:h`<p class="topico">Esta disciplina ainda não tem tópicos.</p>`}
     ${faixaEtapas(etapas(b.frente,c.duracaoBloco))}
     <button class="b pri gr" data-a="comeca" data-id="${b.id}">${ic('play')}Começar ${c.duracaoBloco} min</button>
@@ -591,7 +727,7 @@ function blocoAndando(t){
     <p class="relogio" id="relogio" role="timer">${fim?'+'+fmtRel(x.extra):fmtRel(x.resta)}</p>
     <p>${fim?'Tempo do bloco completo. O que passar disso também conta.':h`Agora: <b>${x.et[x.i].nome}</b>`}${!t.rodando&&' (pausado)'}</p>
     ${faixaEtapas(x.et,x.i,x.p||0)}
-    ${t.frente!=='simulado'&&!fim&&x.i===0&&h`<p class="nota">Releia as questões que você errou nos últimos dias. Se ainda não houver, comece direto pela teoria.</p>`}
+    ${t.frente!=='simulado'&&!fim&&x.i===0&&h`${vencidos().length?h`<a class="b pri gr" href="#/revisar/${t.frente}">Revisar ${plural(vencidos().length,'cartão','cartões')}</a>`:h`<p class="nota">Nenhum cartão venceu. Comece direto pela teoria.</p>`}`}
     <div class="bs mt2"><button class="b" data-a="pausa">${t.rodando?h`${ic('pausa')}Pausar`:h`${ic('play')}Continuar`}</button><a class="b pri" href="#/concluir">${ic('ok')}Concluir</a></div>
     ${materiaisCurtos(q)}
     <button class="b liso mt1" data-a="descarta">Descartar este bloco</button></section>`;
@@ -602,7 +738,7 @@ T.ciclo=()=>{
   const t=crono();
   return{titulo:'Ciclo',volta:'mais',corpo:h`<p>Rodada ${c.rodada}: ${plural(c.feitos.length,'bloco feito','blocos feitos')}, ${plural(c.fila.length,'na fila','na fila')}. Bloco não feito continua aqui, sem atraso. Toque em um para mudar a ordem.</p>
     <ol class="lista mt2">${c.fila.map((b,i)=>{const f=frente(b.frente),q=topicoDoBloco(b),and=t&&t.blocoId===b.id;
-      return h`<li><details data-ciclo="${b.id}"${new Cru(cicloAberto===b.id?' open':'')}><summary>${bolha('',i+1)}<span class="txt"><b>${nomeFrente(f)}</b><small class="det">${and?'Em andamento':q?curto(q.titulo):b.frente==='simulado'?'Prova com tempo contado':'Sem tópicos'}</small></span>${ic('abre')}</summary>
+      return h`<li><details data-ciclo="${b.id}"${new Cru(cicloAberto===b.id?' open':'')}><summary>${bolha('',i+1)}<span class="txt"><b>${nomeFrente(f)}</b><small class="det">${b.extra?'Bloco extra. ':''}${and?'Em andamento':q?curto(q.titulo):b.frente==='simulado'?'Prova com tempo contado':'Sem tópicos'}</small></span>${ic('abre')}</summary>
         <div class="dentro bs"><button class="b" data-a="move" data-id="${b.id}" data-n="-1" ${new Cru(i?'':'disabled')}>Subir</button><button class="b" data-a="move" data-id="${b.id}" data-n="1" ${new Cru(i<c.fila.length-1?'':'disabled')}>Descer</button><button class="b" data-a="move" data-id="${b.id}" data-n="-999" ${new Cru(i?'':'disabled')}>Fazer agora</button><button class="b" data-a="pula" data-id="${b.id}">Pular para o fim</button></div></details></li>`})}</ol>
     ${c.feitos.length>0&&h`<section class="sec"><h2>Feitos nesta rodada</h2><ul class="lista">${[...c.feitos].reverse().map(b=>h`<li class="linha">${bolha('cheia')}<span class="txt"><b>${nomeFrente(frente(b.frente))}</b></span><button class="b" data-a="refaz" data-id="${b.id}">Refazer</button></li>`)}</ul></section>`}
     <div class="bs mt3"><a class="b" href="#/ajustes">Mudar a divisão</a><button class="b" data-a="remonta">Montar a fila de novo</button></div>`};
@@ -610,7 +746,7 @@ T.ciclo=()=>{
 T.edital=(id)=>{
   const cs=concursos();if(!cs.length)return{titulo:'Edital',corpo:vazio('Nenhum edital ainda','Aqui ficam as disciplinas e os tópicos, com o que você já viu.',h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`)};
   const c=cs.find(x=>x.id===id)||(id&&Dados.pega('concursos',id))||cs[0],ds=c.disciplinas.filter(d=>!d.arquivada),tt=topicosDe(c.id);
-  const dom=tt.filter(t=>t.status==='dominado').length,est=tt.filter(t=>t.status==='estudando').length;
+  const emAl=new Set(alertas().map(a=>a.f.id)),dom=tt.filter(t=>t.status==='dominado').length,est=tt.filter(t=>t.status==='estudando').length;
   return{titulo:'Edital',corpo:h`${cs.length>1&&h`<div class="abas">${cs.map(x=>h`<a href="#/edital/${x.id}"${new Cru(x.id===c.id?' aria-current="page"':'')}>${x.cargo||x.nome}</a>`)}</div>`}
     <p><b>${c.nome}</b></p><p class="nota">${[c.banca,c.dataProva&&`prova ${fmtData(c.dataProva)}, ${faltam(c.dataProva)}`].filter(Boolean).join(' · ')}</p>
     ${c.regrasCorte&&h`<p class="aviso mt2">${c.regrasCorte}</p>`}
@@ -618,7 +754,7 @@ T.edital=(id)=>{
     ${tt.length?h`<p class="mt3"><b>${dom}</b> ${dom===1?'dominado':'dominados'} e <b>${est}</b> em estudo, de ${tt.length} tópicos. Toque na bolinha para marcar.</p>`:''}
     ${ds.length?h`<ul class="lista mt2">${ds.map(d=>{const l=tt.filter(t=>t.disciplinaId===d.id),k='d'+d.id,q=minimoAcertos(d),feitos=l.filter(t=>t.status==='dominado').length;
       const info=[d.nQuestoes?`${plural(d.nQuestoes,'questão','questões')}, peso ${String(d.peso).replace('.',',')}`:'',q?`mínimo de ${plural(q,'acerto','acertos')}`:''].filter(Boolean).join(' · ');
-      return h`<li><details data-k="${k}"${new Cru(abertos.has(k)?' open':'')}><summary><span class="txt"><b>${d.nome}</b><small class="det">${info}</small></span><span class="num">${feitos}/${l.length}</span>${ic('abre')}</summary>
+      return h`<li><details data-k="${k}"${new Cru(abertos.has(k)?' open':'')}><summary><span class="txt"><b>${d.nome}</b><small class="det">${info}</small>${emAl.has(d.grupo)&&h`<small class="extra">${ic('alerta')}Em alerta</small>`}</span><span class="num">${feitos}/${l.length}</span>${ic('abre')}</summary>
         <div class="dentro"><ul>${l.map(t=>h`<li class="linha"><button class="marca" data-a="marca" data-id="${t.id}" aria-label="${STATUS[t.status]}. Mudar status de ${curto(t.titulo)}">${bolha(t.status)}</button><a class="txt" style="color:inherit;text-decoration:none" href="#/topico/${t.id}">${tituloTopico(t.titulo)}</a></li>`)}</ul>
         <a class="b mt1" href="#/disciplina/${c.id}/${d.id}">Editar disciplina e tópicos</a></div></details></li>`})}</ul>
       <p class="nota mt2" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center">${Object.keys(STATUS).map(s=>h`<span style="display:inline-flex;gap:6px;align-items:center">${bolha(s)}${STATUS[s]}</span>`)}</p>`
@@ -634,14 +770,130 @@ T.topico=(id)=>{
     <fieldset><legend>Como está este tópico</legend><div data-m="statusTopico" data-id="${t.id}">${trioStatus('status',t.status)}</div></fieldset>
     ${!t.arquivado&&h`<div class="bs mt2"><button class="b pri" data-a="estudaTopico" data-id="${t.id}">${ic('play')}Estudar agora</button><a class="b" href="#/sessao/nova/topico/${t.id}">Registrar estudo</a></div>`}
     <section class="sec"><header><h2>Materiais</h2><a class="b liso" href="#/material/novo/${t.grupo}">Adicionar</a></header>${ms.length?h`<ul class="lista">${ms.map(itemMaterial)}</ul>`:h`<p class="nota">Prenda aqui a apostila, o vídeo ou o link deste assunto.</p>`}</section>
+    ${(()=>{const qs=Dados.todos('questoes').filter(q=>q.topicoId===t.grupo&&!q.arquivada);return h`<section class="sec"><header><h2>Erros e cartões</h2><a class="b liso" href="#/cartao/novo/${d?d.grupo:''}/${t.grupo}">Criar cartão</a></header>${qs.length?h`<ul class="lista">${qs.map(q=>linha('questao/'+q.id,resumo(q.enunciado),etiqueta(q)))}</ul>`:h`<p class="nota">Nenhum erro anotado neste tópico.</p>`}</section>`})()}
     <section class="sec"><h2>Histórico</h2>${ss.length?h`<p>${fmtMin(ss.reduce((x,s)=>x+s.minutos,0))} de estudo${f?`, ${a} de ${plural(f,'questão certa','questões certas')} (${Math.round(a/f*100)}%)`:''}.</p><ul class="lista mt1">${ss.slice(0,20).map(s=>linha('sessao/'+s.id,fmtData(s.data),descSessao(s)))}</ul>`:h`<p class="nota">Nenhum estudo registrado neste tópico.</p>`}</section>
     <div class="bs mt3"><a class="b" href="#/topico-editar/${t.id}">Editar texto</a><button class="b" data-a="arquivaTopico" data-id="${t.id}">${t.arquivado?'Desarquivar':'Arquivar'}</button><button class="b perigo" data-a="apagaTopico" data-id="${t.id}">Apagar</button></div>`};
 };
 T['topico-editar']=id=>{const t=Dados.pega('topicos',id);if(!t)return T.sumiu();
   return{titulo:'Editar tópico',volta:'topico/'+id,form:1,corpo:h`<form data-f="topico" data-id="${id}">${campo('Texto do tópico',h`<textarea name="titulo" required>${t.titulo}</textarea>`)}<button class="b pri gr mt2">Salvar tópico</button></form>`}};
-T.questoes=()=>({titulo:'Questões',corpo:h`${vazio('Chega na Fase 3','Aqui você vai importar provas em PDF, conferir e resolver. O caderno de erros vem antes, na Fase 2.')}<p>Por enquanto, resolva as questões onde preferir e anote quantas fez e acertou ao concluir cada bloco. Isso já vai contar no seu desempenho.</p>`});
-T.revisao=()=>({titulo:'Revisão',corpo:h`${vazio('Chega na Fase 2','Cada questão errada vai virar um cartão que volta na data certa.')}<p>Até lá, use os primeiros minutos do bloco para reler o que você errou nos últimos dias.</p>`});
+/* ============ telas da fase 2 ============ */
+const filtro={materia:'',motivo:''};let limQuestoes=40,erroRasc=null,cartRasc=null,rev={},periodo=30;
+const corpoQuestao=q=>h`<div class="enun">${q.enunciado}</div>`;
+const etiqueta=q=>[q.banca,q.ano].filter(Boolean).join(' ');
+const listaMaterias=(v,velho)=>{const fs=frentes(true);return h`${!fs.some(f=>f.id===v)&&h`<option value="">${velho||'Escolha'}</option>`}${opcoes(fs.map(f=>[f.id,nomeFrente(f)]),v)}`};
+const campoTopico=(m,v,nome='topicoId')=>{const f=m&&frentes(true).find(x=>x.id===m),l=f?topicosDaFrente(f):[];return l.length?campo('Tópico',h`<select name="${nome}"><option value="">Nenhum</option>${opcoes(l.map(t=>[t.grupo,curto(t.titulo)]),v)}</select>`):''};
+const campoBanca=v=>campo('Banca',h`<input name="banca" value="${v||''}" list="bancas" autocomplete="off"><datalist id="bancas">${bancas().map(b=>h`<option value="${b}">`)}</datalist>`);
+
+T.questoes=()=>{
+  const todas=Dados.todos('questoes').sort((a,b)=>b.criadaEm-a.criadaEm),vivas=todas.filter(q=>!q.arquivada);
+  const topo=h`<a class="b pri gr" href="#/erro/nova">${ic('add')}Anotar questão que errei</a>`;
+  if(!todas.length)return{titulo:'Caderno de erros',corpo:h`${vazio('Nenhum erro anotado','Cole aqui a questão que você errou. Ela volta na Revisão até você dominar.',topo)}<p class="nota">Importar provas em PDF e resolver aqui chega na Fase 3.</p>`};
+  const mats=[...new Map(todas.map(q=>[q.materia,nomeMateria(q.materia,q.disciplina)])).entries()];
+  const l=(filtro.motivo==='arquivadas'?todas.filter(q=>q.arquivada):vivas).filter(q=>(!filtro.materia||q.materia===filtro.materia)&&(!MOTIVOS[filtro.motivo]||(tentativaMotivo(q.id)||{}).motivo===filtro.motivo));
+  return{titulo:'Caderno de erros',corpo:h`${topo}
+   <div class="duplo">${campo('Disciplina',h`<select data-m="filtraMateria">${opcoes([['','Todas'],...mats],filtro.materia)}</select>`)}${campo('Motivo',h`<select data-m="filtraMotivo">${opcoes([['','Todos'],...Object.entries(MOTIVOS),['arquivadas','Arquivadas']],filtro.motivo)}</select>`)}</div>
+   <p class="nota mt2">${plural(l.length,'questão','questões')}</p>
+   <ul class="lista mt1">${l.slice(0,limQuestoes).map(q=>{const t=tentativaMotivo(q.id),c=cartaoDaQuestao(q.id);return linha('questao/'+q.id,resumo(q.enunciado),[nomeMateria(q.materia,q.disciplina),t&&MOTIVOS[t.motivo].toLowerCase(),etiqueta(q),c&&!q.arquivada&&difDias(hoje(),c.proximaRevisao)<0?'revisão vencida':`revisão ${emDias(c.proximaRevisao)}`].filter(Boolean).join(' · '))})}</ul>
+   ${l.length>limQuestoes&&h`<button class="b mt2" data-a="maisQuestoes">Mostrar mais</button>`}`};
+};
+function gabaritada(q,resposta){
+  const nome=q.gabarito;
+  if(!q.alternativas.length)return h`<p class="mt2">Gabarito: <b>${nome||'não anotado'}</b>${resposta&&h`. Você marcou <b>${resposta}</b>`}</p>`;
+  return h`<ul class="alts">${q.alternativas.map((a,i)=>{const L=LETRAS[i],c=L===nome,m=L===resposta;return h`<li class="${c?'certa':m?'errada':''}">${bolha(c?'cheia':'',L)}<span>${a}${c&&h` <b>Gabarito${m?', você acertou':''}</b>`}${m&&!c&&h` <b>Você marcou</b>`}</span></li>`})}</ul>${!nome&&h`<p class="nota">Gabarito não anotado.</p>`}`;
+}
+T.questao=id=>{
+  const q=Dados.pega('questoes',id);if(!q)return T.sumiu();
+  const ts=tentativasDe(id),t=tentativaMotivo(id),c=cartaoDaQuestao(id);
+  return{titulo:'Questão',volta:'questoes',corpo:h`<p class="nota">${[nomeMateria(q.materia,q.disciplina),q.topico&&curto(q.topico),etiqueta(q),q.origem].filter(Boolean).join(' · ')}</p>
+   <div class="mt2">${corpoQuestao(q)}</div>${gabaritada(q,t&&t.resposta)}
+   ${t&&h`<p class="mt2">Motivo do erro: <b>${MOTIVOS[t.motivo]}</b></p>`}${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
+   <button class="b mt2" data-a="perguntaClaude" data-id="${id}">Copiar para perguntar ao Claude</button>
+   <section class="sec"><h2>Revisão</h2><p>${c&&!q.arquivada?difDias(hoje(),c.proximaRevisao)<0?h`<b>Venceu</b> em ${fmtData(c.proximaRevisao)}.`:h`Volta <b>${emDias(c.proximaRevisao)}</b> (${fmtData(c.proximaRevisao)}).`:'Fora da revisão.'}</p><ul class="lista mt1">${ts.map(x=>h`<li class="linha"><span class="txt"><b>${x.acertou?'Acertou':'Errou'}</b><small>${[fmtData(x.data),x.resposta&&`marcou ${x.resposta}`,x.inicial?'quando você anotou':(NOTAS.find(n=>n[0]===x.nota)||[])[1]].filter(Boolean).join(' · ')}</small></span></li>`)}</ul></section>
+   <div class="bs mt3"><a class="b" href="#/erro/${id}">Editar</a><button class="b" data-a="arquivaQuestao" data-id="${id}">${q.arquivada?'Desarquivar':'Arquivar'}</button><button class="b perigo" data-a="apagaQuestao" data-id="${id}">Apagar</button></div>`};
+};
+T.erro=(id)=>{
+  const nova=id==='nova',q=nova?null:Dados.pega('questoes',id);if(!nova&&!q)return T.sumiu();
+  const p=cfg().errosPendentes;
+  if(!erroRasc||erroRasc.chave!==id){const t=q&&tentativaMotivo(id);
+    erroRasc={chave:id,v:q?{texto:juntaQuestao(q),gabarito:q.gabarito,resposta:t?t.resposta:'',motivo:t?t.motivo:'',materia:q.materia,topicoId:q.topicoId,banca:q.banca,ano:q.ano||'',origem:q.origem,comentario:q.comentario}
+      :{texto:'',gabarito:'',resposta:'',motivo:'',materia:p?p.materia:'',topicoId:p?p.topicoId:'',banca:p&&p.banca||ultimaBanca(),ano:'',origem:'',comentario:''}}}
+  const v=erroRasc.v,resp=[['','Escolha'],...LETRAS.map(l=>[l,l]),['Certo','Certo'],['Errado','Errado']];
+  return{titulo:nova?'Anotar erro':'Editar questão',volta:nova?null:'questao/'+id,form:1,corpo:h`<form data-f="erro" data-id="${id}">
+   ${nova&&p&&h`<p class="aviso">${p.n===1?'Falta 1 erro':`Faltam ${p.n} erros`} do último bloco.</p>`}
+   ${campo('Questão',h`<textarea name="texto" rows="8" required placeholder="Cole o enunciado e as alternativas">${v.texto}</textarea>`,'Com cada alternativa em uma linha (A, B, C…), dá para responder tocando na letra.')}
+   <div class="duplo">${campo('Gabarito',h`<select name="gabarito">${opcoes(resp,v.gabarito)}</select>`)}${campo('Eu marquei',h`<select name="resposta">${opcoes(resp,v.resposta)}</select>`)}</div>
+   <fieldset><legend>Por que errei</legend><div class="quatro">${Object.entries(MOTIVOS).map(([k,n])=>h`<label><input type="radio" name="motivo" value="${k}" required ${new Cru(v.motivo===k?'checked':'')}><span class="op">${n}</span></label>`)}</div></fieldset>
+   ${campo('Disciplina',h`<select name="materia" data-m="materiaErro" required>${listaMaterias(v.materia,q&&q.disciplina)}</select>`)}${campoTopico(v.materia,v.topicoId)}
+   <div class="duplo">${campoBanca(v.banca)}${campo('Ano',inp('ano',v.ano,'type="number" inputmode="numeric" min="1980" max="2100"'))}</div>
+   ${campo('De onde veio',inp('origem',v.origem,'placeholder="Prova, apostila, site"'))}
+   ${campo('Comentário',h`<textarea name="comentario" placeholder="O que você precisa lembrar">${v.comentario}</textarea>`)}
+   <div id="erro" role="alert"></div><button class="b pri gr mt2">Salvar questão</button></form>`};
+};
+T.revisao=()=>{
+  const v=vencidos(),t=cartoes(),h0=hoje();
+  if(!t.length)return{titulo:'Revisão',corpo:vazio('Nenhum cartão ainda','Cada questão errada que você anotar vira um cartão e volta na data certa. Você também pode criar os seus.',h`<a class="b pri" href="#/erro/nova">Anotar questão que errei</a><a class="b" href="#/cartao/novo">Criar cartão</a>`)};
+  const dias=Array.from({length:7},(_,i)=>somaDias(h0,i+1)).map(d=>[d,t.filter(c=>c.proximaRevisao===d).length]).filter(x=>x[1]);
+  return{titulo:'Revisão',corpo:h`<section class="bloco"><h2>${v.length?`${plural(v.length,'cartão venceu','cartões venceram')}`:'Revisão em dia'}</h2><p class="topico">${v.length?'Responda de memória antes de ver a resposta.':'Nada para revisar hoje.'}</p>${v.length>0&&h`<a class="b pri gr mt2" href="#/revisar">Revisar agora</a>`}</section>
+   ${dias.length>0&&h`<section class="sec"><h2>Próximos dias</h2><ul class="lista">${dias.map(([d,n])=>h`<li class="linha"><span class="txt">${difDias(h0,d)===1?'Amanhã':`${diaSemana(d)[0].toUpperCase()+diaSemana(d).slice(1)}, ${fmtData(d).slice(0,5)}`}</span><span class="num">${plural(n,'cartão','cartões')}</span></li>`)}</ul></section>`}
+   <div class="bs mt3"><a class="b" href="#/cartao/novo">${ic('add')}Criar cartão</a><a class="b" href="#/cartoes">Ver todos (${t.length})</a></div>`};
+};
+T.cartoes=()=>{const l=Dados.todos('cartoes').sort((a,b)=>!!a.arquivado-!!b.arquivado||a.proximaRevisao.localeCompare(b.proximaRevisao));
+  return{titulo:'Cartões',volta:'revisao',corpo:l.length?h`<ul class="lista">${l.map(c=>{const q=c.questaoId&&Dados.pega('questoes',c.questaoId);return linha(q?'questao/'+q.id:'cartao/'+c.id,resumo(q?q.enunciado:c.frente),[nomeMateria(c.materia),q?'erro':'cartão seu',c.arquivado?'arquivado':emDias(c.proximaRevisao)].filter(Boolean).join(' · '))})}</ul>`:vazio('Nenhum cartão','Os cartões nascem das questões que você anota.',h`<a class="b pri" href="#/cartao/novo">Criar cartão</a>`)}};
+T.cartao=(id,m,g)=>{
+  const novo=id==='novo',c=novo?null:Dados.pega('cartoes',id);if(!novo&&!c)return T.sumiu();
+  if(!cartRasc||cartRasc.chave!==id)cartRasc={chave:id,v:c?{...c}:{frente:'',verso:'',materia:m||'',topicoId:g||'',artigo:''}};const v=cartRasc.v;
+  return{titulo:novo?'Novo cartão':'Cartão',volta:novo?null:'cartoes',form:1,corpo:h`<form data-f="cartao" data-id="${id}">
+   ${campo('Pergunta',h`<textarea name="frente" required>${v.frente}</textarea>`)}${campo('Resposta',h`<textarea name="verso" required>${v.verso}</textarea>`)}
+   ${campo('Disciplina',h`<select name="materia" data-m="materiaCartao">${listaMaterias(v.materia)}</select>`)}${campoTopico(v.materia,v.topicoId)}
+   ${campo('Lei e artigo',inp('artigo',v.artigo,'placeholder="Se houver"'))}
+   <button class="b pri gr mt2">Salvar cartão</button></form>
+   ${c&&h`<p class="nota mt3">Próxima revisão: ${emDias(c.proximaRevisao)}.</p><div class="bs mt1"><button class="b" data-a="arquivaCartao" data-id="${id}">${c.arquivado?'Desarquivar':'Arquivar'}</button><button class="b perigo" data-a="apagaCartao" data-id="${id}">Apagar</button></div>`}`};
+};
+T.revisar=(materia='')=>{
+  const base={titulo:'Revisar',volta:null,form:1};
+  if(!motor){if(!rev.falha)carregaMotor().then(()=>rota()[0]==='revisar'&&desenha()).catch(e=>{rev.falha=e.message;if(rota()[0]==='revisar')desenha()});
+    return{...base,corpo:rev.falha?vazio('Não deu para começar',rev.falha,h`<button class="b pri" data-a="tentaMotor">Tentar de novo</button>`):h`<p class="nota">Preparando a revisão…</p>`}}
+  const l=vencidos(materia),feitas=rev.feitas||0,desfaz=rev.antes&&h`<button class="b liso mt2" data-a="desfazNota">Desfazer a última resposta</button>`;
+  if(!l.length)return{...base,corpo:h`${vazio(feitas?'Revisão completa':'Nada venceu hoje',feitas?`Você revisou ${plural(feitas,'cartão','cartões')}.`:'Os cartões voltam na data certa.',h`<a class="b pri" href="#/hoje">${crono()?'Voltar ao bloco':'Ir para Hoje'}</a>`)}${desfaz}`};
+  const c=l[0],q=c.questaoId&&Dados.pega('questoes',c.questaoId);if(rev.id!==c.id){rev.id=c.id;rev.virado=false;rev.resposta=''}
+  const comLetra=q&&q.gabarito,ops=q?(q.alternativas.length?LETRAS.slice(0,q.alternativas.length):comLetra?(LETRAS.includes(q.gabarito)?LETRAS:['Certo','Errado']):[]):[];
+  const frenteC=q?h`${corpoQuestao(q)}`:h`<div class="enun grande">${c.frente}</div>`;
+  const errou=rev.resposta&&q&&q.gabarito&&rev.resposta!==q.gabarito;
+  return{...base,titulo:`Revisar: ${feitas+1} de ${feitas+l.length}`,corpo:h`<p class="nota">${[nomeMateria(c.materia,q&&q.disciplina),q&&etiqueta(q)].filter(Boolean).join(' · ')}</p><div class="mt2">${frenteC}</div>
+   ${!rev.virado?h`${ops.length>0&&h`<ul class="alts">${ops.map((L,i)=>h`<li><button data-a="responde" data-n="${L}">${bolha('',L.length>1?L[0]:L)}<span>${q.alternativas[i]||(L.length>1?L:`Letra ${L}`)}</span></button></li>`)}</ul>`}<button class="b ${ops.length?'':'pri gr'} mt2" data-a="vira">Mostrar resposta</button>`
+   :h`${q?gabaritada(q,rev.resposta):h`<div class="aviso mt2 enun">${c.verso}</div>${c.artigo&&h`<p class="nota mt1">${c.artigo}</p>`}`}
+     ${q&&q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
+     <h2 class="mt3" id="como" tabindex="-1">${errou?'Você errou. Como foi?':'Como foi lembrar?'}</h2>
+     <div class="notas mt1">${NOTAS.map(([n,t])=>{const d=avalia(c,n).proximaRevisao,k=difDias(hoje(),d);return h`<button class="b${errou&&n===1?' pri':''}" data-a="nota" data-n="${n}"><b>${t}</b><small>${k===1?'1 dia':k<60?`${k} dias`:`${Math.round(k/30)} meses`}</small></button>`})}</div>
+     ${q&&h`<button class="b liso mt2" data-a="perguntaClaude" data-id="${q.id}">Copiar para perguntar ao Claude</button>`}`}${desfaz}`};
+};
+T.desempenho=()=>{
+  const ss=Dados.todos('sessoes'),sq=sequencia(),h0=hoje();
+  if(!ss.length)return{titulo:'Desempenho',volta:'mais',corpo:vazio('Ainda sem números','Conclua blocos e anote questões e acertos. O resumo aparece aqui.',h`<a class="b pri" href="#/hoje">Ir para Hoje</a>`)};
+  const l=periodo?ss.filter(s=>s.data>somaDias(h0,-periodo)):ss,t=numeros(l),al=new Map(alertas().map(a=>[a.f.id,a]));
+  const grupo=(k,n)=>{const m=new Map();for(const s of l){const c=k(s);if(c==null)continue;const x=m.get(c)||{c,nome:n(s),l:[]};x.l.push(s);m.set(c,x)}return[...m.values()].map(x=>({...x,...numeros(x.l)}))};
+  const pct=x=>x.pct==null?'sem questões':h`${x.pct}%`,tab=(cab,ls)=>h`<table><thead><tr><th scope="col">${cab}</th><th scope="col">Horas</th><th scope="col">Questões</th><th scope="col">Acerto</th></tr></thead><tbody>${ls}</tbody></table>`;
+  const tr=x=>h`<tr class="${al.has(x.c)?'ruim':''}"><th scope="row">${x.nome}${al.has(x.c)&&h`<small>${ic('alerta')}em alerta</small>`}</th><td>${fmtMin(x.minutos)}</td><td>${x.feitas}</td><td>${x.pct==null?'–':x.pct+'%'}</td></tr>`;
+  const ds=grupo(s=>s.frente,s=>nomeMateria(s.frente,s.disciplina)).sort((a,b)=>b.minutos-a.minutos);
+  for(const f of frentes())if(!ds.some(d=>d.c===f.id))ds.push({c:f.id,nome:nomeFrente(f),minutos:0,feitas:0,pct:null});
+  const tp=grupo(s=>s.topicoId||null,s=>s.topico),fracos=tp.filter(x=>x.feitas).sort((a,b)=>a.pct-b.pct||b.feitas-a.feitas).slice(0,10),bs=grupo(s=>s.feitas?norm(s.banca)||'':null,s=>s.banca||'Não informada').sort((a,b)=>b.feitas-a.feitas);
+  return{titulo:'Desempenho',volta:'mais',corpo:h`<h2 style="font-size:1.125rem">${sq.n?`${plural(sq.n,'dia seguido','dias seguidos')} de estudo`:'Nenhum dia seguido agora'}</h2>
+   <div class="cartela" role="img" aria-label="Dias com estudo nas últimas duas semanas">${Array.from({length:14},(_,i)=>somaDias(h0,i-13)).map(d=>bolha(sq.dias.has(d)?'cheia':'',+d.slice(8)))}</div>
+   <p class="nota mt1">Últimos 14 dias. Seu recorde é de ${plural(sq.melhor,'dia','dias')}. Dia de revisão também conta.</p>
+   <div class="trio mt3" role="group" aria-label="Período">${[[14,'14 dias'],[30,'30 dias'],[0,'Tudo']].map(([n,r])=>h`<label><input type="radio" name="per" data-m="periodo" value="${n}" ${new Cru(n===periodo?'checked':'')}><span class="op" style="min-height:48px">${r}</span></label>`)}</div>
+   ${l.length?h`<p class="mt2"><b>${fmtMin(t.minutos)}</b> de estudo, <b>${plural(t.feitas,'questão','questões')}</b>${t.feitas?h`, <b>${t.pct}%</b> de acerto`:''}.</p>`:h`<p class="mt2">Nenhum estudo neste período.</p>`}
+   <section class="sec"><h2>Por disciplina</h2>${tab('Disciplina',ds.map(tr))}</section>
+   ${fracos.length>0&&h`<section class="sec"><h2>Tópicos com menos acerto</h2><ul class="lista">${fracos.map(x=>{const y=topicoDoGrupo(x.c);return y?linha('topico/'+y.id,curto(x.nome),`${x.acertos} de ${plural(x.feitas,'questão','questões')} · ${fmtMin(x.minutos)}`,x.pct+'%'):h`<li class="linha"><span class="txt"><b>${curto(x.nome)}</b></span><span class="num">${x.pct}%</span></li>`})}</ul></section>`}
+   ${bs.length>0&&h`<section class="sec"><h2>Por banca</h2>${tab('Banca',bs.map(tr))}</section>`}`};
+};
+function avisosHoje(){
+  const c=cfg(),p=c.errosPendentes,v=vencidos().length,al=alertas(),r=[];
+  if(p)r.push(h`<section class="aviso mb3"><p><b>Você errou ${plural(p.n,'questão','questões')}${p.nome?` em ${p.nome}`:''}.</b> Anote enquanto está fresco: ${p.n===1?'ela volta':'elas voltam'} na revisão.</p><div class="bs mt1"><a class="b pri" href="#/erro/nova">Anotar erro</a><button class="b" data-a="dispensaErros">Agora não</button></div></section>`);
+  return{antes:r,depois:[v>0&&!(crono()&&situacao(crono()).i===0&&crono().frente!=='simulado')&&h`<section class="sec"><header><h2>${plural(v,'revisão vencida','revisões vencidas')}</h2><a class="b" href="#/revisar">Revisar</a></header></section>`,
+    al.length>0&&h`<section class="sec"><h2>Disciplinas em alerta</h2><ul class="lista">${al.map(a=>h`<li class="linha alerta">${ic('alerta')}<span class="txt"><b>${nomeFrente(a.f)}</b><small>${a.texto}</small></span></li>`)}</ul><p class="nota mt1">Cada uma ganhou um bloco extra nesta rodada.</p></section>`]};
+}
 T.mais=()=>{const c=cfg();return{titulo:'Mais',corpo:h`<ul class="lista">
+  ${linha('desempenho','Desempenho','Horas, acertos e dias seguidos')}
   ${linha('ciclo','Ciclo','Ver e reordenar a fila de blocos',c.fila.length||'')}
   ${linha('sessoes','Estudos registrados','Corrigir ou apagar um registro',Dados.todos('sessoes').length||'')}
   ${linha('concursos','Concursos','Principal, ciclo, editar e arquivar',Dados.todos('concursos').length||'')}
@@ -653,6 +905,8 @@ T.adicionar=()=>({titulo:'Adicionar',volta:'',corpo:h`<ul class="lista">
   ${linha('importar','Edital','Colar a leitura feita pelo Claude')}
   ${linha('concurso/novo','Concurso à mão','Nome, cargo, data e disciplinas')}
   ${linha('material/novo','Apostila, vídeo ou link','Fica preso aos tópicos')}
+  ${linha('erro/nova','Questão que errei','Vai para o caderno e volta na revisão')}
+  ${linha('cartao/novo','Cartão de revisão','Pergunta e resposta suas')}
   ${linha('sessao/nova','Estudo já feito','Minutos, questões e acertos')}</ul>`});
 T.importar=(cid)=>{const c=cid&&Dados.pega('concursos',cid);
   return{titulo:'Colar edital',volta:c?'edital/'+cid:'adicionar',form:1,corpo:h`${c&&h`<p>Este edital vai para <b>${c.cargo||c.nome}</b>.</p>`}
@@ -738,6 +992,7 @@ function formSessao(s,op={}){
    ${campo('Disciplina',h`<select name="frente" data-m="frenteSessao" required>${!f&&h`<option value="">${s.id?`${s.disciplina} (apagada)`:'Escolha'}</option>`}${opcoes(fs.map(x=>[x.id,nomeFrente(x)]),s.frente)}</select>`)}
    ${lt.length?campo('Tópico',h`<select name="topicoId" data-m="topicoSessao"><option value="">Vários ou nenhum</option>${opcoes(lt.map(x=>[x.grupo,curto(x.titulo)]),s.topicoId)}</select>`):''}
    <div class="triplo">${campo('Minutos',inp('minutos',s.minutos,'type="number" inputmode="numeric" min="1" max="900" required'))}${campo('Questões',inp('feitas',s.feitas||'','type="number" inputmode="numeric" min="0" max="999" placeholder="0"'))}${campo('Acertos',inp('acertos',s.acertos||'','type="number" inputmode="numeric" min="0" max="999" placeholder="0"'))}</div>
+   ${campoBanca(s.banca)}
    ${t&&!s.id&&h`<fieldset><legend>Como ficou este tópico</legend>${trioStatus('status',t.status==='nao'?'estudando':t.status)}</fieldset>`}
    ${!op.crono&&campo('Dia',inp('data',s.data,`type="date" max="${hoje()}" required`))}
    ${bl&&h`<label class="opc mt1"><input type="checkbox" name="contaBloco" value="${bl.id}" checked>Contar como o próximo bloco desta disciplina no ciclo</label>`}
@@ -751,7 +1006,7 @@ T.sessao=(id,x,tid)=>{
       const b=x&&x!=='topico'&&cfg().fila.find(y=>y.id===x),t=tid&&Dados.pega('topicos',tid);let fr='',tp='';
       if(b){fr=b.frente;const q=topicoDoBloco(b);tp=q?q.grupo:''}
       if(t){const d=Dados.pega('concursos',t.concursoId).disciplinas.find(y=>y.id===t.disciplinaId);fr=d?d.grupo:'';tp=t.grupo}
-      sessRasc={chave,blocoId:b?b.id:null,s:{frente:fr,topicoId:tp,minutos:b?cfg().duracaoBloco:'',feitas:'',acertos:'',data:hoje()}};
+      sessRasc={chave,blocoId:b?b.id:null,s:{frente:fr,topicoId:tp,minutos:b?cfg().duracaoBloco:'',feitas:'',acertos:'',banca:ultimaBanca(),data:hoje()}};
     }
     return{titulo:'Registrar estudo',volta:null,form:1,corpo:formSessao(sessRasc.s,{blocoId:sessRasc.blocoId})};
   }
@@ -763,7 +1018,7 @@ T.concluir=()=>{
   const t=crono();if(!t)return T.hoje();
   if(!sessRasc||sessRasc.chave!=='crono'){
     const m=Math.max(1,Math.round(decorrido(t)/6e4)),longo=m>Math.max(180,t.duracao*2);
-    sessRasc={chave:'crono',nota:longo?`O cronômetro marcou ${fmtMin(m)}. Parece que ficou ligado, então sugeri a duração do bloco. Corrija se precisar.`:'',s:{frente:t.frente,topicoId:t.topico,minutos:longo?t.duracao:m,feitas:'',acertos:'',data:diaDe(t.inicioReal||t.inicio)}};
+    sessRasc={chave:'crono',nota:longo?`O cronômetro marcou ${fmtMin(m)}. Parece que ficou ligado, então sugeri a duração do bloco. Corrija se precisar.`:'',s:{frente:t.frente,topicoId:t.topico,minutos:longo?t.duracao:m,feitas:'',acertos:'',banca:ultimaBanca(),data:diaDe(t.inicioReal||t.inicio)}};
   }
   return{titulo:'Concluir bloco',volta:'hoje',form:1,corpo:formSessao(sessRasc.s,{blocoId:t.blocoId,crono:1,nota:sessRasc.nota})};
 };
@@ -780,20 +1035,20 @@ T.ajustes=()=>{
     <p class="mt1">Total: <b>${plural(n,'bloco','blocos')}</b>, ${fmtMin(n*c.duracaoBloco)}.${n>blocosSemana(c)?` Passa ${plural(n-blocosSemana(c),'bloco','blocos')} da meta: a rodada leva mais de uma semana.`:''}</p>
     ${c.divisao&&h`<button class="b mt1" data-a="divideAuto">Voltar ao cálculo automático</button>`}</section>`:''}
    ${concursos().length?h`<section class="sec"><h2>Data das provas</h2>${concursos().map(x=>campo(x.cargo||x.nome,h`<input type="date" data-c="prova" data-id="${x.id}" value="${x.dataProva}">`))}</section>`:''}
-   <section class="sec"><h2>Limites do alerta</h2><p class="nota">Vão avisar quando uma disciplina ficar para trás. O alerta chega na Fase 2.</p>
+   <section class="sec"><h2>Limites do alerta</h2><p class="nota">Vão avisar quando uma disciplina ficar para trás. Ela ganha um bloco extra na rodada. Se o edital exigir nota mínima, vale a do edital.</p>
    <div class="duplo">${campo('Acerto mínimo (%)',h`<input type="number" inputmode="numeric" min="0" max="100" data-c="limiteAcerto" value="${c.limiteAcerto}">`)}${campo('Questões em 14 dias',h`<input type="number" inputmode="numeric" min="0" max="500" data-c="minimoQuestoes" value="${c.minimoQuestoes}">`)}</div></section>
    <p class="nota mt3">As mudanças são salvas na hora.</p>`};
 };
 T.backup=()=>{
   const c=cfg(),n=k=>Dados.todos(k).length;
-  if(restaura){const r=restaura.dados,q=[['concursos','Concursos'],['topicos','Tópicos'],['sessoes','Estudos registrados'],['materiais','Materiais']];
+  if(restaura){const r=restaura.dados,q=[['concursos','Concursos'],['topicos','Tópicos'],['sessoes','Estudos registrados'],['materiais','Materiais'],['questoes','Questões erradas'],['cartoes','Cartões']];
     return{titulo:'Restaurar',volta:'mais',form:1,corpo:h`<p>Backup de <b>${restaura.geradoEm?new Date(restaura.geradoEm).toLocaleString('pt-BR',{timeZone:FUSO,dateStyle:'short',timeStyle:'short'}):'data desconhecida'}</b>.</p>
      <table class="mt2"><thead><tr><th scope="col">O que muda</th><th scope="col">Agora</th><th scope="col">Backup</th></tr></thead><tbody>${q.map(([k,t])=>h`<tr><th scope="row">${t}</th><td>${n(k)}</td><td>${r[k].length}</td></tr>`)}</tbody></table>
      <p class="aviso mt2">Tudo o que está no app agora será <b>substituído</b> pelo backup.${n('sessoes')>r.sessoes.length?' O app tem mais estudos registrados do que o arquivo.':''}</p>
      <div class="bs mt2"><button class="b" data-a="cancelaRest">Cancelar</button><button class="b perigo" data-a="confirmaRest">Substituir pelos dados do backup</button></div>`}}
   return{titulo:'Backup',volta:'mais',corpo:h`<p>${c.ultimoBackup?h`Último backup em <b>${fmtData(diaDe(c.ultimoBackup))}</b>.`:'Você ainda não fez backup.'} Os dados ficam só neste aparelho: se ele quebrar ou o navegador for limpo, só o arquivo salva seu histórico.</p>
    <div class="bs mt2">${navigator.share&&h`<button class="b pri" data-a="compartilha">Enviar para o Drive</button>`}<button class="b ${navigator.share?'':'pri'}" data-a="baixa">Baixar arquivo</button></div>
-   <p class="nota mt1">Faça uma vez por semana. O arquivo leva concursos, tópicos, estudos, materiais e ajustes. PDF não entra: o app guarda só o link.</p>
+   <p class="nota mt1">Faça uma vez por semana. O arquivo leva concursos, tópicos, estudos, erros, cartões, materiais e ajustes. PDF não entra: o app guarda só o link.</p>
    <section class="sec"><h2>Restaurar</h2><p>Escolha um arquivo de backup. Você confere antes de substituir.</p><label class="campo"><span>Arquivo de backup</span><input type="file" data-m="arquivo" accept=".json,.txt,application/json,text/plain"></label><div id="erro" role="alert"></div></section>
    <section class="sec"><h2>Proteção neste aparelho</h2><p id="persist" class="nota">Verificando…</p></section>`};
 };
@@ -802,7 +1057,7 @@ T.sumiu=()=>({titulo:'Não encontrado',volta:'hoje',corpo:vazio('Este item não 
 const rota=()=>location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
 const vai=r=>{if(location.hash==='#/'+r)desenha();else location.hash='#/'+r};
 const NAV=[['hoje','Hoje'],['edital','Edital'],['questoes','Questões'],['revisao','Revisão'],['mais','Mais']];
-const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:''};
+const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao'};
 const posicao={};let rotaAtual=null,telaAtual={};
 function desenha(){
   const r=rota(),nome=r[0]||'hoje',mudou=rotaAtual!==location.hash;
@@ -812,6 +1067,7 @@ function desenha(){
     if(!['sessao','concluir'].includes(nome))sessRasc=null;
     if(nome!=='importar'){erroImporta='';if(nome!=='conferir')textoImporta=''}
     if(nome!=='backup')restaura=null;
+    if(nome!=='erro')erroRasc=null;if(nome!=='cartao')cartRasc=null;if(nome!=='revisar')rev={};
     $('#recado').hidden=true;
   }
   const t=telaAtual=(Object.hasOwn(T,nome)?T[nome]:T.sumiu)(...r.slice(1));
@@ -869,8 +1125,8 @@ const A={
   async move(b){const c=cfg(),f=[...c.fila],i=f.findIndex(y=>y.id===b.id);if(i<0)return;const[x]=f.splice(i,1);f.splice(Math.max(0,i+Number(b.n)),0,x);
     cicloAberto=b.id;await gravaCfg({fila:f});if(Number(b.n)<-1){cicloAberto=null;vai('hoje')}else desenha()},
   async refaz(b){const c=cfg(),x=c.feitos.find(y=>y.id===b.id);if(!x)return;
-    await gravaCfg({feitos:c.feitos.filter(y=>y!==x),fila:[{id:novoId(),frente:x.frente},...c.fila]});desenha();recado('O bloco voltou para o começo da fila. O estudo registrado continua valendo.')},
-  async remonta(){if(await confirma('Montar a fila de novo?','A rodada recomeça do zero, na ordem calculada. Os estudos registrados continuam.','Montar de novo')){const c=cfg();await gravaCfg({fila:intercala(divisao(c)),feitos:[]});desenha()}},
+    await gravaCfg({feitos:c.feitos.filter(y=>y!==x),fila:[{id:novoId(),frente:x.frente,...(x.extra?{extra:true}:{})},...c.fila]});desenha();recado('O bloco voltou para o começo da fila. O estudo registrado continua valendo.')},
+  async remonta(){if(await confirma('Montar a fila de novo?','A rodada recomeça do zero, na ordem calculada. Os estudos registrados continuam.','Montar de novo')){const c=cfg();await gravaCfg({fila:intercala(divisao(c)),feitos:[]});await confereAlerta();desenha()}},
   async marca(b){const t=Dados.pega('topicos',b.id);if(!t)return;await mudaStatus(t.grupo,PROX[t.status]);desenha();const e=document.querySelector(`.marca[data-id="${CSS.escape(b.id)}"]`);if(e)e.focus({preventScroll:true})},
   estudaTopico(b){const t=Dados.pega('topicos',b.id),d=Dados.pega('concursos',t.concursoId).disciplinas.find(x=>x.id===t.disciplinaId),x=cfg().fila.find(y=>y.frente===d.grupo);return iniciaCrono(d.grupo,t.grupo,x?x.id:null)},
   async separa(b){const t=Dados.pega('topicos',b.id);if(await confirma('Separar este tópico?','Daqui para a frente, o status e o histórico dele neste concurso ficam independentes. O histórico até aqui fica com o outro concurso.','Separar')){
@@ -901,7 +1157,7 @@ const A={
   async apagaMat(b){if(await confirma('Apagar este material?','Some o endereço guardado aqui. O arquivo original não é afetado.','Apagar')){await Dados.grava({},{materiais:[b.id]});vai('materiais')}},
   async apagaSessao(b){if(!await confirma('Apagar este registro?','Os minutos e as questões saem da sua semana e do histórico.','Apagar'))return;
     const c=cfg(),x=c.feitos.find(y=>y.sessaoId===b.id);
-    await gravaCfg(x?{feitos:c.feitos.filter(y=>y!==x),fila:[{id:novoId(),frente:x.frente},...c.fila]}:{},{},{sessoes:[b.id]});vai('sessoes');recado(x?'Registro apagado. O bloco voltou para a fila.':'Registro apagado.')},
+    await gravaCfg(x?{feitos:c.feitos.filter(y=>y!==x),fila:[{id:novoId(),frente:x.frente,...(x.extra?{extra:true}:{})},...c.fila]}:{},{},{sessoes:[b.id]});await confereAlerta();vai('sessoes');recado(x?'Registro apagado. O bloco voltou para a fila.':'Registro apagado.')},
   maisSessoes(){limSessoes+=60;desenha()},
   async divide(b){const d={...divisao()};d[b.id]=Math.max(b.id==='simulado'?0:1,(d[b.id]||0)+Number(b.n));if(b.id==='simulado'&&!d.simulado)d.simulado=0;else d.simulado=d.simulado||0;await gravaCfg({divisao:d});await reajusta();desenha()},
   async divideAuto(){await gravaCfg({divisao:null});await reajusta();desenha()},
@@ -911,6 +1167,23 @@ const A={
     const conf={...PADRAO,...r.config.find(x=>x.id==='config'),id:'config'};conf.ultimoBackup=u||conf.ultimoBackup;
     await Dados.grava({...r,config:[conf]},{},true);await reajusta();restaura=null;vai('hoje');recado('Backup restaurado.')},
   async protege(){let ok=false;try{ok=await navigator.storage.persist()}catch(e){}mostraProtecao();recado(ok?'Proteção ligada.':'O navegador não aceitou agora. Instale o app na tela inicial e tente de novo.')},
+  async dispensaErros(){await gravaCfg({errosPendentes:null});desenha()},
+  maisQuestoes(){limQuestoes+=60;desenha()},
+  async perguntaClaude(b){const t=pedidoQuestao(Dados.pega('questoes',b.id));
+    try{await navigator.clipboard.writeText(t);recado('Pedido copiado. Cole em uma conversa com o Claude.')}
+    catch(e){const d=$('#dlg');d.innerHTML=h`<h2 id="dlg-t">Copie o pedido</h2><textarea rows="10" readonly>${t}</textarea><form method="dialog" class="bs mt2"><button class="b">Fechar</button></form>`.s;d.onclose=null;d.showModal();d.querySelector('textarea').select()}},
+  async arquivaQuestao(b){const q=Dados.pega('questoes',b.id),c=cartaoDaQuestao(q.id),v=!q.arquivada;await Dados.grava({questoes:[{...q,arquivada:v}],cartoes:c?[{...c,arquivado:v}]:[]});vai('questoes');recado(v?'Questão arquivada. Ela sai da revisão.':'Questão de volta à revisão.')},
+  async apagaQuestao(b){if(!await confirma('Apagar esta questão?','Vão embora a questão, o cartão e as respostas dela.','Apagar'))return;const c=cartaoDaQuestao(b.id);
+    await Dados.grava({},{questoes:[b.id],cartoes:c?[c.id]:[],tentativas:tentativasDe(b.id).map(t=>t.id)});vai('questoes');recado('Questão apagada.')},
+  async arquivaCartao(b){const c=Dados.pega('cartoes',b.id);await Dados.grava({cartoes:[{...c,arquivado:!c.arquivado}]});vai('cartoes');recado(c.arquivado?'Cartão de volta à revisão.':'Cartão arquivado.')},
+  async apagaCartao(b){if(await confirma('Apagar este cartão?','Ele sai da revisão de vez.','Apagar')){await Dados.grava({},{cartoes:[b.id],tentativas:Dados.todos('tentativas').filter(t=>t.cartaoId===b.id).map(t=>t.id)});vai('cartoes')}},
+  tentaMotor(){rev.falha='';desenha()},
+  responde(b){rev.resposta=b.n;rev.virado=true;desenha();$('#como').focus({preventScroll:true})},
+  vira(){rev.virado=true;desenha();$('#como').focus({preventScroll:true})},
+  async nota(b){const c=Dados.pega('cartoes',rev.id),n=Number(b.n),q=c.questaoId&&Dados.pega('questoes',c.questaoId);
+    const t={id:novoId(),questaoId:c.questaoId||null,cartaoId:c.id,resposta:rev.resposta||'',acertou:rev.resposta&&q&&q.gabarito?rev.resposta===q.gabarito:n>1,motivo:'',nota:n,data:hoje(),criadaEm:Date.now()};
+    await Dados.grava({cartoes:[avalia(c,n)],tentativas:[t]});rev={feitas:(rev.feitas||0)+1,antes:c,tentativa:t.id};desenha();scrollTo(0,0)},
+  async desfazNota(){const{antes,tentativa,feitas}=rev;await Dados.grava({cartoes:[antes]},{tentativas:[tentativa]});rev={feitas:feitas-1};desenha();scrollTo(0,0)},
   async zeraDemo(){await Dados.grava({},{},true);await semeia();vai('hoje')}
 };
 document.addEventListener('click',async e=>{
@@ -924,12 +1197,16 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
   if(d.dataset&&d.dataset.ciclo&&d.isConnected){if(d.open)cicloAberto=d.dataset.ciclo;else if(cicloAberto===d.dataset.ciclo)cicloAberto=null}},true);
 
 /* ============ campos que agem ao mudar ============ */
-const guardaSessao=f=>{const o=Object.fromEntries(new FormData(f));Object.assign(sessRasc.s,{frente:o.frente,topicoId:o.topicoId||'',minutos:o.minutos,feitas:o.feitas,acertos:o.acertos},o.data?{data:o.data}:{})};
+const guardaSessao=f=>{const o=Object.fromEntries(new FormData(f));Object.assign(sessRasc.s,{frente:o.frente,topicoId:o.topicoId||'',minutos:o.minutos,feitas:o.feitas,acertos:o.acertos,banca:o.banca},o.data?{data:o.data}:{})};
 const M={
   async topicoBloco(e){const c=cfg();await gravaCfg({fila:c.fila.map((b,i)=>i?b:{...b,topico:e.value})});desenha()},
   statusTopico:async e=>{const t=Dados.pega('topicos',e.closest('[data-id]').dataset.id);await mudaStatus(t.grupo,e.value);recado('Status salvo: '+STATUS[e.value]+'.')},
   frenteSessao(e){guardaSessao(e.form);sessRasc.s.topicoId='';desenha();$('[name=frente]').focus()},
   topicoSessao(e){guardaSessao(e.form);desenha();$('[name=topicoId]').focus()},
+  filtraMateria(e){filtro.materia=e.value;desenha()},filtraMotivo(e){filtro.motivo=e.value;desenha()},
+  periodo(e){periodo=Number(e.value);desenha();const x=$('[name=per]:checked');if(x)x.focus({preventScroll:true})},
+  materiaErro(e){erroRasc.v={...Object.fromEntries(new FormData(e.form)),topicoId:''};desenha();$('[name=materia]').focus()},
+  materiaCartao(e){cartRasc.v={...cartRasc.v,...Object.fromEntries(new FormData(e.form)),topicoId:''};desenha();$('[name=materia]').focus()},
   async arquivo(e){const f=e.files[0];if(!f)return;try{restaura=leBackup(await f.text());desenha();scrollTo(0,0)}catch(err){e.value='';mostraErro(err.message)}}
 };
 document.addEventListener('change',async e=>{
@@ -953,7 +1230,7 @@ async function mudaAjuste(x){
   else if(k==='horas')await gravaCfg({minutosSemana:Math.round(Math.min(80,Math.max(1,Number(x.value)||13))*60)});
   else{const lim={duracaoBloco:[15,180,50],blocosSimulado:[0,10,2],limiteAcerto:[0,100,50],minimoQuestoes:[0,500,10]}[k];
     const v=x.value===''?lim[2]:inteiro(x.value,...lim),p={[k]:v};if(k==='blocosSimulado'&&cfg().divisao)p.divisao={...cfg().divisao,simulado:v};await gravaCfg(p)}
-  if(['horas','duracaoBloco','blocosSimulado'].includes(k))await reajusta();
+  if(k!=='prova')await reajusta();
   desenha();const e=document.querySelector(`[data-c="${k}"]${x.dataset.id?`[data-id="${x.dataset.id}"]`:''}`);if(e)e.focus({preventScroll:true});recado('Salvo.');
 }
 
@@ -995,13 +1272,29 @@ const F={
     const velha=Dados.pega('sessoes',f.dataset.id),fr=o.frente&&frente(o.frente),c=cfg(),dia=f.dataset.crono?sessRasc.s.data:o.data;
     if(!velha&&!fr)return mostraErro('Escolha a disciplina.');if(!dataValida(dia||''))return mostraErro('Escolha o dia do estudo.');if(dia>hoje())return mostraErro('O dia do estudo não pode ser no futuro.');
     const t=o.topicoId&&topicoDoGrupo(o.topicoId);
-    const s={criadaEm:Date.now(),...velha,id:velha?velha.id:novoId(),data:dia,minutos:min,feitas:fe,acertos:ac,...(fr?{frente:fr.id,disciplina:nomeFrente(fr),topicoId:t?t.grupo:null,topico:t?t.titulo:''}:{})};
+    const s={criadaEm:Date.now(),...velha,id:velha?velha.id:novoId(),data:dia,minutos:min,feitas:fe,acertos:ac,banca:(o.banca||'').trim(),...(fr?{frente:fr.id,disciplina:nomeFrente(fr),topicoId:t?t.grupo:null,topico:t?t.titulo:''}:{})};
     const antes=semana().minutos,bid=f.dataset.bloco||o.contaBloco,p=bid&&!velha?conclui(c,bid,s.id):{};
+    if(!velha&&fe>ac)p.errosPendentes={n:fe-ac,materia:fr.id==='simulado'?'':fr.id,nome:fr.id==='simulado'?'':nomeFrente(fr),topicoId:t?t.grupo:'',banca:s.banca};
     await gravaCfg(p,{sessoes:[s],topicos:t&&o.status&&!velha?irmaos(t.grupo).map(x=>({...x,status:o.status})):[]},f.dataset.crono?{config:['cronometro']}:{});
-    telaAcesa();sessRasc=null;
+    await confereAlerta();telaAcesa();sessRasc=null;
     if(velha){vai('sessoes');recado('Registro corrigido.');return}
     novasBolhas=Math.max(0,Math.floor(semana().minutos/c.duracaoBloco)-Math.floor(antes/c.duracaoBloco));voltando=false;
-    vai('hoje');recado(p.rodada?`Estudo salvo. Rodada ${c.rodada} completa: começa a ${p.rodada}.`:'Estudo salvo.')}
+    vai('hoje');if(p.errosPendentes)scrollTo(0,0);recado(p.rodada?`Estudo salvo. Rodada ${c.rodada} completa: começa a ${p.rodada}.`:'Estudo salvo.')}
+  ,async erro(f,o){
+    const x=separaQuestao(o.texto,o.gabarito);if(!x.enunciado)return mostraErro('Faltou o enunciado da questão.');
+    if(x.gabarito&&x.alternativas.length&&LETRAS.indexOf(x.gabarito)>=x.alternativas.length)return mostraErro(`O gabarito ${x.gabarito} não bate com as ${x.alternativas.length} alternativas coladas.`);
+    if(o.resposta&&o.resposta===x.gabarito)return mostraErro('O que você marcou é igual ao gabarito. Confira os dois campos.');
+    const velha=Dados.pega('questoes',f.dataset.id),fr=frente(o.materia),t=o.topicoId&&topicoDoGrupo(o.topicoId);if(!fr&&!velha)return mostraErro('Escolha a disciplina.');
+    const q={criadaEm:Date.now(),arquivada:false,...velha,id:velha?velha.id:novoId(),...x,...(fr?{materia:fr.id,disciplina:nomeFrente(fr),topicoId:t?t.grupo:'',topico:t?t.titulo:''}:{}),banca:o.banca.trim(),ano:inteiro(o.ano||0,0,2100,0)||null,origem:o.origem.trim(),comentario:o.comentario.trim()};
+    if(velha){const a=tentativaMotivo(q.id),c=cartaoDaQuestao(q.id);await Dados.grava({questoes:[q],tentativas:a?[{...a,resposta:o.resposta,motivo:o.motivo}]:[],cartoes:c?[{...c,materia:q.materia,topicoId:q.topicoId}]:[]});vai('questao/'+q.id);recado('Questão salva.');return}
+    const c=await cartaoDoErro(q),p=cfg().errosPendentes,resta=p&&p.n>1?{...p,n:p.n-1}:null;
+    await gravaCfg({errosPendentes:resta},{questoes:[q],cartoes:[c],tentativas:[{id:novoId(),questaoId:q.id,cartaoId:c.id,resposta:o.resposta,acertou:false,motivo:o.motivo,nota:1,inicial:true,data:hoje(),criadaEm:Date.now()}]});
+    erroRasc=null;if(resta){desenha();scrollTo(0,0);$('[name=texto]').focus({preventScroll:true})}else{voltando=false;vai(p?'hoje':'questoes')}
+    recado(`Erro anotado. Ele volta ${emDias(c.proximaRevisao)}.`)},
+  async cartao(f,o){
+    const velho=Dados.pega('cartoes',f.dataset.id),c={questaoId:null,estadoFsrs:null,proximaRevisao:hoje(),criadoEm:Date.now(),arquivado:false,...velho,id:velho?velho.id:novoId(),frente:o.frente.trim(),verso:o.verso.trim(),materia:o.materia||'',topicoId:o.topicoId||'',artigo:o.artigo.trim()};
+    if(!c.frente||!c.verso)return recado('Preencha a pergunta e a resposta.');
+    await Dados.grava({cartoes:[c]});cartRasc=null;vai(velho?'cartoes':'revisao');recado(velho?'Cartão salvo.':'Cartão criado. Ele já está na revisão de hoje.')}
 };
 document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.dataset.f)return;e.preventDefault();if(f.dataset.ocupado)return;f.dataset.ocupado=1;
@@ -1034,11 +1327,15 @@ function leBackup(txt){
     concursos:l('concursos').map(c=>({...c,nome:S(c.nome)||'Concurso',cargo:S(c.cargo),banca:S(c.banca),link:S(c.link),regrasCorte:S(c.regrasCorte),dataProva:dia(c.dataProva),
       disciplinas:L(c.disciplinas).filter(d=>d&&typeof d.id==='string').map(d=>({...d,nome:S(d.nome),grupo:S(d.grupo)||d.id,nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:d.minimo==null?null:N(d.minimo),dificuldade:inteiro(d.dificuldade,1,3,2)}))})),
     topicos:l('topicos').map(t=>({...t,titulo:S(t.titulo),grupo:S(t.grupo)||t.id,ordem:N(t.ordem),status:st(t.status)})),
-    sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),criadaEm:N(s.criadaEm)})),
+    sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm)})),
     materiais:l('materiais').map(m=>({...m,titulo:S(m.titulo),url:S(m.url),tipo:Object.hasOwn(TIPOS,m.tipo)?m.tipo:'link',topicoIds:L(m.topicoIds).map(S)})),
-    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
+    questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),criadaEm:N(q.criadaEm)})),
+    tentativas:l('tentativas').filter(t=>dia(t.data)).map(t=>({...t,resposta:S(t.resposta),acertou:!!t.acertou,motivo:Object.hasOwn(MOTIVOS,t.motivo)?t.motivo:'',nota:inteiro(t.nota,1,4,1),criadaEm:N(t.criadaEm)})),
+    cartoes:l('cartoes').map(c=>{const e=c.estadoFsrs,bom=e&&typeof e==='object'&&Number.isFinite(Date.parse(e.due))&&Number.isFinite(Date.parse(e.last_review))&&e.stability>0&&e.difficulty>0;return{...c,frente:S(c.frente),verso:S(c.verso),materia:S(c.materia),topicoId:S(c.topicoId),artigo:S(c.artigo),criadoEm:N(c.criadoEm),estadoFsrs:bom?e:null,proximaRevisao:dia(c.proximaRevisao)||hoje()}}),
+    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
   };
   const cids=new Set(dados.concursos.map(c=>c.id));dados.topicos=dados.topicos.filter(t=>cids.has(t.concursoId));
+  const qids=new Set(dados.questoes.map(q=>q.id));dados.cartoes=dados.cartoes.filter(c=>!c.questaoId||qids.has(c.questaoId));dados.tentativas=dados.tentativas.filter(t=>!t.questaoId||qids.has(t.questaoId));
   return{geradoEm:Number.isFinite(Date.parse(j.geradoEm))?j.geradoEm:null,dados};
 }
 
@@ -1050,13 +1347,19 @@ async function semeia(){
     mk('Cargo de exemplo A','Concurso de exemplo 1',86,[['Língua Portuguesa',15,1,po],['Raciocínio Lógico',5,1,ra],['Conhecimentos específicos',25,2,['Atos administrativos: conceitos, requisitos, atributos e espécies','Arquivologia: métodos de arquivamento','Redação oficial: ofícios, atas e relatórios','Atendimento ao público']]]),
     mk('Cargo de exemplo B','Concurso de exemplo 2',85,[['Língua Portuguesa',15,1,po],['Raciocínio Lógico',5,1,ra],['Informática',5,1,['Planilhas eletrônicas: fórmulas e gráficos','Segurança da informação']],['Conhecimentos específicos',20,2,['Normas gerais de circulação','Sinalização','Infrações e penalidades']]])]};
   await salvaRascunho();rasc=null;
-  const S=[],Tn=[],u=new Map(),ini=inicioSemana(d),dias=[-6,-5,-3,0,0,1,2,3].map(n=>somaDias(ini,n)).filter(x=>x<=d);
+  const S=[],Tn=[],u=new Map(),ini=inicioSemana(d),dias=[-14,-12,-6,-5,-3,0,0,1,2,3].map(n=>somaDias(ini,n)).filter(x=>x<=d);
   let c=cfg();
-  dias.forEach((dia,i)=>{const b=c.fila[0],t=topicoDoBloco({...b,topico:null}),f=frente(b.frente),s={id:novoId(),criadaEm:utc(dia)+36e5*(12+i%6),data:dia,minutos:[50,50,45,55][i%4],feitas:[10,12,8,15][i%4],acertos:[6,9,7,8][i%4],frente:b.frente,disciplina:nomeFrente(f),topicoId:t?t.grupo:null,topico:t?t.titulo:''};
+  dias.forEach((dia,i)=>{const b=c.fila[0],t=topicoDoBloco({...b,topico:null}),f=frente(b.frente),s={id:novoId(),criadaEm:utc(dia)+36e5*(12+i%6),data:dia,minutos:[50,50,45,55][i%4],feitas:[10,12,8,15][i%4],acertos:[6,9,7,8][i%4],banca:i%3?'Banca de exemplo':'Outra banca',frente:b.frente,disciplina:nomeFrente(f),topicoId:t?t.grupo:null,topico:t?t.titulo:''};
     S.push(s);if(t)u.set(t.grupo,i%3?'estudando':'dominado');c={...c,...conclui(c,b.id,s.id)}});
   for(const t of Dados.todos('topicos'))if(u.has(t.grupo))Tn.push({...t,status:u.get(t.grupo)});
   const m={id:novoId(),criadoEm:Date.now(),tipo:'apostila',titulo:'Apostila de exemplo',url:'https://example.com/apostila.pdf',paginaAtual:42,topicoIds:Dados.todos('topicos').slice(0,8).map(t=>t.grupo),soNesteAparelho:false,arquivado:false};
-  await Dados.grava({config:[c],sessoes:S,topicos:Tn,materiais:[m]});
+  const fs=frentes(),rl=fs.find(f=>/Lógico/.test(f.nome)),lp=fs.find(f=>/Portuguesa/.test(f.nome)),Q=[],C=[],R=[];
+  [[rl,'Quanto é 10% de 250?',['2,5','20','25','50','100'],'C','B','confundi',-2],[rl,'Um conjunto com 3 elementos tem quantos subconjuntos?',['3','6','8','9','12'],'C','B','naosabia',-1],[lp,'Em qual frase a crase está correta?',['Fui à pé.','Fui à feira.','Voltei à casa dele à pé.','Comecei à ler.','Escrevi à lápis.'],'B','A','limal',0]].forEach(([f,e,a,g,resp,mot,n])=>{
+    const t=topicosDaFrente(f)[0],id=novoId(),cid=novoId(),dia=somaDias(d,n);
+    Q.push({id,criadaEm:utc(dia),arquivada:false,enunciado:'Questão de exemplo, não é de prova. '+e,alternativas:a,gabarito:g,materia:f.id,disciplina:nomeFrente(f),topicoId:t.grupo,topico:t.titulo,banca:'Banca de exemplo',ano:null,origem:'exemplo',comentario:''});
+    C.push({id:cid,questaoId:id,frente:'',verso:'',materia:f.id,topicoId:t.grupo,artigo:'',estadoFsrs:null,proximaRevisao:somaDias(dia,1),criadoEm:utc(dia),arquivado:false});
+    R.push({id:novoId(),questaoId:id,cartaoId:cid,resposta:resp,acertou:false,motivo:mot,nota:1,inicial:true,data:dia,criadaEm:utc(dia)})});
+  await Dados.grava({config:[c],sessoes:S,topicos:Tn,materiais:[m],questoes:Q,cartoes:C,tentativas:R});await confereAlerta();
 }
 
 /* ============ versão nova e uso sem internet ============ */
@@ -1069,7 +1372,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible')return;
   telaAcesa();
-  if(!telaAtual.form&&rotaAtual!==null)desenha(); /* o dia pode ter virado */
+  if(!telaAtual.form&&rotaAtual!==null)confereAlerta().then(desenha,falhou); /* o dia pode ter virado */
   if(Date.now()-ultimaChecagem>30*6e4&&navigator.serviceWorker&&navigator.serviceWorker.controller){ultimaChecagem=Date.now();navigator.serviceWorker.controller.postMessage('verificar')}
 });
 
@@ -1084,6 +1387,8 @@ document.addEventListener('visibilitychange',()=>{
   }
   if(!location.hash)history.replaceState(null,'',location.pathname+location.search+'#/hoje');
   const t=crono();if(t)etapaVista=situacao(t).i;
+  await confereAlerta().catch(console.error);
+  carregaMotor().catch(()=>{}); /* deixa guardado para usar sem internet */
   desenha();telaAcesa();
   fetch('edital.json').then(r=>{temEditalSite=r.ok;if(r.ok&&['hoje','importar'].includes(rota()[0])&&!DEMO&&!concursos().length&&!textoImporta)desenha()}).catch(()=>{});
 })();

@@ -1,0 +1,261 @@
+[
+  {
+    "concurso": {
+      "nome": "Prefeitura Municipal de Itaitinga/CE - Edital nº 01/2026",
+      "banca": "IDIB",
+      "cargo": "Técnico Administrativo",
+      "dataProva": "2027-03-21",
+      "link": "https://concurso.idib.org.br/editais/385",
+      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (item 11.6)."
+    },
+    "disciplinas": [
+      {
+        "nome": "Língua Portuguesa",
+        "nQuestoes": 15,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "Interpretação de texto",
+          "Ortografia oficial",
+          "Acentuação gráfica",
+          "Pontuação",
+          "Emprego das classes de palavras: substantivo, adjetivo, numeral, pronome, verbo, advérbio, preposição e conjunção: emprego e sentido que imprimem às relações que estabelecem",
+          "Vozes verbais: ativa e passiva",
+          "Colocação pronominal",
+          "Concordância verbal e nominal",
+          "Regência verbal e nominal",
+          "Crase",
+          "Sinônimos, antônimos e parônimos",
+          "Sentido próprio e figurado das palavras"
+        ]
+      },
+      {
+        "nome": "Conhecimentos Gerais do Município de Itaitinga",
+        "nQuestoes": 5,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "História de Itaitinga",
+          "Aspectos geográficos e Municípios circunvizinhos",
+          "Emancipação e Fundação da Cidade",
+          "Lei Orgânica da Cidade",
+          "Estatuto dos Servidores Públicos do Município",
+          "Administração Municipal",
+          "Datas Significativas e Comemorativas do Município",
+          "Fatores Econômicos da Cidade",
+          "Demais aspectos gerais a respeito do Município de Itaitinga"
+        ]
+      },
+      {
+        "nome": "Raciocínio Lógico Matemático",
+        "nQuestoes": 5,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "Raciocínio lógico numérico: Resolução de problemas envolvendo números reais",
+          "Proposições. Conectivos. Negação",
+          "Tabela verdade",
+          "Equivalência e implicação lógica",
+          "Diagramas Lógicos",
+          "Calendários",
+          "Numeração",
+          "Razões especiais",
+          "Grandezas diretamente e inversamente proporcionais",
+          "Divisão Proporcional",
+          "Porcentagem",
+          "Conjuntos",
+          "Múltiplos e divisores. Regras de divisibilidade",
+          "MDC e MMC",
+          "Sequências e padrões (com números, figuras, letras ou palavras)",
+          "Progressões aritméticas e geométricas",
+          "Equações e sistemas do 1º e 2º graus",
+          "Problemas de contagem: Princípio Aditivo e Princípio Multiplicativo",
+          "Arranjos. Combinações. Permutações",
+          "Noções de probabilidade: Probabilidade da união de dois eventos. Probabilidade condicional. Probabilidade de eventos independentes",
+          "Média aritmética simples e ponderada",
+          "Perímetro e área de figuras planas",
+          "Sistemas Legal de Medidas: medidas de comprimento, área, volume, massa, capacidade e tempo"
+        ]
+      },
+      {
+        "nome": "Conhecimentos específicos ao cargo",
+        "nQuestoes": 25,
+        "peso": 2,
+        "minimo": 50,
+        "topicos": [
+          "Administração Pública: princípios constitucionais da Administração Pública",
+          "Organização administrativa: administração direta e indireta",
+          "Atos administrativos: conceitos, requisitos, atributos, classificação, espécies, anulação e revogação",
+          "Serviços públicos",
+          "Gestão de documentos: protocolo, recebimento, registro, tramitação, expedição, classificação e arquivamento de documentos",
+          "Arquivologia: conceitos, métodos de arquivamento, conservação e organização documental",
+          "Redação oficial: princípios, características, padronização, documentos oficiais, ofícios, memorandos, atas, relatórios e comunicações administrativas",
+          "Atendimento ao público: comunicação, postura profissional, qualidade no atendimento, ética e relacionamento interpessoal",
+          "Rotinas administrativas: organização de reuniões, controle de agendas, elaboração de relatórios, acompanhamento de processos e apoio administrativo",
+          "Administração de materiais: recebimento, armazenamento, controle e distribuição",
+          "Noções de compras e contratos administrativos",
+          "Lei Federal nº 14.133/2021: princípios, fases da contratação, planejamento, gestão e fiscalização contratual",
+          "Informática aplicada às atividades administrativas: sistemas operacionais, editores de texto, planilhas eletrônicas, internet, correio eletrônico e segurança da informação",
+          "Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)"
+        ]
+      }
+    ]
+  },
+  {
+    "concurso": {
+      "nome": "Prefeitura Municipal de Itaitinga/CE - Edital nº 03/2026",
+      "banca": "IDIB",
+      "cargo": "Agente Municipal de Trânsito",
+      "dataProva": "2027-03-20",
+      "link": "https://concurso.idib.org.br/editais/386",
+      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (quadro do item 11.1). Depois da prova objetiva há teste físico, avaliação psicológica, avaliação de saúde, investigação social e curso de formação."
+    },
+    "disciplinas": [
+      {
+        "nome": "Língua Portuguesa",
+        "nQuestoes": 15,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "Interpretação de texto",
+          "Ortografia oficial",
+          "Acentuação gráfica",
+          "Pontuação",
+          "Emprego das classes de palavras: substantivo, adjetivo, numeral, pronome, verbo, advérbio, preposição e conjunção: emprego e sentido que imprimem às relações que estabelecem",
+          "Vozes verbais: ativa e passiva",
+          "Colocação pronominal",
+          "Concordância verbal e nominal",
+          "Regência verbal e nominal",
+          "Crase",
+          "Sinônimos, antônimos e parônimos",
+          "Sentido próprio e figurado das palavras"
+        ]
+      },
+      {
+        "nome": "Conhecimentos Gerais do Município de Itaitinga",
+        "nQuestoes": 5,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "História de Itaitinga",
+          "Aspectos geográficos e Municípios circunvizinhos",
+          "Emancipação e Fundação da Cidade",
+          "Lei Orgânica da Cidade",
+          "Estatuto dos Servidores Públicos do Município",
+          "Administração Municipal",
+          "Datas Significativas e Comemorativas do Município",
+          "Fatores Econômicos da Cidade",
+          "Demais aspectos gerais a respeito do Município de Itaitinga"
+        ]
+      },
+      {
+        "nome": "Raciocínio Lógico Matemático",
+        "nQuestoes": 5,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "Raciocínio lógico numérico: Resolução de problemas envolvendo números reais",
+          "Proposições. Conectivos. Negação",
+          "Tabela verdade",
+          "Equivalência e implicação lógica",
+          "Diagramas Lógicos",
+          "Calendários",
+          "Numeração",
+          "Razões especiais",
+          "Grandezas diretamente e inversamente proporcionais",
+          "Divisão Proporcional",
+          "Porcentagem",
+          "Conjuntos",
+          "Múltiplos e divisores. Regras de divisibilidade",
+          "MDC e MMC",
+          "Sequências e padrões (com números, figuras, letras ou palavras)",
+          "Progressões aritméticas e geométricas",
+          "Equações e sistemas do 1º e 2º graus",
+          "Problemas de contagem: Princípio Aditivo e Princípio Multiplicativo",
+          "Arranjos. Combinações. Permutações",
+          "Noções de probabilidade: Probabilidade da união de dois eventos. Probabilidade condicional. Probabilidade de eventos independentes",
+          "Média aritmética simples e ponderada",
+          "Perímetro e área de figuras planas",
+          "Sistemas Legal de Medidas: medidas de comprimento, área, volume, massa, capacidade e tempo"
+        ]
+      },
+      {
+        "nome": "Informática",
+        "nQuestoes": 5,
+        "peso": 1,
+        "minimo": 50,
+        "topicos": [
+          "Fundamentos de informática: Hardware e software; software livre e software proprietário. Componentes do computador e dispositivos de entrada, saída e armazenamento. Sistemas operacionais e programas aplicativos. Tipos e extensões de arquivos. Unidades de medida da informação",
+          "Sistemas operacionais (Windows 11 e Linux Ubuntu): Área de trabalho, janelas, menus e barra de tarefas. Gerenciamento de arquivos e pastas: criação, cópia, movimentação, renomeação, exclusão e pesquisa. Área de transferência, atalhos de teclado, lixeira e recuperação de arquivos. Contas de usuário, configurações básicas e instalação/remoção de aplicativos. Impressão e recursos de acessibilidade",
+          "Editores de texto (Microsoft Word e LibreOffice Writer) Criação e edição de documentos: formatação de fontes e parágrafos. Configuração de página, cabeçalhos, rodapés, bordas e tabelas. Inserção de imagens, formas e símbolos; estilos e temas. Localização/substituição de conteúdo e verificação ortográfica. Impressão, exportação (inclusive PDF) e compartilhamento básico",
+          "Planilhas eletrônicas (Microsoft Excel e LibreOffice Calc): Pastas de trabalho, planilhas, células e tipos de dados. Fórmulas, operadores e referências relativas/absolutas. Funções básicas (soma, média, mínimo, máximo, contagem e condicional simples). Classificação, filtragem, formatação condicional e gráficos básicos. Configuração de página e impressão",
+          "Programas de apresentação (Microsoft PowerPoint e LibreOffice Impress) Criação, layouts e temas de slides. Inserção de textos, imagens, tabelas e gráficos. Transições e animações. Modos de exibição e modo apresentador. Impressão e exportação de apresentações",
+          "Internet e navegadores (Google Chrome, Microsoft Edge e Mozilla Firefox) Conceitos de internet, intranet e World Wide Web. Guias, favoritos, histórico e downloads. Cache, cookies e navegação privativa. Mecanismos e estratégias de busca. Avaliação de fontes e reconhecimento de conexões seguras (HTTPS)",
+          "Correio eletrônico (Microsoft Outlook, Mozilla Thunderbird e webmails como Gmail): Funcionamento básico e estrutura de uma mensagem. Envio, resposta e encaminhamento; campos destinatário, CC e CCO. Anexos, contatos e organização em pastas. Caixa de entrada, spam e boas práticas de comunicação. Identificação de mensagens fraudulentas e cuidados com links e anexos",
+          "Comunicação, colaboração e armazenamento em nuvem (Microsoft OneDrive, Google Drive, Microsoft Teams, Google Meet e Zoom): Conceitos de computação em nuvem. Armazenamento, sincronização e compartilhamento de arquivos. Permissões básicas e edição colaborativa. Ferramentas de videoconferência. Calendários eletrônicos e cuidados no compartilhamento institucional",
+          "Segurança da informação: Princípios de confidencialidade, integridade e disponibilidade. Autenticação, autorização e auditoria; autenticação em múltiplos fatores. Senhas seguras, bloqueio de tela e cópias de segurança. Malwares (vírus, worms, trojans, spyware e ransomware). Phishing e suas variações (spear phishing, vishing e smishing) e engenharia social. Proteção de informações e dados pessoais. Dado pessoal e dado pessoal sensível. Cuidados com coleta, armazenamento e compartilhamento de dados. Proteção de documentos físicos e digitais. Descarte seguro de documentos e arquivos. Responsabilidade do usuário no tratamento de informações institucionais"
+        ]
+      },
+      {
+        "nome": "Conhecimentos específicos ao cargo",
+        "nQuestoes": 20,
+        "peso": 2,
+        "minimo": 50,
+        "topicos": [
+          "CTB - Disposições preliminares",
+          "CTB - Sistema Nacional de Trânsito: composição e competência",
+          "CTB - Normas gerais de circulação e conduta",
+          "CTB - Pedestres e condutores de veículos não motorizados",
+          "CTB - Do cidadão",
+          "CTB - Educação para o trânsito",
+          "CTB - Sinalização de trânsito",
+          "CTB - Engenharia de tráfego, operação, fiscalização e policiamento ostensivo de trânsito",
+          "CTB - Dos veículos: disposições gerais, segurança, identificação, veículos em circulação internacional, registro e licenciamento",
+          "CTB - Condução de escolares",
+          "CTB - Habilitação",
+          "CTB - Infrações",
+          "CTB - Penalidades",
+          "CTB - Medidas administrativas",
+          "CTB - Processo administrativo: autuação, julgamento das autuações e penalidades",
+          "CTB - Crimes de trânsito: disposições gerais e crimes em espécie",
+          "CTB - Anexos I (Dos conceitos e definições) e II (Da sinalização)",
+          "Resolução nº 985/2022 – Manual Brasileiro de Fiscalização de Trânsito, apenas a parte geral, sem as fichas de fiscalização: conceitos, competência e atuação do agente da autoridade de trânsito, procedimentos de fiscalização e abordagem, lavratura do auto de infração, medidas administrativas",
+          "Resolução nº 798/2020 – Fiscalização de velocidade: tipos de medidores, requisitos técnicos e metrológicos, sinalização, enquadramento das infrações",
+          "Resolução nº 1.031/2026 – Fiscalização de alcoolemia e de outras substâncias psicoativas: procedimentos, meios de constatação, recusa do condutor, medidas administrativas, infração administrativa e crime",
+          "Resolução nº 911/2022 – Trânsito de veículos novos antes do registro e licenciamento",
+          "Resolução nº 968/2022 – Identificação de veículos (art. 114 do CTB): gravação do VIN e dos vidros, regravação",
+          "Resolução nº 969/2022 e Anexos I e II – Sistema de Placas de Identificação de Veículos: padrão, cores por categoria, elementos de segurança, fixação",
+          "Resolução nº 916/2022 – Modificações em veículos: autorização prévia, Certificado de Segurança Veicular, alteração de características",
+          "Resolução nº 993/2023 – Equipamentos obrigatórios",
+          "Resolução nº 960/2022 – Requisitos de segurança dos vidros: transmitância luminosa e películas",
+          "Resolução nº 940/2022 – Capacete de segurança: uso obrigatório, certificação, viseira e óculos, elementos retrorrefletivos",
+          "Resolução nº 819/2021 – Transporte de crianças menores de 10 anos: dispositivos de retenção e exceções",
+          "Resolução nº 955/2022 – Transporte de carga nas partes externas do veículo",
+          "Resolução nº 965/2022 – Áreas de estacionamento de veículos",
+          "Resolução nº 996/2023 – Ciclomotores, bicicletas elétricas e equipamentos de mobilidade individual autopropelidos: conceitos, requisitos, circulação e fiscalização",
+          "Resolução nº 1.020/2025 – Processo de formação de condutores",
+          "Direito Administrativo - Estado, governo e administração pública: conceitos, elementos, poderes e organização; natureza, fins e princípios",
+          "Direito Administrativo - Agentes públicos: espécies e classificação; poderes, deveres e prerrogativas; cargo, emprego e função públicos; regime jurídico único: provimento, vacância, remoção, redistribuição e substituição; direitos e vantagens; regime disciplinar; responsabilidade civil, criminal e administrativa",
+          "Direito Administrativo - Poderes administrativos: poder hierárquico; poder disciplinar; poder regulamentar; poder de polícia; uso e abuso do poder",
+          "Direito Constitucional - Direitos e garantias constitucionais (art. 5º da Constituição)",
+          "Direito Constitucional - Organização do Estado Político-Administrativo na Constituição Federal de 1988",
+          "Direito Constitucional - Administração Pública na Constituição Federal de 1988",
+          "Direito Constitucional - Direitos Sociais: cidadania e direitos políticos",
+          "Direito Constitucional - Normas constitucionais relativas à administração pública e aos servidores públicos",
+          "Direito Penal e Processual Penal - Infração penal: elementos, espécies",
+          "Direito Penal e Processual Penal - Sujeito ativo e sujeito passivo da infração penal",
+          "Direito Penal e Processual Penal - Tipicidade, ilicitude, culpabilidade, punibilidade",
+          "Direito Penal e Processual Penal - Erro de tipo e erro de proibição",
+          "Direito Penal e Processual Penal - Imputabilidade penal",
+          "Direito Penal e Processual Penal - Concurso de pessoas",
+          "Direito Penal e Processual Penal - Crimes contra a administração pública",
+          "Direito Penal e Processual Penal - Inquérito policial; notitia criminis",
+          "Direito Penal e Processual Penal - Ação penal; espécies",
+          "Direito Penal e Processual Penal - Jurisdição; competência",
+          "Direito Penal e Processual Penal - Prova (do art. 158 ao 184 do CPP)",
+          "Ética profissional - Ética profissional e comportamento. Postura Profissional. Comportamento ético no ambiente de trabalho. Relacionamento com colegas, superiores e visitantes. Respeito à Diversidade. Valorização da diversidade e respeito às diferenças"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "concurso": {
+    "nome": "Prefeitura Municipal de Itaitinga/CE - Edital nº 01/2026",
+    "banca": "IDIB",
+    "cargo": "Técnico Administrativo",
+    "dataProva": "2027-03-21",
+    "link": "https://concurso.idib.org.br/editais/385",
+    "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (item 11.6)."
+  },
+  "disciplinas": [
+    {
+      "nome": "Língua Portuguesa",
+      "nQuestoes": 15,
+      "peso": 1,
+      "minimo": 50,
+      "topicos": [
+        "Interpretação de texto",
+        "Ortografia oficial",
+        "Acentuação gráfica",
+        "Pontuação",
+        "Emprego das classes de palavras: substantivo, adjetivo, numeral, pronome, verbo, advérbio, preposição e conjunção: emprego e sentido que imprimem às relações que estabelecem",
+        "Vozes verbais: ativa e passiva",
+        "Colocação pronominal",
+        "Concordância verbal e nominal",
+        "Regência verbal e nominal",
+        "Crase",
+        "Sinônimos, antônimos e parônimos",
+        "Sentido próprio e figurado das palavras"
+      ]
+    },
+    {
+      "nome": "Conhecimentos Gerais do Município de Itaitinga",
+      "nQuestoes": 5,
+      "peso": 1,
+      "minimo": 50,
+      "topicos": [
+        "História de Itaitinga",
+        "Aspectos geográficos e Municípios circunvizinhos",
+        "Emancipação e Fundação da Cidade",
+        "Lei Orgânica da Cidade",
+        "Estatuto dos Servidores Públicos do Município",
+        "Administração Municipal",
+        "Datas Significativas e Comemorativas do Município",
+        "Fatores Econômicos da Cidade",
+        "Demais aspectos gerais a respeito do Município de Itaitinga"
+      ]
+    },
+    {
+      "nome": "Raciocínio Lógico Matemático",
+      "nQuestoes": 5,
+      "peso": 1,
+      "minimo": 50,
+      "topicos": [
+        "Raciocínio lógico numérico: Resolução de problemas envolvendo números reais",
+        "Proposições. Conectivos. Negação",
+        "Tabela verdade",
+        "Equivalência e implicação lógica",
+        "Diagramas Lógicos",
+        "Calendários",
+        "Numeração",
+        "Razões especiais",
+        "Grandezas diretamente e inversamente proporcionais",
+        "Divisão Proporcional",
+        "Porcentagem",
+        "Conjuntos",
+        "Múltiplos e divisores. Regras de divisibilidade",
+        "MDC e MMC",
+        "Sequências e padrões (com números, figuras, letras ou palavras)",
+        "Progressões aritméticas e geométricas",
+        "Equações e sistemas do 1º e 2º graus",
+        "Problemas de contagem: Princípio Aditivo e Princípio Multiplicativo",
+        "Arranjos. Combinações. Permutações",
+        "Noções de probabilidade: Probabilidade da união de dois eventos. Probabilidade condicional. Probabilidade de eventos independentes",
+        "Média aritmética simples e ponderada",
+        "Perímetro e área de figuras planas",
+        "Sistemas Legal de Medidas: medidas de comprimento, área, volume, massa, capacidade e tempo"
+      ]
+    },
+    {
+      "nome": "Conhecimentos específicos ao cargo",
+      "nQuestoes": 25,
+      "peso": 2,
+      "minimo": 50,
+      "topicos": [
+        "Administração Pública: princípios constitucionais da Administração Pública",
+        "Organização administrativa: administração direta e indireta",
+        "Atos administrativos: conceitos, requisitos, atributos, classificação, espécies, anulação e revogação",
+        "Serviços públicos",
+        "Gestão de documentos: protocolo, recebimento, registro, tramitação, expedição, classificação e arquivamento de documentos",
+        "Arquivologia: conceitos, métodos de arquivamento, conservação e organização documental",
+        "Redação oficial: princípios, características, padronização, documentos oficiais, ofícios, memorandos, atas, relatórios e comunicações administrativas",
+        "Atendimento ao público: comunicação, postura profissional, qualidade no atendimento, ética e relacionamento interpessoal",
+        "Rotinas administrativas: organização de reuniões, controle de agendas, elaboração de relatórios, acompanhamento de processos e apoio administrativo",
+        "Administração de materiais: recebimento, armazenamento, controle e distribuição",
+        "Noções de compras e contratos administrativos",
+        "Lei Federal nº 14.133/2021: princípios, fases da contratação, planejamento, gestão e fiscalização contratual",
+        "Informática aplicada às atividades administrativas: sistemas operacionais, editores de texto, planilhas eletrônicas, internet, correio eletrônico e segurança da informação",
+        "Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)"
+      ]
+    }
+  ]
+}

@@ -1,15 +1,19 @@
 # Progresso
 
-Passo atual: **0 (preparação)**. Os passos estão em `ROTEIRO.md`.
+Passo atual: **1 (Fase 1)**, esperando o Yuri conferir o `edital.json` e aprovar o plano. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
-- [ ] Cargo escolhido
+- [x] Cargo escolhido: Técnico Administrativo (edital 01/2026, código 01202)
 - [x] Editais oficiais encontrados e lidos no site do IDIB (25/12/2026)
-- [ ] `edital.pdf` no repositório (entra depois da escolha do cargo, porque são três editais)
+- [x] `edital.pdf` no repositório (edital 01/2026, baixado do site do IDIB)
 - [ ] GitHub Pages ativado (só depois do primeiro merge)
 
 ## Próximos passos
 - [ ] Passo 1: Fase 1 (base)
+  - [x] `edital.json` montado e comparado com o texto do PDF
+  - [ ] `edital.json` conferido pelo Yuri
+  - [ ] Plano aprovado
+  - [ ] App programado e testado
 - [ ] Passo 2: Fase 2 (memória)
 - [ ] Passo 3: lei seca e conteúdo
 - [ ] Passo 4: provas e simulados
@@ -30,4 +34,6 @@ Passo atual: **0 (preparação)**. Os passos estão em `ROTEIRO.md`.
 - Edital 01/2026, nível superior: Português 20, Município 5, Raciocínio Lógico 5 (peso 1) e Específicos 30 (peso 2).
 
 ## Observações
+- No `edital.json`, `minimo` é a porcentagem mínima de pontos na disciplina.
+- Prova do Técnico Administrativo: 21/03/2027, das 8h às 12h (horário de Brasília).
 - O repositório se chama `meusestudos`, não `estudos` como está no guia. O endereço do app será `https://yurisb-lab.github.io/meusestudos/`.

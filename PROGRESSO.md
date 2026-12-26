@@ -57,8 +57,8 @@ Blocos:
 - [x] 10. Resoluções do Contran
 - [x] 11. Direito Penal
 - [x] 12. Processo Penal
-- [ ] 13. Raciocínio Lógico
-- [ ] 14. Informática
+- [x] 13. Raciocínio Lógico
+- [x] 14. Informática
 - [ ] 15. Português: questões dos 28 capítulos
 - [ ] 16. Interpretação de texto, com textos próprios
 - [ ] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial

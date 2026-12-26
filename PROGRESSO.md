@@ -45,7 +45,7 @@ Como guardar o conteúdo:
 - Provas das outras bancas: baixar do site oficial e entregar ao Yuri em um arquivo particular, que ele importa no app. Nunca no repositório.
 
 Blocos:
-- [ ] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
+- [x] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
 - [ ] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
 - [ ] 3. Direito Administrativo
 - [ ] 4. Direito Constitucional, com as emendas de 2025 e 2026

@@ -169,6 +169,7 @@ fieldset{border:0;margin:var(--e4) 0 0;padding:0;min-width:0}
 .trio span.op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e1);min-height:64px;padding:var(--e2) var(--e1);font-size:.9375rem;font-weight:600;text-align:center;line-height:1.2}
 .trio input:checked+.op{background:var(--caneta-tom);color:var(--caneta)}
 .trio input:focus-visible+.op{outline:3px solid var(--caneta);outline-offset:-3px}
+.selo{display:inline-block;margin-top:var(--e2);padding:2px var(--e2);border:1.5px solid var(--linha-forte);border-radius:4px;font-size:.9375rem;font-weight:600;color:var(--tinta2)}
 .aviso{background:var(--tom);padding:var(--e3) var(--e4);border-radius:4px}
 .aviso.erro{background:var(--erro-tom);color:var(--erro);font-weight:500}
 .aviso+.aviso{margin-top:var(--e2)}
@@ -451,7 +452,7 @@ function conclui(c,blocoId,sessaoId){
   if(!n.fila.length)return{fila:intercala(divisao(c)),feitos:[],rodada:c.rodada+1};
   return{fila:n.fila,feitos:n.feitos};
 }
-const reajusta=async()=>{await gravaCfg(acertaFila());await confereAlerta()};
+const reajusta=async()=>{await ligaQuestoes();await gravaCfg(acertaFila());await confereAlerta()};
 
 /* ============ cronômetro (sobrevive a fechar o app: guarda a hora de início) ============ */
 const crono=()=>Dados.pega('config','cronometro');
@@ -549,22 +550,88 @@ const juntaQuestao=q=>[q.enunciado,...q.alternativas.map((a,i)=>`${LETRAS[i]}) $
 const tentativasDe=q=>Dados.todos('tentativas').filter(t=>t.questaoId===q).sort((a,b)=>b.criadaEm-a.criadaEm);
 const tentativaMotivo=q=>tentativasDe(q).find(t=>t.motivo);
 const cartaoDaQuestao=q=>Dados.todos('cartoes').find(c=>c.questaoId===q);
-const resumo=t=>{t=String(t).replace(/\s+/g,' ').trim();return t.length>95?t.slice(0,93)+'…':t};
+const resumo=t=>{t=semNegrito(t).replace(/\s+/g,' ').trim();return t.length>95?t.slice(0,93)+'…':t};
 const nomeMateria=(id,velho)=>{const f=id&&frente(id);return f?nomeFrente(f):velho||''};
+/* ============ matérias: um nome só para qualquer edital ============ */
+/* código: [nome, como a disciplina costuma se chamar no edital, como o assunto aparece nos tópicos] */
+const MATS={
+port:['Língua Portuguesa',/portugues/,/interpretacao de texto|ortografia|\bcrase\b|concordancia verbal|pontuacao/],
+rlm:['Raciocínio Lógico e Matemática',/raciocinio|matematic/,/proposic|tabela verdade|porcentagem|probabilidade/],
+inf:['Informática',/informatica|computac|tecnologia da informacao/,/informatica|sistemas? operaciona|planilhas? eletronica|editor(es)? de texto|correio eletronico/],
+cons:['Direito Constitucional',/constitucional/,/constituicao (da republica )?federal|direitos e garantias|direitos fundamentais|principios constitucionais|seguranca publica na constituicao/],
+adm:['Direito Administrativo',/direito administrativo/,/atos? administrativ|administracao (direta|indireta)|servicos publicos|poderes administrativos|principios constitucionais da administracao|agentes publicos|8 112|9 784/],
+etica:['Ética no Serviço Público',/\betica\b/,/\betica\b|improbidade|8 429|1 171/],
+lic:['Licitações e Contratos',/licitac/,/licitac|14 133|compras e contratos/],
+arq:['Arquivologia',/arquivologia/,/arquiv|gestao de documentos|protocolo/],
+red:['Redação Oficial',/redacao oficial/,/redacao oficial|correspondencias? ofici|documentos oficiais/],
+atend:['Atendimento e Rotinas Administrativas',/atendimento|rotinas administrativas/,/atendimento|rotinas administrativas|relac(ao|oes) (interpessoa|humana)/],
+admg:['Administração Geral',/administracao geral|nocoes de administracao$/,/administracao geral|funcoes administrativas|planejamento estrategico|gestao da qualidade/],
+admp:['Administração Pública',/administracao publica|gestao publica/,/modelos? (teoricos )?de administracao publica|gestao publica|governanca/],
+pess:['Gestão de Pessoas',/gestao de pessoas|recursos humanos/,/gestao de pessoas|recursos humanos|lideranca|motivacao/],
+mat:['Materiais e Patrimônio',/materiais|patrimonio/,/administracao de materiais|almoxarif|estoque|patrimonio/],
+orc:['Orçamento Público e LRF',/orcament|financeira|\bafo\b/,/orcamento|responsabilidade fiscal|despesa publica|receita publica|creditos adicionais/],
+tran:['Legislação de Trânsito',/transito/,/\bctb\b|\btransito\b|contran|alcoolemia/],
+pen:['Direito Penal',/direito penal|\bpenal\b/,/codigo penal|crimes contra|direito penal/],
+pp:['Direito Processual Penal',/processual penal|processo penal/,/processo penal|inquerito|prisao em flagrante|acao penal/],
+lpe:['Legislação Penal Especial',/legislacao (penal )?(especial|extravagante)/,/abuso de autoridade|13 869|tortura|desarmamento|lei de drogas|hediondos/],
+dh:['Direitos Humanos',/direitos humanos/,/direitos humanos/],
+est:['Estatutos e Inclusão',/estatuto|inclusao/,/crianca e do adolescente|pessoa idosa|pessoa com deficiencia|maria da penha|igualdade racial/],
+seg:['Segurança Pública',/seguranca/,/guardas? municipa|seguranca publica|13 022|13 675/],
+sus:['SUS e Saúde Pública',/\bsus\b|saude/,/\bsus\b|8 080|8 142/],
+edu:['Legislação da Educação',/educac|pedagog/,/\bldb\b|9 394|\bbncc\b/],
+prev:['Direito Previdenciário',/previdenc|seguridade/,/previdencia|seguridade social/],
+elei:['Direito Eleitoral',/eleitoral/,/eleitoral/],
+trab:['Direito do Trabalho',/trabalho|trabalhista/,/\bclt\b|contrato de trabalho/],
+civ:['Direito Civil e Processo Civil',/\bcivil\b/,/codigo civil|processo civil/],
+soco:['Primeiros Socorros',/socorros/,/primeiros socorros/],
+lgpd:['LGPD e Acesso à Informação',/protecao de dados|lgpd|acesso a informacao/,/protecao de dados|lgpd|13 709|12 527|acesso a informacao/]};
+const nomeMat=k=>MATS[k]?MATS[k][0]:'';
+/* a matéria de uma disciplina do edital, pelo nome dela */
+const matDoNome=n=>{n=norm(n);return Object.keys(MATS).find(k=>MATS[k][1].test(n)&&!(k==='pen'&&/process/.test(n)))||''};
+const temaDe=q=>q.tema||matDoNome(q.disciplina);
+/* onde a matéria entra no edital do usuário: disciplina com esse nome ou, se não houver, a que tem mais tópicos do assunto */
+function lugarDaMat(k){
+  const[,nome,top]=MATS[k];let m=null;
+  for(const f of frentes(true)){const n=norm(f.nome),ts=topicosDaFrente(f).filter(t=>top.test(norm(t.titulo)));if(/municip/.test(n))continue;
+    const p=matDoNome(n)===k?1e3:matDoNome(n)?0:ts.length;if(p&&(!m||p>m.p))m={p,f,ts}}
+  return m;
+}
+const COMUNS=new Set('conceito conceitos geral gerais publico publica publicos publicas administracao administrativo administrativa administrativos administrativas direito direitos federal nocoes principio principios disposicoes tipos emprego servico servicos especie especies classificacao relacao relacoes'.split(' '));
+const raizes=t=>new Set(norm(t).split(' ').filter(x=>x.length>4&&!COMUNS.has(x)).map(x=>x.slice(0,6)));
+/* só arrisca o tópico quando as palavras do título aparecem na questão e nenhum outro tópico empata */
+function palpiteTopico(q,ts){
+  if(!ts.length)return null;const r=raizes(q.enunciado+' '+(q.tipo==='ce'?'':q.alternativas.join(' ')));let m=null,mx=0,empate=false;
+  for(const t of ts){const tt=t.titulo.replace(/^[^:.]{2,60}? [-–] /,''),w=[...raizes(curto(tt).length>60?tt.split(/[:.]/)[0]:tt)];if(!w.length)continue;const n=w.filter(x=>r.has(x)).length,p=n/Math.min(w.length,3);if(n&&(n>1||w.length<3)&&p>=.6){if(p>mx){mx=p;m=t;empate=false}else if(p===mx)empate=true}}
+  return empate?null:m;
+}
+/* liga as questões do banco ao edital que o usuário tem agora. O que ele corrigiu à mão não muda */
+async function ligaQuestoes(){
+  const vivas=new Set(frentes(true).map(f=>f.id)),cache={},P=[];
+  for(const q of Dados.todos('questoes'))if(q.tema&&MATS[q.tema]&&!vivas.has(q.materia)){
+    const l=q.tema in cache?cache[q.tema]:cache[q.tema]=lugarDaMat(q.tema);
+    if(!l){if(q.materia)P.push({...q,materia:'',topicoId:'',topico:''});continue}
+    const t=palpiteTopico(q,l.p===1e3?topicosDaFrente(l.f):l.ts);P.push({...q,materia:l.f.id,disciplina:nomeMat(q.tema),topicoId:t?t.grupo:'',topico:t?t.titulo:'',topicoPor:t?'app':''})}
+  if(P.length)await Dados.grava({questoes:P});return P.length;
+}
+/* certo ou errado fica guardado como A ou B e aparece como C ou E */
+const letraDe=(q,L)=>q&&q.tipo==='ce'?{A:'C',B:'E'}[L]||L:L;
+const rico=t=>{const p=String(t).split('**');return p.length%2?p.map((x,i)=>i%2?h`<b>${x}</b>`:x):p.join('')};
+const materiaDaQuestao=q=>q.tema?nomeMat(q.tema):nomeMateria(q.materia,q.disciplina);
+const semNegrito=t=>String(t).replace(/\*\*/g,'');
 const bancas=()=>{const m=new Map();for(const b of[...Dados.todos('concursos'),...Dados.todos('questoes'),...Dados.todos('sessoes')])if(b.banca&&!m.has(norm(b.banca)))m.set(norm(b.banca),b.banca);return[...m.values()].sort()};
 const ultimaBanca=()=>{const s=[...Dados.todos('sessoes'),...Dados.todos('questoes')].filter(x=>x.banca).sort((a,b)=>b.criadaEm-a.criadaEm)[0];return s?s.banca:''};
 function pedidoQuestao(q){
   const t=tentativaMotivo(q.id),r=t&&t.resposta;
   return`Estou estudando para concurso ${t||tentativasDe(q.id).some(x=>!x.acertou)?'e errei esta questão':'e quero entender esta questão'}. Me ajude.
 
-${[q.banca&&`Banca: ${q.banca}`,q.ano&&`Ano: ${q.ano}`,nomeMateria(q.materia,q.disciplina)&&`Disciplina: ${nomeMateria(q.materia,q.disciplina)}`,q.topico&&`Assunto: ${curto(q.topico)}`].filter(Boolean).join('\n')}
+${[q.banca&&`Banca: ${q.banca}`,q.ano&&`Ano: ${q.ano}`,materiaDaQuestao(q)&&`Disciplina: ${materiaDaQuestao(q)}`,q.topico&&`Assunto: ${curto(q.topico)}`].filter(Boolean).join('\n')}
 
 ${q.textoBase?`Texto de apoio:
-${q.textoBase}
+${semNegrito(q.textoBase)}
 
-`:''}${juntaQuestao(q)}
+`:''}${semNegrito(q.tipo==='ce'?q.enunciado+'\n\nJulgue: certo ou errado.':juntaQuestao(q))}
 
-${q.gabarito?`Gabarito: ${q.gabarito}`:'Não tenho o gabarito.'}${r?`\nEu marquei: ${r}`:''}${t?`\nPor que errei: ${MOTIVOS[t.motivo].toLowerCase()}`:''}
+${q.gabarito?`Gabarito: ${letraDe(q,q.gabarito)}`:'Não tenho o gabarito.'}${r?`\nEu marquei: ${letraDe(q,r)}`:''}${t?`\nPor que errei: ${MOTIVOS[t.motivo].toLowerCase()}`:''}
 
 1. Explique, em português simples, por que o gabarito está certo.
 2. Diga o erro de cada uma das outras alternativas.
@@ -981,7 +1048,7 @@ T['topico-editar']=id=>{const t=Dados.pega('topicos',id);if(!t)return T.sumiu();
   return{titulo:'Editar tópico',volta:'topico/'+id,form:1,corpo:h`<form data-f="topico" data-id="${id}">${campo('Texto do tópico',h`<textarea name="titulo" required>${t.titulo}</textarea>`)}<button class="b pri gr mt2">Salvar tópico</button></form>`}};
 /* ============ telas da fase 2 ============ */
 const filtro={materia:'',motivo:''};let limQuestoes=40,erroRasc=null,cartRasc=null,rev={},periodo=30;
-const corpoQuestao=q=>h`<div class="enun">${q.enunciado}</div>`;
+const corpoQuestao=q=>h`<div class="enun">${rico(q.enunciado)}</div>${q.inedita&&h`<p class="selo">Inédita, feita com IA. Não é de prova.</p>`}`;
 const etiqueta=q=>[q.banca,q.ano].filter(Boolean).join(' ');
 const listaMaterias=(v,velho)=>{const fs=frentes(true);return h`${!fs.some(f=>f.id===v)&&h`<option value="">${velho||'Escolha'}</option>`}${opcoes(fs.map(f=>[f.id,nomeFrente(f)]),v)}`};
 const campoTopico=(m,v,nome='topicoId')=>{const f=m&&frentes(true).find(x=>x.id===m),l=f?topicosDaFrente(f):[];return l.length?campo('Tópico',h`<select name="${nome}"><option value="">Nenhum</option>${opcoes(l.map(t=>[t.grupo,curto(t.titulo)]),v)}</select>`):''};
@@ -1002,18 +1069,18 @@ T.caderno=()=>{
 function gabaritada(q,resposta){
   const nome=q.gabarito;
   if(!q.alternativas.length)return h`<p class="mt2">Gabarito: <b>${nome||'não anotado'}</b>${resposta&&h`. Você marcou <b>${resposta}</b>`}</p>`;
-  return h`<ul class="alts">${q.alternativas.map((a,i)=>{const L=LETRAS[i],c=L===nome,m=L===resposta;return h`<li class="${c?'certa':m?'errada':''}">${bolha(c?'cheia':'',L)}<span>${a}${c&&h` <b>Gabarito${m?', você acertou':''}</b>`}${m&&!c&&h` <b>Você marcou</b>`}</span></li>`})}</ul>${!nome&&h`<p class="nota">Gabarito não anotado.</p>`}`;
+  return h`<ul class="alts">${q.alternativas.map((a,i)=>{const L=LETRAS[i],c=L===nome,m=L===resposta;return h`<li class="${c?'certa':m?'errada':''}">${bolha(c?'cheia':'',letraDe(q,L))}<span>${rico(a)}${c&&h` <b>Gabarito${m?', você acertou':''}</b>`}${m&&!c&&h` <b>Você marcou</b>`}</span></li>`})}</ul>${!nome&&h`<p class="nota">Gabarito não anotado.</p>`}`;
 }
 T.questao=id=>{
   const q=Dados.pega('questoes',id);if(!q)return T.sumiu();
   const ts=tentativasDe(id),c=cartaoDaQuestao(id),err=ts.find(x=>!x.acertou),t=tentativaMotivo(id)||err,nova=q.provaId&&!ts.length,p=q.provaId&&Dados.pega('provas',q.provaId),f=frente(q.materia),lt=f?topicosDaFrente(f):[];
-  return{titulo:q.provaId?`Questão ${q.numero}`:'Questão',volta:q.provaId?'prova/'+q.provaId:'caderno',corpo:h`<p class="nota">${[nomeMateria(q.materia,q.disciplina),q.topico&&curto(q.topico),etiqueta(q),p?p.nome:q.origem].filter(Boolean).join(' · ')}</p>
-   ${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>${nova&&resolvivel(q)?h`<ul class="alts">${q.alternativas.map((a,i)=>h`<li>${bolha('',LETRAS[i])}<span>${a}</span></li>`)}</ul>`:gabaritada(q,t&&t.resposta)}
+  return{titulo:q.provaId?`Questão ${q.numero}`:'Questão',volta:q.provaId?'prova/'+q.provaId:'caderno',corpo:h`<p class="nota">${[materiaDaQuestao(q),q.topico&&curto(q.topico),etiqueta(q),p?p.nome:q.origem].filter(Boolean).join(' · ')}</p>
+   ${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>${nova&&resolvivel(q)?h`<ul class="alts">${q.alternativas.map((a,i)=>h`<li>${bolha('',letraDe(q,LETRAS[i]))}<span>${rico(a)}</span></li>`)}</ul>`:gabaritada(q,t&&t.resposta)}
    ${q.anulada&&h`<p class="aviso mt2">Questão anulada pela banca.</p>`}
    ${err?h`<div class="mt2">${botoesMotivo(q,t&&t.motivo)}</div>`:''}${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
    <div class="bs mt2">${resolvivel(q)&&!treino()&&h`<button class="b${nova?' pri':''}" data-a="resolveUma" data-id="${id}">${nova?'Resolver esta questão':'Resolver de novo'}</button>`}${noPdf(q)}<button class="b" data-a="perguntaClaude" data-id="${id}">Copiar para perguntar ao Claude</button></div>
-   ${q.provaId&&lt.length>0&&campo('Tópico do edital',h`<select data-m="topicoQuestao" data-id="${id}"><option value="">Escolha</option>${opcoes(lt.map(x=>[x.grupo,curto(x.titulo)]),q.topicoId)}</select>`,q.topicoPor==='ia'?'Escolhido pelo Claude. Corrija se estiver errado.':'')}
-   ${(c||ts.length>0)&&h`<section class="sec"><h2>Revisão</h2><p>${c&&!q.arquivada?difDias(hoje(),c.proximaRevisao)<0?h`<b>Venceu</b> em ${fmtData(c.proximaRevisao)}.`:h`Volta <b>${emDias(c.proximaRevisao)}</b> (${fmtData(c.proximaRevisao)}).`:'Fora da revisão.'}</p><ul class="lista mt1">${ts.map(x=>h`<li class="linha"><span class="txt"><b>${x.acertou?'Acertou':'Errou'}</b><small>${[fmtData(x.data),x.resposta&&`marcou ${x.resposta}`,x.inicial?'quando você anotou':x.origem==='simulado'?'no simulado':x.origem==='treino'?'resolvendo aqui':(NOTAS.find(n=>n[0]===x.nota)||[])[1]].filter(Boolean).join(' · ')}</small></span></li>`)}</ul></section>`}
+   ${q.provaId&&lt.length>0&&campo('Tópico do edital',h`<select data-m="topicoQuestao" data-id="${id}"><option value="">Escolha</option>${opcoes(lt.map(x=>[x.grupo,curto(x.titulo)]),q.topicoId)}</select>`,q.topicoPor==='ia'?'Escolhido pelo Claude. Corrija se estiver errado.':q.topicoPor==='app'?'Escolhido pelo app pelas palavras da questão. Corrija se estiver errado.':'')}
+   ${(c||ts.length>0)&&h`<section class="sec"><h2>Revisão</h2><p>${c&&!q.arquivada?difDias(hoje(),c.proximaRevisao)<0?h`<b>Venceu</b> em ${fmtData(c.proximaRevisao)}.`:h`Volta <b>${emDias(c.proximaRevisao)}</b> (${fmtData(c.proximaRevisao)}).`:'Fora da revisão.'}</p><ul class="lista mt1">${ts.map(x=>h`<li class="linha"><span class="txt"><b>${x.acertou?'Acertou':'Errou'}</b><small>${[fmtData(x.data),x.resposta&&`marcou ${letraDe(q,x.resposta)}`,x.inicial?'quando você anotou':x.origem==='simulado'?'no simulado':x.origem==='treino'?'resolvendo aqui':(NOTAS.find(n=>n[0]===x.nota)||[])[1]].filter(Boolean).join(' · ')}</small></span></li>`)}</ul></section>`}
    <div class="bs mt3"><a class="b" href="#/erro/${id}">Editar</a><button class="b" data-a="arquivaQuestao" data-id="${id}">${q.arquivada?'Desarquivar':'Arquivar'}</button><button class="b perigo" data-a="apagaQuestao" data-id="${id}">Apagar</button></div>`};
 };
 T.erro=(id)=>{
@@ -1065,7 +1132,7 @@ T.revisar=(materia='')=>{
   const frenteC=q?h`${apoio(q)}<div class="mt1">${corpoQuestao(q)}</div>`:h`<div class="enun grande">${c.frente}</div>`;
   const errou=rev.resposta&&q&&q.gabarito&&rev.resposta!==q.gabarito;
   return{...base,titulo:`Revisar: ${feitas+1} de ${feitas+l.length}`,corpo:h`<p class="nota">${[nomeMateria(c.materia,q&&q.disciplina),q&&etiqueta(q)].filter(Boolean).join(' · ')}</p><div class="mt2">${frenteC}</div>
-   ${!rev.virado?h`${ops.length>0&&h`<ul class="alts">${ops.map((L,i)=>h`<li><button data-a="responde" data-n="${L}">${bolha('',L.length>1?L[0]:L)}<span>${q.alternativas[i]||(L.length>1?L:`Letra ${L}`)}</span></button></li>`)}</ul>`}<button class="b ${ops.length?'':'pri gr'} mt2" data-a="vira">Mostrar resposta</button>`
+   ${!rev.virado?h`${ops.length>0&&h`<ul class="alts">${ops.map((L,i)=>h`<li><button data-a="responde" data-n="${L}">${bolha('',L.length>1?L[0]:letraDe(q,L))}<span>${q.alternativas[i]&&rico(q.alternativas[i])||(L.length>1?L:`Letra ${L}`)}</span></button></li>`)}</ul>`}<button class="b ${ops.length?'':'pri gr'} mt2" data-a="vira">Mostrar resposta</button>`
    :h`${q?gabaritada(q,rev.resposta):h`<div class="aviso mt2 enun">${c.verso}</div>${c.artigo&&h`<p class="nota mt1">${c.artigo}</p>`}`}
      ${q&&q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
      <h2 class="mt3" id="como" tabindex="-1">${errou?'Você errou. Como foi?':'Como foi lembrar?'}</h2>
@@ -1093,7 +1160,7 @@ T.desempenho=()=>{
 };
 /* ============ provas importadas ============ */
 const provas=()=>Dados.todos('provas').sort((a,b)=>b.criadaEm-a.criadaEm);
-const doCaderno=()=>{const c=new Set(Dados.todos('cartoes').map(x=>x.questaoId));return Dados.todos('questoes').filter(q=>!q.provaId||c.has(q.id))};
+const doCaderno=()=>{const c=new Set(Dados.todos('cartoes').map(x=>x.questaoId));return Dados.todos('questoes').filter(q=>!q.provaId&&!q.inedita||c.has(q.id))};
 /* última resposta de cada questão, para saber o que já foi feito */
 function ultimas(){const m=new Map();for(const t of Dados.todos('tentativas'))if(t.questaoId){const a=m.get(t.questaoId);if(!a||t.criadaEm>=a.criadaEm)m.set(t.questaoId,t)}return m}
 const resolvivel=q=>!q.arquivada&&!q.anulada&&q.alternativas.length>1&&LETRAS.includes(q.gabarito);
@@ -1157,8 +1224,8 @@ T['prova-questao']=n=>{const q=imp&&imp.qs&&imp.qs.find(x=>x.numero===Number(n))
    ${campo('Texto de apoio',h`<textarea name="base" rows="5">${q.textoBase||''}</textarea>`)}
    <button class="b pri gr mt2">Salvar correção</button></form><button class="b perigo mt3" data-a="tiraDaProva" data-n="${q.numero}">Tirar esta questão</button>`}};
 T.prova=id=>{const p=Dados.pega('provas',id);if(!p)return T.sumiu();
-  const qs=questoesDaProva(id),u=ultimas(),fez=qs.filter(q=>u.has(q.id)),ac=fez.filter(q=>u.get(q.id).acertou).length,g=new Map();for(const q of qs){const k=nomeMateria(q.materia,q.disciplina)||'Sem disciplina';g.set(k,[...(g.get(k)||[]),q])}
-  return{titulo:'Prova',volta:'provas',corpo:h`<section class="bloco"><h2>${p.nome}</h2><p class="nota mt1">${descProva(p)}</p></section>
+  const qs=questoesDaProva(id),u=ultimas(),fez=qs.filter(q=>u.has(q.id)),ac=fez.filter(q=>u.get(q.id).acertou).length,g=new Map();for(const q of qs){const k=materiaDaQuestao(q)||'Sem disciplina';g.set(k,[...(g.get(k)||[]),q])}
+  return{titulo:'Prova',volta:'provas',corpo:h`<section class="bloco"><h2>${p.nome}</h2><p class="nota mt1">${descProva(p)}</p>${p.link&&h`<p class="nota">Fonte: <a href="${p.link}" target="_blank" rel="noopener noreferrer">página da banca</a></p>`}</section>
    <p class="mt2">${plural(qs.length,'questão','questões')}, <b>${fez.length}</b> ${fez.length===1?'resolvida':'resolvidas'}${fez.length?h`, <b>${Math.round(ac/fez.length*100)}%</b> de acerto`:''}.</p>
    <div class="bs mt2"><a class="b pri" href="#/resolver/prova/${id}">Resolver</a><button class="b" data-a="simulaProva" data-id="${id}">Fazer como simulado</button>${p.arquivoId&&h`<a class="b" href="#/leitor/prova/${id}">Ver o PDF</a>`}</div>
    ${[...g].map(([k,l])=>h`<details class="mt2"><summary><span class="txt"><b>${k}</b></span><span class="num">${l.filter(q=>u.has(q.id)).length}/${l.length}</span>${ic('abre')}</summary><ul class="lista">${l.map(q=>linha('questao/'+q.id,`${q.numero}. ${resumo(q.enunciado)}`,q.anulada?'anulada':u.has(q.id)?u.get(q.id).acertou?'acertou':'errou':q.gabarito?'não resolvida':'sem gabarito'))}</ul></details>`)}
@@ -1182,29 +1249,100 @@ async function contabiliza(t,lista){
   }
   return{sessoes:[...S.values()],tentativas:R,cartoes:C};
 }
-const contagem=()=>Object.fromEntries(['materia','topicoId','provaId'].map(k=>{const m={};for(const q of Dados.todos('questoes'))if(resolvivel(q)&&q[k])m[q[k]]=(m[q[k]]||0)+1;return[k,m]}));
+const contagem=(vale=()=>true)=>Object.fromEntries(['materia','topicoId','provaId'].map(k=>{const m={};for(const q of Dados.todos('questoes'))if(resolvivel(q)&&q[k]&&vale(q))m[q[k]]=(m[q[k]]||0)+1;return[k,m]}));
 let resv=null;
-function listaResolver(){
-  const u=ultimas(),k={prova:'provaId',topico:'topicoId',materia:'materia'}[resv.tipo];
-  return Dados.todos('questoes').filter(q=>resolvivel(q)&&(!k||q[k]===resv.alvo)&&(!resv.materia||(resv.materia==='-'?!q.materia:q.materia===resv.materia))&&(resv.quais==='todas'||(resv.quais==='novas'?!u.has(q.id):u.has(q.id)&&!u.get(q.id).acertou)))
-    .sort((a,b)=>(a.provaId||'').localeCompare(b.provaId||'')||(a.numero||0)-(b.numero||0)||a.criadaEm-b.criadaEm);
+/* filtros do banco: cada lista só mostra o que ainda combina com os outros filtros */
+const FILTROS={
+  quem:{nome:'Matéria',de:q=>[q.materia&&'f:'+q.materia,temaDe(q)?'t:'+temaDe(q):!q.materia&&'d:'+norm(q.disciplina)]},
+  banca:{nome:'Banca',de:q=>[norm(q.banca)]},cargo:{nome:'Cargo',de:q=>[norm(cargoDe(q))]},ano:{nome:'Ano',de:q=>[q.ano?String(q.ano):'']},
+  tipo:{nome:'Tipo',de:q=>[q.inedita?'inedita':q.tipo==='ce'?'ce':'me']}};
+const cargoDe=q=>{const p=q.provaId&&Dados.pega('provas',q.provaId);return p&&p.cargo||q.cargo||''};
+const passa=(q,menos)=>Object.keys(FILTROS).every(k=>k===menos||!resv[k]||FILTROS[k].de(q).includes(resv[k]));
+function baseResolver(){
+  const u=ultimas(),k={prova:'provaId',topico:'topicoId',materia:'materia'}[resv.tipo0];
+  return Dados.todos('questoes').filter(q=>resolvivel(q)&&(!k||q[k]===resv.alvo)&&(resv.tipo0!=='mat'||temaDe(q)===resv.alvo)&&(resv.quais==='todas'||(resv.quais==='novas'?!u.has(q.id):u.has(q.id)&&!u.get(q.id).acertou)));
+}
+function listaResolver(base=baseResolver()){
+  const l=base.filter(q=>passa(q));
+  if(resv.ordem==='prova')return l.sort((a,b)=>(a.provaId||'').localeCompare(b.provaId||'')||(a.numero||0)-(b.numero||0)||a.criadaEm-b.criadaEm);
+  for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  return l;
+}
+function campoFiltro(k,base){
+  const f=FILTROS[k],m=new Map();for(const q of base)if(passa(q,k))for(const v of f.de(q))if(v){const x=m.get(v)||{v,n:0,q};x.n++;m.set(v,x)}
+  if(resv[k]&&!m.has(resv[k]))m.set(resv[k],{v:resv[k],n:0,q:null});
+  if(m.size<2&&!resv[k])return'';
+  const nome=x=>k==='quem'?x.v[0]==='f'?nomeFrente(frente(x.v.slice(2))):x.v[0]==='t'?nomeMat(x.v.slice(2)):x.q?x.q.disciplina||'Sem disciplina':x.v:k==='tipo'?{inedita:'Inéditas (feitas com IA)',ce:'De prova: certo ou errado',me:'De prova: múltipla escolha'}[x.v]:!x.q?x.v:k==='banca'?x.q.banca:k==='cargo'?cargoDe(x.q):x.v;
+  const l=[...m.values()].map(x=>({...x,t:nome(x)})).sort((a,b)=>k==='ano'?b.v-a.v:a.t.localeCompare(b.t)),op=l=>opcoes(l.map(x=>[x.v,`${x.t} (${x.n})`]),resv[k]),meu=l.filter(x=>x.v[1]===':'&&x.v[0]==='f'),resto=l.filter(x=>!meu.includes(x));
+  return campo(f.nome,h`<select data-m="resvFiltro" data-id="${k}"><option value="">${k==='quem'?'Todas':'Todos'.replace('os',k==='banca'?'as':'os')}</option>${k==='quem'&&meu.length?h`<optgroup label="Do meu edital">${op(meu)}</optgroup><optgroup label="Por matéria">${op(resto)}</optgroup>`:op(l)}</select>`);
 }
 T.resolver=(tipo='',alvo='')=>{
-  const ch=tipo+'|'+alvo;if(!resv||resv.ch!==ch)resv={ch,tipo,alvo,materia:'',quais:'novas',n:'10'};
-  const l=listaResolver(),todas=Dados.todos('questoes').filter(resolvivel),t=tipo==='topico'&&topicoDoGrupo(alvo),p=tipo==='prova'&&Dados.pega('provas',alvo),and=treino();
-  if(!todas.length)return{titulo:'Resolver',volta:'questoes',corpo:vazio('Nenhuma questão para resolver','Importe uma prova com o gabarito. As questões aparecem aqui, separadas por disciplina.',h`<a class="b pri" href="#/prova-nova">Importar prova</a>`)};
-  const mats=[...new Map(todas.filter(q=>!p||q.provaId===alvo).map(q=>[q.materia||'-',nomeMateria(q.materia,'')||'Fora do meu ciclo'])).entries()];
+  const ch=tipo+'|'+alvo;if(!resv||resv.ch!==ch)resv={ch,tipo0:tipo,alvo,quem:'',banca:'',cargo:'',ano:'',tipo:'',quais:'novas',n:'10',ordem:tipo==='prova'?'prova':'mistura'};
+  const base=baseResolver(),n=base.filter(q=>passa(q)).length,todas=Dados.todos('questoes').filter(resolvivel),t=tipo==='topico'&&topicoDoGrupo(alvo),p=tipo==='prova'&&Dados.pega('provas',alvo),and=treino();
+  if(!todas.length)return{titulo:'Resolver',volta:'questoes',corpo:vazio('Nenhuma questão para resolver','Abra o banco de questões e adicione as provas, ou importe o PDF de uma prova com o gabarito.',h`<a class="b pri" href="#/banco">Abrir o banco de questões</a><a class="b" href="#/prova-nova">Importar PDF de prova</a>`)};
   return{titulo:'Resolver',volta:null,form:1,corpo:h`${and&&h`<section class="aviso mb3"><p><b>Você já tem ${and.modo==='simulado'?'um simulado':'um treino'} em andamento.</b></p><a class="b mt1" href="#/treino">Continuar</a></section>`}
-   ${(p||t)&&h`<p><b>${p?p.nome:curto(t.titulo)}</b></p>`}
-   ${(!tipo||p)&&campo('Disciplina',h`<select data-m="resvMateria">${opcoes([['','Todas'],...mats],resv.materia)}</select>`)}
-   ${campo('Quais questões',h`<select data-m="resvQuais">${opcoes([['novas','Ainda não resolvidas'],['erradas','As que errei por último'],['todas','Todas']],resv.quais)}</select>`)}
-   ${campo('Quantas',h`<select data-m="resvN">${opcoes([['5','5'],['10','10'],['20','20'],['30','30'],['0','Todas']],resv.n)}</select>`)}
-   <p class="mt2">${l.length?h`<b>${l.length}</b> ${l.length===1?'disponível':'disponíveis'} com este filtro.`:'Nenhuma com este filtro. Mude “Quais questões”.'}</p>
-   <button class="b pri gr mt2" data-a="iniciaTreino" ${new Cru(l.length?'':'disabled')}>${ic('play')}Começar</button>
+   ${(p||t||tipo==='mat')&&h`<p><b>${p?p.nome:t?curto(t.titulo):nomeMat(alvo)}</b></p>`}
+   ${tipo!=='mat'&&campoFiltro('quem',base)}${!p&&h`<div class="duplo">${campoFiltro('banca',base)}${campoFiltro('ano',base)}</div>${campoFiltro('cargo',base)}${campoFiltro('tipo',base)}`}
+   <div class="duplo">${campo('Quais questões',h`<select data-m="resvQuais">${opcoes([['novas','Não resolvidas'],['erradas','As que errei'],['todas','Todas']],resv.quais)}</select>`)}
+   ${campo('Quantas',h`<select data-m="resvN">${opcoes([['5','5'],['10','10'],['20','20'],['30','30'],['50','50'],['0','Todas']],resv.n)}</select>`)}</div>
+   <p class="mt2">${n?h`<b>${n}</b> ${n===1?'disponível':'disponíveis'} com estes filtros.`:'Nenhuma com estes filtros. Mude “Quais questões” ou limpe um filtro.'}</p>
+   <button class="b pri gr mt2" data-a="iniciaTreino" ${new Cru(n?'':'disabled')}>${ic('play')}Começar</button>
+   ${Object.keys(FILTROS).some(k=>resv[k])&&h`<button class="b liso mt2" data-a="limpaFiltros">Limpar filtros</button>`}
    <p class="nota mt2">Cada resposta já entra no seu desempenho. O que você errar volta na Revisão.</p>`};
 };
+
+/* ============ banco de questões: pacotes de provas ============ */
+/* o app traz só provas cuja capa autoriza a reprodução. As outras vêm de um arquivo que fica só no aparelho */
+let conteudo=null,contFalha='';
+const buscaConteudo=()=>vindo.get('conteudo')||(()=>{const p=fetch('leis/conteudo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{conteudo=j;contFalha=''}).catch(()=>{vindo.delete('conteudo');contFalha='Não consegui buscar o conteúdo do app. Confira a internet.'});vindo.set('conteudo',p);return p})();
+const buscaPacote=(arq,v)=>vindo.get(arq)||(()=>{const p=fetch(`leis/${arq}.json?v=${v}`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{vindo.delete(arq);throw new Error('Não consegui baixar. Confira a internet e tente de novo.')});vindo.set(arq,p);return p})();
+function lePacote(txt){
+  let j;try{j=typeof txt==='string'?JSON.parse(txt.replace(/^\uFEFF/,'')):txt}catch(e){throw new Error('Este arquivo não é um pacote de questões ou está incompleto.')}
+  if(j&&j.app==='estudos')throw new Error('Este arquivo é um backup. Para usar, abra Mais, Backup, Restaurar.');
+  if(!j||j.tipo!=='banco-de-questoes'||!Array.isArray(j.provas))throw new Error('Este arquivo não é um pacote de questões deste app.');
+  if(j.formato!==1)throw new Error('Este pacote é de uma versão mais nova do app. Feche e abra o app com internet.');
+  const S=v=>v==null?'':String(v),ps=[];
+  for(const p of j.provas){if(!p||!/^[\w.-]{1,120}$/.test(S(p.id))||!Array.isArray(p.questoes))continue;const tx=Array.isArray(p.textos)?p.textos:[],qs=[];
+    for(const q of p.questoes){if(!q||!Number.isInteger(q.n)||!S(q.e))continue;const ce=!Array.isArray(q.a),al=ce?['Certo','Errado']:q.a.map(S).slice(0,5),g=ce?{C:'A',E:'B'}[q.g]:LETRAS.includes(q.g)&&LETRAS.indexOf(q.g)<al.length?q.g:'';if(!g||al.length<2)continue;
+      qs.push({id:`${p.id}-${q.n}`,numero:q.n,tema:MATS[q.m]?q.m:'',enunciado:S(q.e),alternativas:al,gabarito:g,textoBase:q.b==null?'':S(tx[q.b]),...(ce?{tipo:'ce'}:{})})}
+    if(qs.length)ps.push({id:p.id,nome:S(p.nome)||'Prova',banca:S(p.banca),orgao:S(p.orgao),ano:Number(p.ano)||null,cargo:S(p.cargo),link:urlBoa(p.link)?p.link:'',qs})}
+  if(!ps.length)throw new Error('Não achei nenhuma questão neste arquivo.');
+  return{nome:S(j.nome)||'Pacote de questões',provas:ps};
+}
+/* põe as provas novas. As que já estão no aparelho ficam como estão */
+async function poePacote(pac,quais){
+  const agora=Date.now(),P=[],Q=[];
+  for(const p of pac.provas)if((!quais||quais.has(p.id))&&!Dados.pega('provas',p.id)){
+    P.push({id:p.id,nome:p.nome,banca:p.banca,ano:p.ano,cargo:p.cargo,orgao:p.orgao,link:p.link,tipo:'',criadaEm:agora,arquivoId:null,pacote:true});
+    for(const q of p.qs)if(!Dados.pega('questoes',q.id))Q.push({...q,criadaEm:agora+q.numero,arquivada:false,provaId:p.id,pagina:0,anulada:false,materia:'',disciplina:nomeMat(q.tema)||'Outras questões',topicoId:'',topico:'',banca:p.banca,ano:p.ano,cargo:p.cargo,origem:p.nome,comentario:''})}
+  if(P.length){await Dados.grava({provas:P,questoes:Q});await ligaQuestoes();navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}
+  return{provas:P.length,questoes:Q.length};
+}
+let pacote=null;
+const contaPor=(l,f)=>{const m=new Map();for(const x of l){const k=f(x);if(k)m.set(k,(m.get(k)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])};
+T.banco=()=>{
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('banco'));
+  const qs=Dados.todos('questoes').filter(q=>resolvivel(q)&&(q.provaId||q.inedita)),de=qs.filter(q=>!q.inedita),ine=qs.length-de.length,ps=(conteudo&&conteudo.bancos||[]).filter(b=>b.ids.some(i=>!Dados.pega('provas',i)));
+  const quadro=(t,k,l)=>l.length>0&&h`<details class="mt1" data-k="bq${k}"${new Cru(abertos.has('bq'+k)?' open':'')}><summary><span class="txt"><b>${t}</b></span><span class="num">${l.length}</span>${ic('abre')}</summary><ul class="lista">${l.map(([n,c])=>h`<li><button class="linha b liso" style="text-align:left;color:inherit;font-weight:400" data-a="abreFiltro" data-id="${k}" data-n="${k==='quem'?'t:'+n:k==='ano'?n:norm(n)}"><span class="txt">${k==='quem'?nomeMat(n):n}</span><span class="num">${c}</span></button></li>`)}</ul></details>`;
+  return{titulo:'Banco de questões',volta:'questoes',corpo:h`<p>${qs.length?h`Você tem <b>${plural(de.length,'questão de prova','questões de prova')}</b>${ine?h` e <b>${plural(ine,'inédita','inéditas')}</b>, feitas com IA`:''}.`:'Seu banco está vazio.'}</p>
+   ${qs.length>0&&h`<a class="b pri gr mt2" href="#/resolver">${ic('play')}Resolver com filtros</a>`}
+   ${ps.length>0&&h`<section class="aviso mt3"><p><b>Provas prontas no app</b></p>${ps.map(b=>h`<p class="mt1">${b.nome}: ${plural(b.questoes,'questão','questões')} de ${plural(b.ids.length,'prova','provas')}. ${b.sobre||''}</p><button class="b pri mt1" data-a="poeBanco" data-id="${b.arquivo}">Adicionar ao meu banco</button>`)}</section>`}
+   ${contFalha&&h`<p class="aviso mt2">${contFalha}</p>`}
+   <section class="sec"><h2>Importar arquivo de questões</h2><p class="nota">Um arquivo só traz muitas provas de uma vez. Ele fica guardado só neste aparelho.</p><label class="campo"><span>Arquivo de questões (.json)</span><input type="file" data-m="arquivoBanco" accept=".json,.txt,application/json,text/plain"></label><div id="erro" role="alert"></div></section>
+   ${de.length>0&&h`<section class="sec"><h2>O que tem no banco</h2><p class="nota">Toque em um item para resolver só dele.</p>${quadro('Por matéria','quem',contaPor(qs,temaDe))}${quadro('Por banca','banca',contaPor(de,q=>q.banca))}${quadro('Por cargo','cargo',contaPor(de,cargoDe))}${quadro('Por ano','ano',contaPor(de,q=>q.ano&&String(q.ano)).sort((a,b)=>b[0]-a[0]))}</section>`}
+   <div class="bs mt3"><a class="b" href="#/provas">Ver as provas</a><a class="b" href="#/prova-nova">Importar PDF de prova</a></div>`};
+};
+T['banco-conferir']=()=>{
+  if(!pacote)return{titulo:'Banco de questões',volta:'banco',corpo:vazio('Escolha o arquivo','',h`<a class="b pri" href="#/banco">Voltar</a>`)};
+  const novas=pacote.provas.filter(p=>!Dados.pega('provas',p.id)),bs=contaPor(novas.flatMap(p=>p.qs.map(()=>p.banca)),x=>x),n=novas.reduce((a,p)=>a+p.qs.length,0),mt=contaPor(novas.flatMap(p=>p.qs),q=>nomeMat(q.tema));
+  return{titulo:'Conferir pacote',volta:'banco',corpo:h`<section class="bloco"><h2>${pacote.nome}</h2><p class="topico">${novas.length?`${plural(n,'questão nova','questões novas')} de ${plural(novas.length,'prova','provas')}.`:'Todas estas provas já estão no seu banco.'}</p></section>
+   ${novas.length>0&&h`<fieldset><legend>Quais bancas adicionar</legend>${bs.map(([b,k])=>h`<label class="opc"><input type="checkbox" name="pbanca" value="${b}" checked><span>${b} (${k})</span></label>`)}</fieldset>
+   <button class="b pri gr mt2" data-a="salvaPacote">Adicionar ao meu banco</button>
+   <details class="mt2"><summary><span class="txt"><b>Matérias</b></span>${ic('abre')}</summary><ul class="lista">${mt.map(([m,k])=>h`<li class="linha"><span class="txt">${m}</span><span class="num">${k}</span></li>`)}</ul></details>
+   <details><summary><span class="txt"><b>Provas</b></span>${ic('abre')}</summary><ul class="lista">${novas.map(p=>h`<li class="linha"><span class="txt"><b>${p.nome}</b><small>${[p.banca,p.ano,plural(p.qs.length,'questão','questões')].filter(Boolean).join(' · ')}</small></span></li>`)}</ul></details>`}`};
+};
 const novoTreino=(modo,itens,extra={})=>({id:'treino',id2:novoId(),modo,itens,resp:{},tempos:{},i:0,rodando:true,inicio:Date.now(),acumulado:0,criadoEm:Date.now(),...extra});
-const apoio=q=>q.textoBase&&h`<details class="mt2 apoio" data-k="apoio"${new Cru(abertos.has('apoio')?' open':'')}><summary><span class="txt"><b>Texto de apoio</b></span>${ic('abre')}</summary><div class="dentro enun">${q.textoBase}</div></details>`;
+const apoio=q=>q.textoBase&&h`<details class="mt2 apoio" data-k="apoio"${new Cru(abertos.has('apoio')?' open':'')}><summary><span class="txt"><b>Texto de apoio</b></span>${ic('abre')}</summary><div class="dentro enun">${rico(q.textoBase)}</div></details>`;
 const noPdf=q=>{const p=q.provaId&&Dados.pega('provas',q.provaId);return p&&p.arquivoId&&q.pagina?h`<a class="b" href="#/leitor/prova/${p.id}/${q.pagina}">Ver no PDF</a>`:''};
 const botoesMotivo=(q,m)=>h`<fieldset data-motivo><legend>Por que errei</legend><div class="quatro">${Object.entries(MOTIVOS).map(([k,n])=>h`<label><input type="radio" name="motivo-${q.id}" data-m="motivoErro" data-id="${q.id}" value="${k}" ${new Cru(m===k?'checked':'')}><span class="op">${n}</span></label>`)}</div></fieldset>`;
 T.treino=()=>{
@@ -1220,13 +1358,13 @@ T.treino=()=>{
   const q=its[i];if(!q)return{titulo:'Resolver',volta:'questoes',corpo:vazio('As questões foram apagadas','Este treino não tem mais o que mostrar.',h`<button class="b pri" data-a="encerraTreino">Encerrar</button>`)};
   const r=t.resp[q.id],feita=!sim&&!!r,mot=feita&&(tentativasDe(q.id).find(x=>!x.acertou)||{}).motivo;
   return{titulo:`${sim?'Simulado':'Questão'} ${i+1} de ${its.length}`,volta:'questoes',form:1,corpo:h`${sim&&h`<div class="relogio-sim"><span id="relogio-sim" role="timer"></span><button class="b" data-a="pausaTreino">${t.rodando?h`${ic('pausa')}Pausar`:h`${ic('play')}Continuar`}</button></div>`}
-   ${sim&&!t.rodando?h`<p class="mt3">O tempo está parado. Na prova não tem pausa: use só se for mesmo preciso.</p>`:h`<p class="nota">${[nomeMateria(q.materia,q.disciplina),etiqueta(q),q.numero&&`questão ${q.numero}`].filter(Boolean).join(' · ')}</p>
+   ${sim&&!t.rodando?h`<p class="mt3">O tempo está parado. Na prova não tem pausa: use só se for mesmo preciso.</p>`:h`<p class="nota">${[materiaDaQuestao(q),etiqueta(q),q.numero&&`questão ${q.numero}`].filter(Boolean).join(' · ')}</p>
    ${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>
-   ${feita?gabaritada(q,r):h`<ul class="alts">${q.alternativas.map((a,k)=>h`<li><button data-a="respondeTreino" data-n="${LETRAS[k]}"${new Cru(sim?` aria-pressed="${r===LETRAS[k]}"`:'')}>${bolha(sim&&r===LETRAS[k]?'cheia':'',LETRAS[k])}<span>${a}</span></button></li>`)}</ul>`}
-   ${feita&&h`<h2 class="mt3" id="como" tabindex="-1">${r===q.gabarito?'Você acertou':`Errou. O gabarito é ${q.gabarito}`}</h2>${r!==q.gabarito&&botoesMotivo(q,mot)}`}
+   ${feita?gabaritada(q,r):h`<ul class="alts">${q.alternativas.map((a,k)=>h`<li><button data-a="respondeTreino" data-n="${LETRAS[k]}"${new Cru(sim?` aria-pressed="${r===LETRAS[k]}"`:'')}>${bolha(sim&&r===LETRAS[k]?'cheia':'',letraDe(q,LETRAS[k]))}<span>${rico(a)}</span></button></li>`)}</ul>`}
+   ${feita&&h`<h2 class="mt3" id="como" tabindex="-1">${r===q.gabarito?'Você acertou':q.tipo==='ce'?`Errou. A resposta é “${q.gabarito==='A'?'Certo':'Errado'}”`:`Errou. O gabarito é ${q.gabarito}`}</h2>${r!==q.gabarito&&botoesMotivo(q,mot)}`}
    <div class="bs mt3">${i>0&&h`<button class="b" data-a="irPara" data-n="${i-1}">Anterior</button>`}${(i<its.length-1||!sim)&&h`<button class="b${feita||sim?' pri':''}" data-a="irPara" data-n="${i+1}">${feita||sim?i<its.length-1?'Próxima':'Ver resultado':'Pular'}</button>`}</div>
    <div class="bs mt2">${noPdf(q)}${feita&&h`<button class="b" data-a="perguntaClaude" data-id="${q.id}">Copiar para perguntar ao Claude</button>`}</div>
-   ${sim&&h`<section class="sec"><h2>Cartão-resposta</h2><p class="nota">${nResp} de ${its.length} marcadas. Toque no número para ir à questão.</p><div class="cartela">${its.map((x,k)=>h`<button class="marca" data-a="irPara" data-n="${k}" aria-label="Questão ${k+1}: ${t.resp[x.id]?`marcada ${t.resp[x.id]}`:'em branco'}"${new Cru(k===i?' aria-current="true"':'')}>${bolha(t.resp[x.id]?'cheia':'',k+1)}</button>`)}</div></section>`}`}
+   ${sim&&h`<section class="sec"><h2>Cartão-resposta</h2><p class="nota">${nResp} de ${its.length} marcadas. Toque no número para ir à questão.</p><div class="cartela">${its.map((x,k)=>h`<button class="marca" data-a="irPara" data-n="${k}" aria-label="Questão ${k+1}: ${t.resp[x.id]?`marcada ${letraDe(x,t.resp[x.id])}`:'em branco'}"${new Cru(k===i?' aria-current="true"':'')}>${bolha(t.resp[x.id]?'cheia':'',k+1)}</button>`)}</div></section>`}`}
    ${sim?h`<div class="bs mt3"><button class="b${i===its.length-1&&t.rodando?' pri':''}" data-a="entrega">Entregar simulado</button><button class="b liso" data-a="descartaTreino">Descartar</button></div>`:h`<button class="b liso mt3" data-a="encerraTreino">Encerrar treino</button>`}`};
 };
 function tiqueTreino(){const e=$('#relogio-sim'),t=treino();if(!e||!t)return;const r=t.limite*60-decorrido(t)/1000;
@@ -1235,13 +1373,13 @@ function tiqueTreino(){const e=$('#relogio-sim'),t=treino();if(!e||!t)return;con
 
 /* ============ simulado no formato do edital ============ */
 let simForm=null;
-function planoSimulado(c,cont=contagem().materia){
+function planoSimulado(c,cont=contagem(q=>!q.inedita&&(q.tipo!=='ce'||/cebraspe|cespe/.test(norm(c.banca)))).materia){
   const ds=c.disciplinas.filter(d=>!d.arquivada&&d.nQuestoes>0).map(d=>({materia:d.grupo,nome:d.nome,nQuestoes:d.nQuestoes,peso:d.peso||1,minimo:d.minimo||0,tem:Math.min(d.nQuestoes,cont[d.grupo]||0),banco:cont[d.grupo]||0}));
   return{ds,total:ds.reduce((a,d)=>a+d.nQuestoes,0),tem:ds.reduce((a,d)=>a+d.tem,0)};
 }
 /* primeiro as nunca vistas, depois as vistas há mais tempo. Questões do mesmo texto ficam juntas */
-function sorteia(materia,n){
-  const u=ultimas(),l=Dados.todos('questoes').filter(q=>resolvivel(q)&&q.materia===materia).map(q=>({q,k:(u.has(q.id)?u.get(q.id).criadaEm:0)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,n).map(x=>x.q);
+function sorteia(materia,n,banca=''){
+  const ce=/cebraspe|cespe/.test(norm(banca)),u=ultimas(),l=Dados.todos('questoes').filter(q=>resolvivel(q)&&q.materia===materia&&!q.inedita&&(ce||q.tipo!=='ce')).map(q=>({q,k:(u.has(q.id)?u.get(q.id).criadaEm:0)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,n).map(x=>x.q);
   return l.sort((a,b)=>(a.provaId||'').localeCompare(b.provaId||'')||(a.numero||0)-(b.numero||0));
 }
 T.simulado=(cid)=>{
@@ -1286,7 +1424,7 @@ T.raiox=()=>{
    ${sem>0&&h`<section class="aviso mt2"><p><b>${plural(sem,'questão','questões')} sem tópico.</b> ${f?'Sem isso o Raio-X não sabe de que assunto elas tratam.':'Ligue esta disciplina ao seu ciclo para classificar.'}</p>${f&&h`<a class="b mt1" href="#/classificar/${d.c}">Classificar</a>`}</section>`}
    ${tp.length>0&&h`<section class="sec"><h2>Assuntos que mais caem</h2><ul class="lista">${tp.map(x=>{const y=topicoDoGrupo(x.c);return h`<li><a class="linha" href="#/${y?'topico/'+y.id:'raiox'}"><span class="txt"><b>${curto(x.nome)}</b><span class="barra" style="--v:${Math.round(x.n/mx*100)}%"></span><small>${plural(x.n,'questão','questões')} em ${plural(x.p.size,'prova','provas')}${x.f?` · você acerta ${Math.round(x.a/x.f*100)}%`:''}</small></span>${ic('vai')}</a></li>`})}</ul></section>`}
    ${nunca.length>0&&h`<details class="mt3"><summary><span class="txt"><b>${plural(nunca.length,'tópico do edital não apareceu','tópicos do edital não apareceram')}</b></span>${ic('abre')}</summary><ul class="dentro nota">${nunca.map(t=>h`<li>${curto(t.titulo)}</li>`)}</ul></details>`}
-   ${qs.some(q=>q.topicoPor==='ia')&&h`<p class="nota mt2">Parte dos tópicos foi escolhida pelo Claude. Se algum estiver errado, corrija na questão.</p>`}`};
+   ${qs.some(q=>q.topicoPor)&&h`<p class="nota mt2">Parte dos tópicos foi escolhida automaticamente. Se algum estiver errado, corrija na questão.</p>`}`};
 };
 const semTopico=m=>Dados.todos('questoes').filter(q=>q.provaId&&q.materia===m&&!q.topicoId&&!q.arquivada).sort((a,b)=>a.provaId.localeCompare(b.provaId)||a.numero-b.numero);
 const loteIA=m=>semTopico(m).slice(0,40);
@@ -1318,7 +1456,8 @@ T.questoes=()=>{
   const t=treino(),todas=Dados.todos('questoes'),n=todas.filter(resolvivel).length,cad=doCaderno().filter(q=>!q.arquivada).length,ps=provas().length,sim=Dados.todos('simulados').length;
   return{titulo:'Questões',corpo:h`${t&&h`<section class="aviso mb3"><p><b>${t.modo==='simulado'?'Simulado':'Treino'} em andamento:</b> ${Object.keys(t.resp).length} de ${t.itens.length} respondidas.</p><a class="b pri mt1" href="#/treino">Continuar</a></section>`}
    <ul class="lista">
-   ${linha('resolver','Resolver questões',n?'Escolha a disciplina e quantas':'Importe uma prova para começar',n||'')}
+   ${linha('resolver','Resolver questões','Por banca, matéria, cargo e ano',n||'')}
+   ${linha('banco','Banco de questões',n?'Adicionar provas de várias bancas':'Comece por aqui: provas de várias bancas')}
    ${linha('simulado','Simulado','No formato do seu edital, com tempo',sim||'')}
    ${linha('caderno','Caderno de erros','O que você errou e por quê',cad||'')}
    ${linha('raiox','Raio-X','O que mais cai nas provas')}
@@ -1987,7 +2126,7 @@ T.sumiu=()=>({titulo:'Não encontrado',volta:'hoje',corpo:vazio('Este item não 
 const rota=()=>location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
 const vai=r=>{if(location.hash==='#/'+r)desenha();else location.hash='#/'+r};
 const NAV=[['hoje','Hoje'],['edital','Edital'],['questoes','Questões'],['revisao','Revisão'],['mais','Mais']];
-const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',classificar:'questoes','edital-pdf':'',busca:''};
+const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',classificar:'questoes','edital-pdf':'',busca:''};
 const posicao={};let rotaAtual=null,telaAtual={};
 function desenha(){
   const r=rota(),nome=r[0]||'hoje',mudou=rotaAtual!==location.hash;
@@ -2258,6 +2397,11 @@ Object.assign(A,{
     if(!await confirma('Apagar esta prova?',`Vão embora ${plural(vao.length,'questão','questões')} e o PDF guardado.${ficam.length?` ${plural(ficam.length,'questão que você errou continua','questões que você errou continuam')} no caderno e na revisão.`:''} As horas e os acertos continuam no histórico.`,'Apagar prova'))return;
     await Dados.grava({questoes:ficam.map(q=>({...q,provaId:'',provaApagada:true}))},{provas:[p.id],questoes:[...ids],tentativas:Dados.todos('tentativas').filter(t=>ids.has(t.questaoId)).map(t=>t.id)});
     if(p.arquivoId)await Dados.arquivos.apaga([p.arquivoId]).catch(console.error);vai('provas');recado('Prova apagada.')},
+  limpaFiltros(){for(const k of Object.keys(FILTROS))resv[k]='';desenha()},
+  abreFiltro(b){T.resolver();resv={ch:'|',tipo0:'',alvo:'',quem:'',banca:'',cargo:'',ano:'',tipo:'',quais:'novas',n:'10',ordem:'mistura',[b.id]:b.n};vai('resolver')},
+  async poeBanco(b){const x=conteudo.bancos.find(y=>y.arquivo===b.id);recado('Adicionando…');const r=await poePacote(lePacote(await buscaPacote(x.arquivo,x.v)));desenha();recado(`Pronto: ${plural(r.questoes,'questão','questões')} no seu banco.`)},
+  async salvaPacote(){const l=[...document.querySelectorAll('[name=pbanca]:checked')].map(x=>x.value);if(!l.length)return recado('Marque pelo menos uma banca.');
+    recado('Adicionando…');const r=await poePacote(pacote,new Set(pacote.provas.filter(p=>l.includes(p.banca)).map(p=>p.id)));pacote=null;voltando=false;vai('banco');recado(`Pronto: ${plural(r.questoes,'questão','questões')} de ${plural(r.provas,'prova','provas')} no seu banco.`)},
   async iniciaTreino(){
     if(treino()&&!await confirma('Começar outro?','O que está em andamento será encerrado. As respostas do treino já foram contadas; as de um simulado não entregue se perdem.','Começar outro'))return;
     const l=listaResolver(),n=Number(resv.n)||l.length;await Dados.grava({config:[novoTreino('treino',l.slice(0,n).map(q=>q.id))]});vista=0;voltando=false;vai('treino')},
@@ -2273,7 +2417,7 @@ Object.assign(A,{
   async pausaTreino(){const t=treino();tempoTreino();await gravaTreino(t.rodando?{rodando:false,acumulado:decorrido(t),tempos}:{rodando:true,inicio:Date.now()});vista=Date.now();desenha()},
   async iniciaSimulado(b){
     const c=Dados.pega('concursos',b.id),p=planoSimulado(c),itens=[],lim=inteiro($('#simtempo').value,5,600,240),usadas=new Set();
-    for(const d of p.ds)for(const q of sorteia(d.materia,d.nQuestoes))if(!usadas.has(q.id)){usadas.add(q.id);itens.push(q.id)}
+    for(const d of p.ds)for(const q of sorteia(d.materia,d.nQuestoes,c.banca))if(!usadas.has(q.id)){usadas.add(q.id);itens.push(q.id)}
     await comecaSimulado({nome:c.cargo||c.nome,limite:lim,concursoId:c.id,disciplinas:p.ds.map(({materia,nome,nQuestoes,peso,minimo})=>({materia,nome,nQuestoes,peso,minimo}))},itens)},
   async simulaProva(b){
     const p=Dados.pega('provas',b.id),qs=questoesDaProva(p.id).filter(resolvivel);if(!qs.length)return recado('Esta prova está sem gabarito. Anote o gabarito nas questões para simular.');
@@ -2299,7 +2443,9 @@ Object.assign(M,{
   impCaderno(e){escolheCaderno(Number(e.value));desenha()},
   impGabarito(e){imp.g=Number(e.value);poeGabarito();desenha()},
   impMateria(e){imp.mapa[e.dataset.id]=e.value;const y=scrollY;desenha();scrollTo(0,y)},
-  resvMateria(e){resv.materia=e.value;desenha();$('[data-m=resvMateria]').focus()},resvQuais(e){resv.quais=e.value;desenha();$('[data-m=resvQuais]').focus()},resvN(e){resv.n=e.value},
+  resvFiltro(e){const k=e.dataset.id,y=scrollY;resv[k]=e.value;desenha();scrollTo(0,y);const s=$(`[data-m=resvFiltro][data-id=${k}]`);if(s)s.focus({preventScroll:true})},
+  async arquivoBanco(e){const f=e.files[0];if(!f)return;try{pacote=lePacote(await f.text());vai('banco-conferir')}catch(x){e.value='';mostraErro(x.message)}},
+  resvQuais(e){resv.quais=e.value;desenha();$('[data-m=resvQuais]').focus()},resvN(e){resv.n=e.value},
   rxBanca(e){rx={banca:e.value,materia:''};desenha()},rxMateria(e){rx.materia=e.value;desenha()},
   async motivoErro(e){const l=tentativasDe(e.dataset.id),t=l.find(x=>!x.acertou);if(!t)return;await Dados.grava({tentativas:[{...t,motivo:e.value}]});recado('Motivo salvo: '+MOTIVOS[e.value].toLowerCase()+'.')},
   async topicoQuestao(e){const q=Dados.pega('questoes',e.dataset.id),t=topicoDoGrupo(e.value);if(!t)return;await Dados.grava({questoes:[{...q,topicoId:t.grupo,topico:t.titulo,topicoPor:''}]});const y=scrollY;desenha();scrollTo(0,y)}
@@ -2466,8 +2612,8 @@ function leBackup(txt){
     topicos:l('topicos').map(t=>({...t,titulo:S(t.titulo),grupo:S(t.grupo)||t.id,ordem:N(t.ordem),status:st(t.status)})),
     sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm)})),
     materiais:l('materiais').map(m=>({...m,titulo:S(m.titulo),url:S(m.url),tipo:Object.hasOwn(TIPOS,m.tipo)?m.tipo:'link',texto:S(m.texto),arquivoId:S(m.arquivoId)||null,arquivoNome:S(m.arquivoNome),arquivoTam:N(m.arquivoTam),topicoIds:L(m.topicoIds).map(S)})),
-    questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),textoBase:S(q.textoBase),provaId:S(q.provaId),numero:N(q.numero),pagina:N(q.pagina),anulada:!!q.anulada,criadaEm:N(q.criadaEm)})),
-    provas:l('provas').map(p=>({...p,nome:S(p.nome)||'Prova',banca:S(p.banca),cargo:S(p.cargo),tipo:S(p.tipo),ano:N(p.ano)||null,criadaEm:N(p.criadaEm),arquivoId:S(p.arquivoId)||null})),
+    questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),textoBase:S(q.textoBase),tema:MATS[q.tema]?q.tema:'',cargo:S(q.cargo),tipo:q.tipo==='ce'?'ce':'',provaId:S(q.provaId),numero:N(q.numero),pagina:N(q.pagina),anulada:!!q.anulada,criadaEm:N(q.criadaEm)})),
+    provas:l('provas').map(p=>({...p,nome:S(p.nome)||'Prova',banca:S(p.banca),cargo:S(p.cargo),orgao:S(p.orgao),link:urlBoa(p.link)?p.link:'',tipo:S(p.tipo),ano:N(p.ano)||null,criadaEm:N(p.criadaEm),arquivoId:S(p.arquivoId)||null})),
     simulados:l('simulados').filter(x=>dia(x.data)).map(x=>({...x,nome:S(x.nome)||'Simulado',minutos:N(x.minutos),limite:N(x.limite),criadoEm:N(x.criadoEm),disciplinas:L(x.disciplinas).filter(d=>d&&typeof d==='object').map(d=>({materia:S(d.materia),nome:S(d.nome),nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:N(d.minimo)})),itens:L(x.itens).filter(i=>i&&typeof i==='object').map(i=>({q:S(i.q),g:S(i.g),r:S(i.r),c:S(i.c)}))})),
     leis:l('leis').map(x=>({...x,nome:S(x.nome)||'Lei',apelido:S(x.apelido),fonte:S(x.fonte),conferidoEm:dia(x.conferidoEm),artigos:L(x.artigos).filter(a=>a&&typeof a==='object').map(a=>({numero:S(a.numero),texto:S(a.texto),...(a.secao?{secao:S(a.secao)}:{})}))})).filter(x=>x.artigos.length),
     notasLei:l('notasLei').map(n=>({...n,norma:S(n.norma),artigo:S(n.artigo),anotacao:S(n.anotacao),grifos:L(n.grifos).filter(g=>g&&typeof g==='object').map(g=>({p:N(g.p),i:N(g.i),f:N(g.f),t:S(g.t)}))})),

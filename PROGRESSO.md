@@ -61,7 +61,7 @@ Blocos:
 - [x] 14. Informática
 - [x] 15. Português: questões dos 28 capítulos
 - [x] 16. Interpretação de texto, com textos próprios
-- [ ] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
+- [x] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
 - [x] 18. Certo ou errado de 5 minutos
 - [x] 19. Treino por artigo
 - [x] 20. Complete a lei

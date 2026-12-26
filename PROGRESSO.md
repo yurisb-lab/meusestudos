@@ -48,11 +48,11 @@ Blocos:
 - [x] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
 - [x] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
 - [x] 3. Direito Administrativo
-- [ ] 4. Direito Constitucional, com as emendas de 2025 e 2026
-- [ ] 5. Ética e atendimento ao público
-- [ ] 6. Arquivologia e protocolo
-- [ ] 7. Redação oficial
-- [ ] 8. Rotinas, materiais e compras
+- [x] 4. Direito Constitucional, com as emendas de 2025 e 2026
+- [x] 5. Ética e atendimento ao público
+- [x] 6. Arquivologia e protocolo
+- [x] 7. Redação oficial
+- [x] 8. Rotinas, materiais e compras
 - [ ] 9. CTB
 - [ ] 10. Resoluções do Contran
 - [ ] 11. Direito Penal

@@ -59,8 +59,8 @@ Blocos:
 - [x] 12. Processo Penal
 - [x] 13. Raciocínio Lógico
 - [x] 14. Informática
-- [ ] 15. Português: questões dos 28 capítulos
-- [ ] 16. Interpretação de texto, com textos próprios
+- [x] 15. Português: questões dos 28 capítulos
+- [x] 16. Interpretação de texto, com textos próprios
 - [ ] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
 - [x] 18. Certo ou errado de 5 minutos
 - [x] 19. Treino por artigo

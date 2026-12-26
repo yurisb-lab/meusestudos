@@ -1,6 +1,6 @@
 # Progresso
 
-Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o PR, o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
+Passo atual: **atualização grande de 26/12/2026**, 40 blocos e a primeira leva dos próximos passos (41 a 48), programados e testados no computador. Faltam o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
 - [x] Cargos escolhidos (provas em dias diferentes, item 3.5.3 dos editais):
@@ -34,6 +34,88 @@ Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o 
 - [ ] Passo 5: ajustes
 - [ ] Passo 6: reta final
 - [ ] Passo 7: depois da prova
+
+## Atualização grande (pedida em 26/12/2026)
+Combinado com o Yuri: fazer os blocos em ordem, salvar cada um nesta branch e abrir **um PR só** no fim. Uma tarefa agendada retoma o trabalho de hora em hora. O app precisa servir para **qualquer concurso**, não só Itaitinga.
+
+Como guardar o conteúdo:
+- Aulas, questões inéditas, cartões e tabelas ficam em `leis/materia-*.json`, por matéria (lista em `leis/conteudo.json`), e se ligam aos tópicos de qualquer edital pelos `temas`.
+- Questão inédita: `inedita: true`, selo "não é de prova", artigo e trecho literal da lei, conferido por programa.
+- Prova oficial só entra no repositório se o caderno autorizar. O Cebraspe autoriza: "É permitida a reprodução deste material apenas para fins didáticos, desde que citada a fonte". Guardar concurso, cargo, ano e link.
+- Provas das outras bancas: baixar do site oficial e entregar ao Yuri em um arquivo particular, que ele importa no app. Nunca no repositório.
+
+Blocos:
+- [x] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
+- [x] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
+- [x] 3. Direito Administrativo
+- [x] 4. Direito Constitucional, com as emendas de 2025 e 2026
+- [x] 5. Ética e atendimento ao público
+- [x] 6. Arquivologia e protocolo
+- [x] 7. Redação oficial
+- [x] 8. Rotinas, materiais e compras
+- [x] 9. CTB
+- [x] 10. Resoluções do Contran
+- [x] 11. Direito Penal
+- [x] 12. Processo Penal
+- [x] 13. Raciocínio Lógico
+- [x] 14. Informática
+- [x] 15. Português: questões dos 28 capítulos
+- [x] 16. Interpretação de texto, com textos próprios
+- [x] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
+- [x] 18. Certo ou errado de 5 minutos
+- [x] 19. Treino por artigo
+- [x] 20. Complete a lei
+- [x] 21. Simulado completo com inéditas marcadas
+- [x] 22. Treino dos pontos fracos
+- [x] 23. Placar do corte
+- [x] 24. Plano semana a semana
+- [x] 25. Modo reta final
+- [x] 26. Prazos do edital, com arquivo de agenda
+- [x] 27. Lista do dia da prova
+- [x] 28. Teste físico do Trânsito
+- [x] 29. Comparar editais
+- [x] 30. Tabelas de prazos e números
+- [x] 31. Resumo de uma página por matéria
+- [x] 32. Mapas mentais
+- [x] 33. Ouvir as aulas
+- [x] 34. Administração Geral e Pública
+- [x] 35. Orçamento público e responsabilidade fiscal
+- [x] 36. Direitos humanos e estatutos
+- [x] 37. SUS e LDB
+- [x] 38. Redação: temas e grade de correção
+- [x] 39. Cartões de revisão prontos por matéria
+- [x] 40. Fechamento: testes, revisão das questões e PR
+
+Como ficou:
+- 29 matérias, 251 aulas, 863 questões inéditas, 568 cartões e 51 tabelas (já com os blocos 41 a 48). Todo trecho de lei citado foi achado, por programa, dentro do artigo indicado.
+- 269 questões oficiais do Cebraspe no app, só de provas cuja capa autoriza a reprodução. As outras (15.296, de 9 bancas) estão no arquivo particular entregue ao Yuri, que nunca entra no repositório.
+- 50 normas em `leis/`. Entraram nos 40 blocos: ECA, Pessoa Idosa, Inclusão, Maria da Penha, Igualdade Racial, 8.080, 8.142, LDB, LRF e 4.320, comparadas parágrafo por parágrafo com o arquivo da Câmara. Sem texto no arquivo oficial: Lei 8.080, arts. 19-X a 19-Z, e ECA, art. 10-A. O artigo manda abrir o link.
+- Conteúdo de um lugar só (Itaitinga) tem o campo `lugar` e aparece apenas para concurso daquele lugar.
+- Redação: `leis/redacao.json` tem os temas. Os textos ficam na coleção `redacoes`. O banco passou para a versão 4; dados e backups das fases 1, 2 e 3 continuam valendo (testado).
+
+Próximos passos, primeira leva (feita na mesma branch):
+- [x] 41. Legislação penal especial: abuso de autoridade, tortura, hediondos, drogas, desarmamento e Juizados
+- [x] 42. Segurança pública: Guardas Municipais e Susp
+- [x] 43. Gestão de pessoas
+- [x] 44. Primeiros socorros, com a parte de trânsito
+- [x] 45. Código Penal e Código de Processo Penal completos, comparados parágrafo por parágrafo com o arquivo da Câmara
+- [x] 46. Direito Penal: pessoa, honra, patrimônio e fé pública. Processo Penal: prisões e fiança
+- [x] 47. Racismo (Lei 7.716) e organização criminosa (Lei 12.850)
+- [x] 48. Aviso "a regra mudou" ao responder questão de prova antiga. A lista de mudanças fica em `leis/conteudo.json`, campo `mudancas`: data, palavras que identificam o assunto, texto e artigo. Lei que mudar daqui para a frente entra ali
+
+Atenção ao estudar: em 2026 mudaram as penas de furto, roubo e receptação, a audiência de custódia e o art. 144 da Constituição. Gabarito de prova antiga pode estar vencido.
+
+- [x] 49. Banco de questões triplicado: de cerca de 4,8 mil para 15,5 mil, com provas oficiais do Cebraspe de 2021 a 2026. Cada texto, comando e gabarito foi relido no PDF oficial por um segundo programa; o que divergiu ficou de fora. Também foram corrigidos expoentes ("cm²") e comandos trocados em questões do pacote anterior
+
+IDIB: o site antigo (`concursando.idib.org.br`) responde "Cliente não encontrado". O novo tem 143 concursos, mas quase todos só com gabarito, sem o caderno. Para ter mais questões dela, o Yuri precisa importar o caderno em PDF que receber na prova.
+
+Próximos passos, o que falta:
+- [ ] 50. Direito Previdenciário (Leis 8.212 e 8.213): fazer quando um edital pedir
+- [ ] 51. Direito do Trabalho (CLT): fazer quando um edital pedir
+- [ ] 52. Direito Eleitoral: fazer quando um edital pedir
+- [ ] 53. Direito Civil e Processo Civil: fazer quando um edital pedir
+- [ ] 54. Ajustes do passo 5, conforme o uso no celular
+- [ ] 55. Correção da redação por IA dentro do app: depende de chave paga e de o Yuri querer
 
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |
@@ -90,10 +172,11 @@ Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o 
 | --- | --- | --- |
 | Estatuto dos Servidores e Lei Orgânica | Prefeitura de Itaitinga | O Estatuto veio de PDF escaneado, conferido à mão |
 | CTB, LGPD e Lei 14.133 | Câmara dos Deputados | Completas. O Anexo II do CTB é só imagem e não entrou |
-| Constituição | Câmara | Arts. 1º a 43 e 144 |
-| Código Penal | Câmara | Arts. 1º a 120 e 312 a 359-H |
-| Código de Processo Penal | Câmara | Até o art. 184, só as partes do edital |
+| Constituição | Câmara | Arts. 1º a 250, com as emendas até 2026 |
+| Código Penal | Câmara | Completo. No art. 197, o arquivo traz "l97" com a letra L; corrigido para 197 |
+| Código de Processo Penal | Câmara | Completo |
 | Lei 8.112 | Câmara | Arts. 1º a 182, como apoio |
+| Leis 13.869, 9.455, 8.072, 11.343, 10.826, 9.099, 13.022, 13.675, 7.716 e 12.850 | Câmara | Completas |
 | Acordo Ortográfico (Decreto 6.583) | Câmara | As 21 bases |
 | Contran 985, 798, 1.031, 911, 968, 969, 916, 993, 960, 940, 819, 955, 965, 996 e 1.020 | gov.br | Da 985, a parte geral do MBFT |
 
@@ -114,7 +197,7 @@ Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o 
 
 ### Fica para depois
 - Provas do IDIB não vão para o repositório: o Yuri baixa do site oficial e adiciona pelo app.
-- IA dentro do app, discursiva e radar de concursos: passo 7, depois da prova.
+- IA dentro do app e radar de concursos: passo 7, depois da prova.
 
 ## UFC (nível médio)
 - O Yuri quer também o concurso técnico-administrativo da UFC, cargos de nível médio. Em 25/12/2026 não achei edital novo; notícias falam em dezembro de 2026 ou janeiro de 2027, com 132 vagas. Conferir de novo em progep.ufc.br. Quando sair, entra por "+ Adicionar", "Edital".

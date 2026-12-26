@@ -6,7 +6,86 @@
       "cargo": "Técnico Administrativo",
       "dataProva": "2027-03-21",
       "link": "https://concurso.idib.org.br/editais/385",
-      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (item 11.6)."
+      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (item 11.6).",
+      "prazos": [
+        {
+          "nome": "Período de inscrições",
+          "data": "2026-12-24",
+          "fim": "2027-01-25"
+        },
+        {
+          "nome": "Pedir isenção da taxa de inscrição",
+          "data": "2026-12-28",
+          "fim": "2026-12-29"
+        },
+        {
+          "nome": "Resultado preliminar da isenção",
+          "data": "2027-01-08"
+        },
+        {
+          "nome": "Recurso contra o resultado da isenção",
+          "data": "2027-01-11",
+          "fim": "2027-01-12"
+        },
+        {
+          "nome": "Resultado definitivo da isenção",
+          "data": "2027-01-20"
+        },
+        {
+          "nome": "Último dia para gerar e pagar a taxa de inscrição",
+          "data": "2027-01-25"
+        },
+        {
+          "nome": "Último dia para enviar documentos de pessoa com deficiência e atendimento especial",
+          "data": "2027-01-26"
+        },
+        {
+          "nome": "Divulgação dos locais de prova",
+          "data": "2027-03-12"
+        },
+        {
+          "nome": "Prova objetiva",
+          "data": "2027-03-21"
+        },
+        {
+          "nome": "Gabarito preliminar",
+          "data": "2027-03-22"
+        },
+        {
+          "nome": "Recurso contra o gabarito preliminar",
+          "data": "2027-03-23",
+          "fim": "2027-03-24"
+        },
+        {
+          "nome": "Resultado preliminar da prova objetiva",
+          "data": "2027-04-12"
+        },
+        {
+          "nome": "Recurso contra o resultado preliminar da prova objetiva",
+          "data": "2027-04-13",
+          "fim": "2027-04-14"
+        },
+        {
+          "nome": "Resultado definitivo da prova objetiva",
+          "data": "2027-05-03"
+        },
+        {
+          "nome": "Enviar documentos da prova de títulos",
+          "data": "2027-05-05",
+          "fim": "2027-05-07"
+        },
+        {
+          "nome": "Resultado final",
+          "data": "2027-06-03"
+        }
+      ],
+      "levar": [
+        "Documento de identidade original com foto (cópia não vale)",
+        "Caneta esferográfica de tinta azul ou preta, de material transparente e ponta grossa",
+        "Cartão de Confirmação de Inscrição (CCI)",
+        "Chegar 60 minutos antes do início: o portão fecha no horário",
+        "Não levar lápis, borracha, relógio nem eletrônicos (celular vai para o saco lacrado)"
+      ]
     },
     "disciplinas": [
       {
@@ -108,7 +187,146 @@
       "cargo": "Agente Municipal de Trânsito",
       "dataProva": "2027-03-20",
       "link": "https://concurso.idib.org.br/editais/386",
-      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (quadro do item 11.1). Depois da prova objetiva há teste físico, avaliação psicológica, avaliação de saúde, investigação social e curso de formação."
+      "regrasCorte": "Mínimo de 50% dos pontos de cada disciplina e 50% do total de pontos da prova objetiva (quadro do item 11.1). Depois da prova objetiva há teste físico, avaliação psicológica, avaliação de saúde, investigação social e curso de formação.",
+      "prazos": [
+        {
+          "nome": "Período de inscrições",
+          "data": "2026-12-24",
+          "fim": "2027-01-25"
+        },
+        {
+          "nome": "Pedir isenção da taxa de inscrição",
+          "data": "2026-12-28",
+          "fim": "2026-12-29"
+        },
+        {
+          "nome": "Resultado preliminar da isenção",
+          "data": "2027-01-08"
+        },
+        {
+          "nome": "Recurso contra o resultado da isenção",
+          "data": "2027-01-11",
+          "fim": "2027-01-12"
+        },
+        {
+          "nome": "Resultado definitivo da isenção",
+          "data": "2027-01-20"
+        },
+        {
+          "nome": "Último dia para gerar e pagar a taxa de inscrição",
+          "data": "2027-01-25"
+        },
+        {
+          "nome": "Último dia para enviar documentos de pessoa com deficiência e atendimento especial",
+          "data": "2027-01-26"
+        },
+        {
+          "nome": "Divulgação dos locais de prova",
+          "data": "2027-03-12"
+        },
+        {
+          "nome": "Prova objetiva",
+          "data": "2027-03-20"
+        },
+        {
+          "nome": "Gabarito preliminar",
+          "data": "2027-03-22"
+        },
+        {
+          "nome": "Recurso contra o gabarito preliminar",
+          "data": "2027-03-23",
+          "fim": "2027-03-24"
+        },
+        {
+          "nome": "Resultado preliminar da prova objetiva",
+          "data": "2027-04-12"
+        },
+        {
+          "nome": "Recurso contra o resultado preliminar da prova objetiva",
+          "data": "2027-04-13",
+          "fim": "2027-04-14"
+        },
+        {
+          "nome": "Resultado definitivo da prova objetiva",
+          "data": "2027-05-03"
+        },
+        {
+          "nome": "Convocação para o teste físico (TAF)",
+          "data": "2027-05-04"
+        },
+        {
+          "nome": "Realização do teste físico (TAF)",
+          "data": "2027-05-15",
+          "fim": "2027-05-16"
+        },
+        {
+          "nome": "Resultado definitivo do teste físico",
+          "data": "2027-05-31"
+        },
+        {
+          "nome": "Avaliação psicológica",
+          "data": "2027-06-12",
+          "fim": "2027-06-13"
+        },
+        {
+          "nome": "Avaliação médica e exame toxicológico",
+          "data": "2027-08-07",
+          "fim": "2027-08-08"
+        }
+      ],
+      "levar": [
+        "Documento de identidade original com foto (cópia não vale)",
+        "Caneta esferográfica de tinta azul ou preta, de material transparente e ponta grossa",
+        "Cartão de Confirmação de Inscrição (CCI)",
+        "Chegar 60 minutos antes do início: o portão fecha no horário",
+        "Não levar lápis, borracha, relógio nem eletrônicos (celular vai para o saco lacrado)"
+      ],
+      "fisico": {
+        "Sexo masculino": [
+          {
+            "nome": "Corrida de 12 minutos",
+            "meta": 2400,
+            "unidade": "metros"
+          },
+          {
+            "nome": "Flexão de braços na barra fixa",
+            "meta": 5,
+            "unidade": "repetições"
+          },
+          {
+            "nome": "Flexão de braços sobre o solo, em 1 minuto",
+            "meta": 18,
+            "unidade": "repetições"
+          },
+          {
+            "nome": "Abdominal supra, em 1 minuto",
+            "meta": 30,
+            "unidade": "repetições"
+          }
+        ],
+        "Sexo feminino": [
+          {
+            "nome": "Corrida de 12 minutos",
+            "meta": 2000,
+            "unidade": "metros"
+          },
+          {
+            "nome": "Suspensão na barra fixa",
+            "meta": 15,
+            "unidade": "segundos"
+          },
+          {
+            "nome": "Flexão de braços sobre o solo, em 1 minuto",
+            "meta": 18,
+            "unidade": "repetições"
+          },
+          {
+            "nome": "Abdominal supra, em 1 minuto",
+            "meta": 27,
+            "unidade": "repetições"
+          }
+        ]
+      }
     },
     "disciplinas": [
       {

@@ -1,6 +1,6 @@
 # Progresso
 
-Passo atual: **atualização grande de 26/12/2026**, 40 blocos programados e testados no computador. Faltam o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
+Passo atual: **atualização grande de 26/12/2026**, 40 blocos e a primeira leva dos próximos passos (41 a 48), programados e testados no computador. Faltam o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
 - [x] Cargos escolhidos (provas em dias diferentes, item 3.5.3 dos editais):
@@ -87,11 +87,32 @@ Blocos:
 - [x] 40. Fechamento: testes, revisão das questões e PR
 
 Como ficou:
-- 25 matérias, 223 aulas, 768 questões inéditas, 511 cartões e 45 tabelas. Todo trecho de lei citado foi achado, por programa, dentro do artigo indicado.
+- 29 matérias, 251 aulas, 863 questões inéditas, 568 cartões e 51 tabelas (já com os blocos 41 a 48). Todo trecho de lei citado foi achado, por programa, dentro do artigo indicado.
 - 234 questões oficiais do Cebraspe (2026) no app. As das outras bancas estão no arquivo particular entregue ao Yuri.
-- 40 normas em `leis/`. Entraram por último ECA, Pessoa Idosa, Inclusão, Maria da Penha, Igualdade Racial, 8.080, 8.142, LDB, LRF e 4.320, comparadas parágrafo por parágrafo com o arquivo da Câmara. Sem texto no arquivo oficial: Lei 8.080, arts. 19-X a 19-Z, e ECA, art. 10-A. O artigo manda abrir o link.
+- 50 normas em `leis/`. Entraram nos 40 blocos: ECA, Pessoa Idosa, Inclusão, Maria da Penha, Igualdade Racial, 8.080, 8.142, LDB, LRF e 4.320, comparadas parágrafo por parágrafo com o arquivo da Câmara. Sem texto no arquivo oficial: Lei 8.080, arts. 19-X a 19-Z, e ECA, art. 10-A. O artigo manda abrir o link.
 - Conteúdo de um lugar só (Itaitinga) tem o campo `lugar` e aparece apenas para concurso daquele lugar.
 - Redação: `leis/redacao.json` tem os temas. Os textos ficam na coleção `redacoes`. O banco passou para a versão 4; dados e backups das fases 1, 2 e 3 continuam valendo (testado).
+
+Próximos passos, primeira leva (feita na mesma branch):
+- [x] 41. Legislação penal especial: abuso de autoridade, tortura, hediondos, drogas, desarmamento e Juizados
+- [x] 42. Segurança pública: Guardas Municipais e Susp
+- [x] 43. Gestão de pessoas
+- [x] 44. Primeiros socorros, com a parte de trânsito
+- [x] 45. Código Penal e Código de Processo Penal completos, comparados parágrafo por parágrafo com o arquivo da Câmara
+- [x] 46. Direito Penal: pessoa, honra, patrimônio e fé pública. Processo Penal: prisões e fiança
+- [x] 47. Racismo (Lei 7.716) e organização criminosa (Lei 12.850)
+- [x] 48. Aviso "a regra mudou" ao responder questão de prova antiga. A lista de mudanças fica em `leis/conteudo.json`, campo `mudancas`: data, palavras que identificam o assunto, texto e artigo. Lei que mudar daqui para a frente entra ali
+
+Atenção ao estudar: em 2026 mudaram as penas de furto, roubo e receptação, a audiência de custódia e o art. 144 da Constituição. Gabarito de prova antiga pode estar vencido.
+
+Próximos passos, o que falta:
+- [ ] 49. Mais provas do IDIB: falta liberar o endereço `concursando.idib.org.br` na rede deste ambiente
+- [ ] 50. Direito Previdenciário (Leis 8.212 e 8.213): fazer quando um edital pedir
+- [ ] 51. Direito do Trabalho (CLT): fazer quando um edital pedir
+- [ ] 52. Direito Eleitoral: fazer quando um edital pedir
+- [ ] 53. Direito Civil e Processo Civil: fazer quando um edital pedir
+- [ ] 54. Ajustes do passo 5, conforme o uso no celular
+- [ ] 55. Correção da redação por IA dentro do app: depende de chave paga e de o Yuri querer
 
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |
@@ -148,10 +169,11 @@ Como ficou:
 | --- | --- | --- |
 | Estatuto dos Servidores e Lei Orgânica | Prefeitura de Itaitinga | O Estatuto veio de PDF escaneado, conferido à mão |
 | CTB, LGPD e Lei 14.133 | Câmara dos Deputados | Completas. O Anexo II do CTB é só imagem e não entrou |
-| Constituição | Câmara | Arts. 1º a 43 e 144 |
-| Código Penal | Câmara | Arts. 1º a 120 e 312 a 359-H |
-| Código de Processo Penal | Câmara | Até o art. 184, só as partes do edital |
+| Constituição | Câmara | Arts. 1º a 250, com as emendas até 2026 |
+| Código Penal | Câmara | Completo. No art. 197, o arquivo traz "l97" com a letra L; corrigido para 197 |
+| Código de Processo Penal | Câmara | Completo |
 | Lei 8.112 | Câmara | Arts. 1º a 182, como apoio |
+| Leis 13.869, 9.455, 8.072, 11.343, 10.826, 9.099, 13.022, 13.675, 7.716 e 12.850 | Câmara | Completas |
 | Acordo Ortográfico (Decreto 6.583) | Câmara | As 21 bases |
 | Contran 985, 798, 1.031, 911, 968, 969, 916, 993, 960, 940, 819, 955, 965, 996 e 1.020 | gov.br | Da 985, a parte geral do MBFT |
 

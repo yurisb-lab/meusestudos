@@ -273,7 +273,7 @@ dialog h2{font-size:1.25rem;margin-bottom:var(--e2)}
 <script>
 'use strict';
 /* ============ utilidades ============ */
-const VERSAO='4.0 (26/12/2026)';
+const VERSAO='4.1 (26/12/2026)';
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const FUSO='America/Fortaleza';
 const $=(s,r=document)=>r.querySelector(s);
@@ -1917,7 +1917,7 @@ const serveTema=(titulo,tema)=>{const n=' '+norm(titulo)+' ',x=norm(tema);if(n.i
 const memAulas=new Map();
 function aulasDoTopico(t){
   if(!conteudo)return[];const dn=((Dados.pega('concursos',t.concursoId)||{disciplinas:[]}).disciplinas.find(d=>d.id===t.disciplinaId)||{}).nome||'',k=dn+'|'+t.titulo,so=l=>l.filter(a=>doLugar(t,a.lugar));if(memAulas.has(k))return so(memAulas.get(k));
-  const mun=/municip/.test(norm(k)),pr=matDoNome(dn)||matDoNome(t.titulo.split(/[:(]| - /)[0]);let l=materiasApp().flatMap(m=>mun&&!m.lugar?[]:m.aulas.filter(a=>a[2].some(x=>serveTema(t.titulo,x))).map(a=>({m:m.id,id:a[0],nome:a[1],lugar:m.lugar||''})));
+  const mun=/municip/.test(norm(k).replace(/(guardas?|policias?) municipa\w+/g,'')),pr=matDoNome(dn)||matDoNome(t.titulo.split(/[:(]| - /)[0]);let l=materiasApp().flatMap(m=>mun&&!m.lugar?[]:m.aulas.filter(a=>a[2].some(x=>serveTema(t.titulo,x))).map(a=>({m:m.id,id:a[0],nome:a[1],lugar:m.lugar||''})));
   const js={port:['port','inter'],pp:['pp','pen']}[pr]||[pr];if(l.some(a=>js.includes(a.m)))l=l.filter(a=>js.includes(a.m)); /* tópico de matéria conhecida não puxa aula de outra */
   memAulas.set(k,l);return so(l);
 }
@@ -1937,7 +1937,11 @@ async function abreTreino(l,n=0){
   await Dados.grava({config:[novoTreino('treino',s.map(q=>q.id))]});vista=0;vai('treino');
 }
 /* depois de responder: comentário e o trecho da lei */
-const explica=q=>h`${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}${q.lei&&q.artigo&&h`<p class="nota mt2">${q.trecho&&h`“${q.trecho}”. `}<a href="#/artigo/${q.lei}/${encodeURIComponent(q.artigo)}">${rotArt(q.artigo)}, ${nomeLei(leis().find(x=>x.id===q.lei)||{nome:'lei'})}</a></p>`}`;
+/* regra que mudou depois da prova: o gabarito da época pode estar vencido (lista em leis/conteudo.json) */
+const mudou=q=>{const ano=+q.ano;if(!ano||q.inedita||!conteudo)return[];const x=norm([q.enunciado,...(q.alternativas||[])].join(' '));
+  return(conteudo.mudancas||[]).filter(m=>ano<=+m.d.slice(0,4)&&m.re.every(r=>new RegExp(r).test(x))&&!(m.nao&&new RegExp(m.nao).test(x))).slice(0,2)};
+const avisoMudou=q=>mudou(q).map(m=>h`<div class="aviso mt2"><p><b>${+q.ano<+m.d.slice(0,4)?`A regra mudou em ${m.d.slice(0,4)}, depois desta prova`:`A regra mudou em ${m.d.slice(5)?fmtData(m.d):m.d}. Veja se a prova foi antes`}</b></p><p>${m.t} O gabarito pode estar vencido.</p>${m.l&&h`<p class="mt1"><a href="#/artigo/${m.l}/${encodeURIComponent(m.a)}">${rotArt(m.a)}, ${nomeLei(leis().find(x=>x.id===m.l)||(indiceLeis||[]).find(x=>x.id===m.l)||{nome:'lei'})}</a></p>`}</div>`);
+const explica=q=>h`${avisoMudou(q)}${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}${q.lei&&q.artigo&&h`<p class="nota mt2">${q.trecho&&h`“${q.trecho}”. `}<a href="#/artigo/${q.lei}/${encodeURIComponent(q.artigo)}">${rotArt(q.artigo)}, ${nomeLei(leis().find(x=>x.id===q.lei)||{nome:'lei'})}</a></p>`}`;
 const forte=l=>new Cru(esc(l.replace(/^!\s*/,'')).replace(/\*([^*]+)\*/g,'<b>$1</b>').replace(/https:\/\/[\w./?=-]*[\w/]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u.split('/')[2]}</a>`));
 const partesAula=a=>a.partes.map(([t,ls],i)=>h`<section class="sec"${new Cru(i?'':' style="margin-top:0"')}><h2>${t}</h2><ul class="teoria">${ls.map((l,k)=>h`<li data-f="${i}.${k}">${forte(l)}</li>`)}</ul></section>`);
 T.materias=()=>{

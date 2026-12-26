@@ -322,8 +322,8 @@ const ic=n=>new Cru(`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`)
 
 /* ============ dados: único lugar que conhece o banco ============ */
 /* 1: fase 1. 2: questoes, tentativas e cartoes. 3: provas, simulados, leis, notasLei e arquivos (PDFs, fora do backup). O 'grupo' da disciplina se chama 'frente' em sessoes e 'materia' em questoes e cartoes */
-const FORMATO=3;
-const COLECOES=['concursos','topicos','sessoes','materiais','questoes','tentativas','cartoes','provas','simulados','leis','notasLei','config'];
+const FORMATO=4;
+const COLECOES=['concursos','topicos','sessoes','materiais','questoes','tentativas','cartoes','provas','simulados','leis','notasLei','redacoes','config'];
 const PADRAO={id:'config',concursoPrincipal:null,minutosSemana:780,duracaoBloco:50,blocosSimulado:2,divisao:null,
   limiteAcerto:50,minimoQuestoes:10,fila:[],feitos:[],rodada:1,ultimoBackup:null,errosPendentes:null,minutosProva:240,vozVel:1,vozSegue:false};
 const Dados=(()=>{
@@ -597,7 +597,8 @@ civ:['Direito Civil e Processo Civil',/\bcivil\b/,/codigo civil|processo civil/]
 soco:['Primeiros Socorros',/socorros/,/primeiros socorros/],
 lgpd:['LGPD e Acesso à Informação',/protecao de dados|lgpd|acesso a informacao/,/protecao de dados|lgpd|13 709|12 527|acesso a informacao/],
 inter:['Interpretação de Texto',/^interpretacao de textos?$/,/^interpretacao de textos?$/],
-munic:['Itaitinga',/$^/,/$^/]};
+munic:['Itaitinga',/$^/,/$^/],
+disc:['Redação (dissertação)',/^redacao$|discursiva|dissertativ/,/^redacao$|discursiva|dissertativ/]};
 const nomeMat=k=>MATS[k]?MATS[k][0]:'';
 /* a matéria de uma disciplina do edital, pelo nome dela */
 const matDoNome=n=>{n=norm(n);return Object.keys(MATS).find(k=>MATS[k][1].test(n)&&!(k==='pen'&&/process/.test(n)))||''};
@@ -2122,6 +2123,81 @@ T.fisico=id=>{
    <details class="mt3" data-k="fnovo"${new Cru(!l.length&&!(x&&x.fisico)||abertos.has('fnovo')?' open':'')}><summary><span class="txt"><b>Adicionar exercício</b></span>${ic('abre')}</summary><form class="dentro" data-f="exercicio" data-id="${c.id}">${campo('Exercício',inp('nome','','required placeholder="Corrida de 12 minutos"'))}<div class="duplo">${campo('Mínimo do edital',inp('meta','','type="number" inputmode="decimal" step="any" min="0" required'))}${campo('Unidade',inp('unidade','','required placeholder="metros"'))}</div><button class="b pri gr mt2">Salvar exercício</button></form></details>
    <p class="nota mt3">Antes de treinar forte, fale com um médico. O edital costuma pedir atestado para o dia do teste.</p>`};
 };
+/* ============ redação: temas próprios, texto guardado no aparelho e grade de correção ============ */
+const GRADE=[['tema','Tema','Respondi a tudo o que o comando pede, sem fugir.'],['estrutura','Estrutura','Introdução com tese, dois desenvolvimentos e conclusão.'],['argumentos','Argumentos','Cada ideia tem um porquê e um exemplo ou uma lei.'],['coesao','Ligação','Conectivos certos e sem repetir palavras.'],['lingua','Língua','Grafia, acento, vírgula, crase e concordância.']];
+const NIVEIS=['Não fiz','Fraco','Médio','Bom','Ótimo'];
+let temas=null,temasFalha='';
+const buscaTemas=()=>fetch('leis/redacao.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{temas=j.temas;temasFalha=''}).catch(()=>{temasFalha='Conecte à internet uma vez para baixar os temas.'});
+const notaRed=r=>{const g=r.grade||{},k=GRADE.filter(x=>g[x[0]]!=null);return k.length===GRADE.length?k.reduce((a,x)=>a+g[x[0]],0)*5:null};
+const redacoes=()=>Dados.todos('redacoes').sort((a,b)=>b.criadaEm-a.criadaEm);
+/* o que dá para conferir sem entender o texto. Uma linha de caderno leva cerca de 11 palavras */
+function analisaRed(txt){
+  const ps=txt.split(/\n+/).map(x=>x.trim()).filter(Boolean),pal=txt.match(/[\p{L}\p{N}-]+/gu)||[],fr=txt.split(/[.!?…]+(?:\s|$)/).map(x=>x.trim()).filter(Boolean),n=' '+norm(txt)+' ',cont=new Map();
+  for(const p of pal){const k=p.toLowerCase();if(k.length>4)cont.set(k,(cont.get(k)||0)+1)}
+  const lig=['alem disso','contudo','no entanto','porem','entretanto','portanto','por isso','assim','dessa forma','desse modo','visto que','ja que','porque','em primeiro lugar','por exemplo','logo','todavia','ademais','enquanto','embora'].filter(x=>n.includes(' '+x+' '));
+  return{palavras:pal.length,linhas:ps.reduce((a,p)=>a+Math.ceil((p.match(/\S+/g)||[]).length/11),0),paragrafos:ps.length,lig,
+    longas:fr.filter(f=>(f.match(/\S+/g)||[]).length>40),repete:[...cont].filter(x=>x[1]>4&&!['sobre','todos','porque','quando','entre'].includes(x[0])).sort((a,b)=>b[1]-a[1]).slice(0,5),
+    evite:['eu acho','eu penso','na minha opiniao','desde os primordios','nos dias atuais','hoje em dia','a nivel de','a gente'].filter(x=>n.includes(' '+x+' ')),
+    onde:/\b(situação|momento|lei|reunião|caso|processo|época|crise) onde\b/i.test(txt)};
+}
+const avisosRed=a=>[[a.paragrafos>=4&&a.paragrafos<=5,a.paragrafos===1?'Um parágrafo só. Separe em quatro: introdução, dois desenvolvimentos e conclusão.':a.paragrafos<4?`${a.paragrafos} parágrafos. O mais seguro são quatro.`:a.paragrafos>5?`${a.paragrafos} parágrafos. Junte ideias parecidas: quatro ou cinco bastam.`:`${a.paragrafos} parágrafos.`],
+  [a.linhas>=20&&a.linhas<=30,`Cerca de ${plural(a.linhas,'linha','linhas')} no papel. ${a.linhas<20?'Muitas provas pedem de 20 a 30.':a.linhas>30?'Pode passar do limite de 30.':'Dentro do mais comum, de 20 a 30.'}`],
+  [a.lig.length>=3,a.lig.length?`Conectivos usados: ${a.lig.length}. ${a.lig.length<3?'Ligue mais as ideias: além disso, contudo, portanto.':''}`:'Nenhum conectivo encontrado. Ligue as ideias: além disso, contudo, portanto.'],
+  [!a.longas.length,a.longas.length?`Frase com mais de 40 palavras: “${a.longas[0].split(/\s+/).slice(0,8).join(' ')}…”. Divida.`:'Nenhuma frase comprida demais.'],
+  [!a.repete.length,a.repete.length?`Palavras repetidas: ${a.repete.map(x=>`${x[0]} (${x[1]})`).join(', ')}.`:'Nenhuma palavra muito repetida.'],
+  ...(a.evite.length?[[false,`Troque: ${a.evite.map(x=>`“${x}”`).join(', ')}.`]]:[]),...(a.onde?[[false,'“Onde” só serve para lugar físico. Use “em que”.']]:[])];
+const saidaRed=txt=>{const a=analisaRed(txt);return a.palavras<30?h`<p class="nota">Escreva um pouco mais para o app conferir.</p>`:h`<ul class="teoria">${avisosRed(a).map(([ok,x])=>h`<li>${ok?h`<b>Certo.</b> `:h`<b>Veja.</b> `}${x}</li>`)}</ul>`};
+const contaRed=txt=>{const a=analisaRed(txt);return a.palavras?`${plural(a.palavras,'palavra','palavras')}, cerca de ${plural(a.linhas,'linha','linhas')} no papel, ${plural(a.paragrafos,'parágrafo','parágrafos')}`:'Nada escrito ainda'};
+const linhaRed=r=>{const n=notaRed(r);return linha('redacao-texto/'+r.id,r.tema,[fmtData(r.data),n==null?r.papel?'no papel, falta a nota':r.texto?'falta a nota':'em branco':'',!r.papel&&r.texto&&contaRed(r.texto).split(',')[0]].filter(Boolean).join(' · '),n==null?'':n)};
+T.redacao=()=>{
+  if(!temas&&!temasFalha)buscaTemas().then(()=>redesenha('redacao'));
+  const l=redacoes(),nt=l.map(notaRed).filter(x=>x!=null),fz=new Set(l.map(r=>r.temaId)),ar=temas?[...new Set(temas.map(t=>t.area))]:[];
+  return{titulo:'Redação',volta:'mais',corpo:h`<div class="bs">${temas&&h`<button class="b pri" data-a="sorteiaTema">Sortear um tema</button>`}<a class="b" href="#/materia/disc">Aulas de redação</a></div>
+   ${l.length>0&&h`<section class="sec"><h2>Suas redações</h2>${nt.length>1&&h`<p>Média: <b>${Math.round(nt.reduce((a,b)=>a+b)/nt.length)}</b> de 100, em ${nt.length} redações.</p>`}<ul class="lista">${l.slice(0,20).map(linhaRed)}</ul></section>`}
+   <section class="sec"><h2>Temas</h2>${temasFalha&&!temas&&h`<p class="aviso">${temasFalha}</p><button class="b mt1" data-a="tentaTemas">Tentar de novo</button>`}
+   ${ar.map(a=>{const x=temas.filter(t=>t.area===a),k='rd'+a;return h`<details data-k="${k}"${new Cru(abertos.has(k)?' open':'')}><summary><span class="txt"><b>${a}</b></span><span class="num">${x.length}</span>${ic('abre')}</summary><ul class="lista">${x.map(t=>linha('redacao-tema/'+t.id,t.nome,fz.has(t.id)?'Já escrevi':''))}</ul></details>`})}
+   <details data-k="rdmeu"${new Cru(abertos.has('rdmeu')?' open':'')}><summary><span class="txt"><b>Usar outro tema</b></span>${ic('abre')}</summary><form class="dentro" data-f="temaMeu">${campo('Tema ou comando da prova',h`<textarea name="tema" rows="4" required placeholder="Cole aqui o tema que a sua banca já cobrou"></textarea>`)}<button class="b pri gr mt2">Escrever sobre ele</button></form></details></section>
+   <p class="nota mt3">Temas criados com IA: não são de prova. Muitas provas não têm redação. Confira no edital se a sua tem, quantas linhas pede e como corrige.</p>`};
+};
+T['redacao-tema']=id=>{
+  if(!temas){if(!temasFalha)buscaTemas().then(()=>redesenha('redacao-tema'));return{titulo:'Tema',volta:'redacao',corpo:temasFalha?vazio('Não deu para abrir',temasFalha,h`<button class="b pri" data-a="tentaTemas">Tentar de novo</button>`):h`<p class="nota">Abrindo o tema…</p>`}}
+  const t=temas.find(x=>x.id===id);if(!t)return T.sumiu();if(!indiceLeis&&!falhaLeis)buscaIndice().then(()=>redesenha('redacao-tema'));const f=redacoes().filter(r=>r.temaId===id);
+  return{titulo:'Tema',volta:'redacao',corpo:h`<section class="bloco"><h2>${t.nome}</h2></section><p class="enun mt2">${t.pede}</p><span class="selo">Não é de prova</span>
+   <div class="bs mt3"><button class="b pri" data-a="novaRed" data-id="${id}">Escrever aqui</button><button class="b" data-a="novaRed" data-id="${id}" data-n="papel">Escrevi no papel</button></div>
+   <section class="sec"><h2>Precisa de ideias?</h2><p class="nota">Tente pensar em duas antes de abrir.</p><details data-k="rdi${id}"${new Cru(abertos.has('rdi'+id)?' open':'')}><summary><span class="txt"><b>Ver caminhos</b></span>${ic('abre')}</summary><ul class="teoria">${t.ideias.map(x=>h`<li>${x}</li>`)}</ul></details>
+   <p class="mt2"><b>Leis que ajudam no argumento</b></p>${t.leis.map(([l,...ar])=>h`<p class="nota mt1">${nomeLei(leis().find(x=>x.id===l)||{nome:''})}</p><div class="bs" style="gap:6px">${ar.map(n=>h`<a class="b" style="flex:none;min-height:44px" href="#/artigo/${l}/${encodeURIComponent(n)}">${rotArt(n)}</a>`)}</div>`)}</section>
+   ${f.length>0&&h`<section class="sec"><h2>Você já escreveu</h2><ul class="lista">${f.map(linhaRed)}</ul></section>`}`};
+};
+T['redacao-texto']=id=>{
+  const r=Dados.pega('redacoes',id);if(!r)return T.sumiu();const n=notaRed(r),g=r.grade||{};
+  return{titulo:'Redação',volta:'redacao',form:1,corpo:h`<section class="bloco"><h2>${r.tema}</h2>${r.pede&&h`<p class="mt1">${r.pede}</p>`}</section>
+   ${r.papel?h`<p class="mt2">Escrita no papel em ${fmtData(r.data)}. Use a grade para se corrigir.</p>`:h`<label class="campo"><span>Seu texto</span><textarea id="red" data-red="${id}" rows="18" autocapitalize="sentences" placeholder="Pule uma linha entre os parágrafos">${r.texto}</textarea><small id="red-n">${contaRed(r.texto)}</small></label>
+   <section class="sec"><h2>Conferência rápida</h2><p class="nota">O app só conta e procura palavras. Ele não entende o texto.</p><div id="red-a">${saidaRed(r.texto)}</div></section>`}
+   <section class="sec"><h2>Grade de correção</h2><p class="nota">Dê a sua nota com calma, de preferência no dia seguinte.</p>
+   ${GRADE.map(([k,nm,d])=>h`<fieldset><legend>${nm}</legend><p class="nota">${d}</p><div class="trio mt1">${NIVEIS.map((x,i)=>h`<label><input type="radio" name="g-${k}" data-m="gradeRed" data-id="${id}" data-n="${k}" value="${i}" ${new Cru(g[k]===i?'checked':'')}><span class="op">${x}</span></label>`)}</div></fieldset>`)}
+   <p class="mt3" id="red-nota" role="status">${n==null?'Preencha os cinco itens para ver a nota.':h`Sua nota: <b>${n} de 100</b>`}</p></section>
+   <div class="bs mt3">${!r.papel&&h`<button class="b" data-a="pedeCorrecao" data-id="${id}">Copiar pedido de correção</button>`}<button class="b" data-a="apagaRed" data-id="${id}">Apagar</button></div>
+   <p class="nota mt3">${r.papel?'':'O texto salva sozinho neste aparelho. O pedido copiado leva o seu texto para onde você colar, como uma conversa com o Claude. '}Cada banca tem a sua grade: a do edital é a que vale.</p>`};
+};
+const criaRed=async p=>{const r={id:novoId(),temaId:'',tema:'',area:'',pede:'',texto:'',papel:false,grade:{},data:hoje(),criadaEm:Date.now(),...p};await Dados.grava({redacoes:[r]});voltando=false;vai('redacao-texto/'+r.id)};
+let redT;/* grava o texto e a grade como estão na tela, para toques rápidos não se atropelarem */
+const salvaRed=async()=>{clearTimeout(redT);redT=null;const e=$('#red'),f=$('[data-m=gradeRed]'),r=f&&Dados.pega('redacoes',f.dataset.id);if(!r)return;
+  const x={...r,texto:e?e.value:r.texto,grade:Object.fromEntries([...document.querySelectorAll('[data-m=gradeRed]:checked')].map(i=>[i.dataset.n,Number(i.value)]))};await Dados.grava({redacoes:[x]});return x};
+const pedidoRed=r=>`Você é corretor de redação de concurso público. Corrija o meu texto dissertativo-argumentativo.
+
+Tema: ${r.tema}
+${r.pede?`Comando: ${r.pede}\n`:''}
+Meu texto:
+"""
+${r.texto}
+"""
+
+1. Dê uma nota de 0 a 4 para cada item: ${GRADE.map(g=>g[1].toLowerCase()).join(', ')}. Explique cada nota em uma frase, citando um trecho meu.
+2. Liste os erros de português, um por linha: trecho, correção e regra.
+3. Mostre os dois pontos que mais dariam ganho de nota.
+4. Reescreva só o parágrafo mais fraco, mantendo as minhas ideias.
+5. Não invente dados, leis ou citações.`;
+
 /* comparar dois editais: o que vale para os dois */
 T.comparar=(a,b)=>{
   const cs=concursos();if(cs.length<2)return{titulo:'Comparar editais',volta:'mais',corpo:vazio('São precisos dois concursos','Adicione outro edital e veja o que vale para os dois.',h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`)};
@@ -2182,7 +2258,7 @@ T.completa=id=>{
 const VOLP='https://www.academia.org.br/nossa-lingua/busca-no-vocabulario';
 const portDoTopico=t=>{const n=' '+norm(t.titulo)+' ';return PORT.find(p=>p.temas.some(x=>n.includes(' '+norm(x)+' ')))};
 const errosPort=p=>doCaderno().filter(q=>q.topicoId&&!q.arquivada&&p.temas.some(x=>(' '+norm(q.topico)+' ').includes(' '+norm(x)+' ')));
-const AVISO_IA='Texto feito com IA. Em caso de dúvida, vale a sua apostila ou a gramática.';
+const AVISO_IA='Texto feito com IA. Em caso de dúvida, vale a lei, a gramática ou a sua apostila.';
 const teoria=p=>p.partes.map(([tit,ls],i)=>h`<section class="sec"${new Cru(i?'':' style="margin-top:0"')}><h2>${tit}</h2><ul class="teoria">${ls.map(l=>h`<li>${new Cru(esc(l).replace(/\*([^*]+)\*/g,'<b>$1</b>'))}</li>`)}</ul></section>`);
 T.portugues=id=>{
   const p=PORT.find(x=>x.id===id);
@@ -2292,6 +2368,7 @@ T.mais=()=>{const c=cfg(),n=k=>Dados.todos(k).length||'';return{titulo:'Mais',co
   ${linha('materias','Aulas','Teoria, resumo, mapa, tabelas e treino por matéria')}
   ${linha('leis','Lei seca','Ler por artigo, grifar, ouvir e esconder palavras')}
   ${linha('portugues','Português','Teoria curta, VOLP e seus erros')}
+  ${linha('redacao','Redação','Temas, treino e grade de correção',n('redacoes'))}
   ${linha('etica','Ética e legislação','Deveres, proibições e sanções lado a lado')}
   ${linha('cobertura','O que o app cobre','Aula, lei e questões para cada tópico do edital')}
   ${linha('materiais','Biblioteca','Apostilas, resumos, mapas e links',n('materiais'))}</ul></section>
@@ -2460,6 +2537,7 @@ const NAV=[['hoje','Hoje'],['edital','Edital'],['questoes','Questões'],['revisa
 const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',materias:'mais',fracos:'questoes',rapido:'questoes',completa:'questoes',classificar:'questoes','edital-pdf':'',busca:''};
 const posicao={};let rotaAtual=null,telaAtual={};
 function desenha(){
+  if(redT)salvaRed().catch(falhou);
   const r=rota(),nome=r[0]||'hoje',mudou=rotaAtual!==location.hash;
   if(mudou){
     if(rotaAtual!==null)posicao[rotaAtual]=scrollY;
@@ -2626,6 +2704,7 @@ document.addEventListener('input',e=>{
   const x=e.target;
   if(x.dataset.r&&rasc){const p=x.dataset.r.split('.'),k=p.pop();let o=rasc.itens;for(const q of p)o=o[q];
     o[k]=k==='topicos'?x.value.split('\n'):['nQuestoes','peso','minimo'].includes(k)?(x.value===''?(k==='minimo'?null:0):Number(x.value)):x.value}
+  if(x.dataset.red){$('#red-n').textContent=contaRed(x.value);clearTimeout(redT);redT=setTimeout(()=>{$('#red-a').innerHTML=saidaRed(x.value).s;salvaRed().catch(falhou)},600)}
   if(x.dataset.busca!==undefined){buscado=x.value;limBusca={};clearTimeout(buscaT);buscaT=setTimeout(poeResultados,180)}
   if(x.dataset.filtro!==undefined){const q=norm(x.value);for(const g of document.querySelectorAll('[data-gr]')){let n=0;for(const l of g.querySelectorAll('[data-t]')){const v=l.dataset.t.includes(q);l.hidden=!v;n+=v}g.hidden=!n;if(q)g.querySelector('details').open=n>0}}
 });
@@ -2711,6 +2790,14 @@ const espaco=async bytes=>{try{const e=await navigator.storage.estimate();if(e.q
 const fmtMB=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const copia=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);recado(ok)}
   catch(e){const d=$('#dlg');d.innerHTML=h`<h2 id="dlg-t">Copie o pedido</h2><textarea rows="10" readonly>${txt}</textarea><form method="dialog" class="bs mt2"><button class="b">Fechar</button></form>`.s;d.onclose=null;d.showModal();d.querySelector('textarea').select()}};
+Object.assign(A,{
+  sorteiaTema(){const f=new Set(redacoes().map(r=>r.temaId)),l=temas.filter(t=>!f.has(t.id)),x=l.length?l:temas;vai('redacao-tema/'+x[Math.floor(Math.random()*x.length)].id)},
+  tentaTemas(){temasFalha='';desenha()},
+  async novaRed(b){const t=temas.find(x=>x.id===b.id);await criaRed({temaId:t.id,tema:t.nome,area:t.area,pede:t.pede,papel:b.n==='papel'})},
+  async pedeCorrecao(b){await salvaRed();const r=Dados.pega('redacoes',b.id);if(!r.texto.trim())return recado('Escreva o texto antes.');await copia(pedidoRed(r),'Pedido copiado com o seu texto. Cole na conversa com o Claude.')},
+  async apagaRed(b){if(!await confirma('Apagar esta redação?','O texto e a nota somem deste aparelho.','Apagar'))return;clearTimeout(redT);await Dados.grava({},{redacoes:[b.id]});voltando=false;vai('redacao');recado('Redação apagada.')}
+});
+M.gradeRed=async()=>{const x=await salvaRed(),n=x&&notaRed(x);if(n!=null)$('#red-nota').innerHTML=h`Sua nota: <b>${n} de 100</b>`.s};
 const gravaTreino=p=>Dados.grava({config:[{...treino(),...p}]});
 Object.assign(A,{
   async colaGabarito(){const t=$('#gabcolado').value,b=separaGabarito(linhasColadas(t).map(l=>l.t));if(!b.length)return mostraErro('Não entendi esse gabarito. Escreva o número e a letra, como “1 A 2 C 3 E”.');
@@ -2820,6 +2907,7 @@ Object.assign(M,{
   async motivoErro(e){const l=tentativasDe(e.dataset.id),t=l.find(x=>!x.acertou);if(!t)return;await Dados.grava({tentativas:[{...t,motivo:e.value}]});recado('Motivo salvo: '+MOTIVOS[e.value].toLowerCase()+'.')},
   async topicoQuestao(e){const q=Dados.pega('questoes',e.dataset.id),t=topicoDoGrupo(e.value);if(!t)return;await Dados.grava({questoes:[{...q,topicoId:t.grupo,topico:t.titulo,topicoPor:''}]});const y=scrollY;desenha();scrollTo(0,y)}
 });
+F.temaMeu=async(f,o)=>{const x=o.tema.trim(),l=x.split('\n')[0];if(x)await criaRed({tema:l.length>90?l.slice(0,88).trim()+'…':l,pede:x===l&&l.length<=90?'':x})};
 Object.assign(F,{
   async leProva(f,o){
     const pr=f.prova.files[0],ga=f.gab.files[0],av=m=>{const e=$('#lendo');if(e)e.textContent=m},bt=f.querySelector('button.gr');
@@ -2987,6 +3075,7 @@ function leBackup(txt){
     simulados:l('simulados').filter(x=>dia(x.data)).map(x=>({...x,nome:S(x.nome)||'Simulado',minutos:N(x.minutos),limite:N(x.limite),criadoEm:N(x.criadoEm),disciplinas:L(x.disciplinas).filter(d=>d&&typeof d==='object').map(d=>({materia:S(d.materia),nome:S(d.nome),nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:N(d.minimo)})),itens:L(x.itens).filter(i=>i&&typeof i==='object').map(i=>({q:S(i.q),g:S(i.g),r:S(i.r),c:S(i.c)}))})),
     leis:l('leis').map(x=>({...x,nome:S(x.nome)||'Lei',apelido:S(x.apelido),fonte:S(x.fonte),conferidoEm:dia(x.conferidoEm),artigos:L(x.artigos).filter(a=>a&&typeof a==='object').map(a=>({numero:S(a.numero),texto:S(a.texto),...(a.secao?{secao:S(a.secao)}:{})}))})).filter(x=>x.artigos.length),
     notasLei:l('notasLei').map(n=>({...n,norma:S(n.norma),artigo:S(n.artigo),anotacao:S(n.anotacao),grifos:L(n.grifos).filter(g=>g&&typeof g==='object').map(g=>({p:N(g.p),i:N(g.i),f:N(g.f),t:S(g.t)}))})),
+    redacoes:l('redacoes').map(r=>({...r,tema:S(r.tema)||'Redação',area:S(r.area),pede:S(r.pede),texto:S(r.texto),papel:!!r.papel,criadaEm:N(r.criadaEm),data:dia(r.data)||hoje(),grade:Object.fromEntries(GRADE.filter(g=>r.grade&&r.grade[g[0]]!=null).map(g=>[g[0],inteiro(r.grade[g[0]],0,4,0)]))})),
     tentativas:l('tentativas').filter(t=>dia(t.data)).map(t=>({...t,resposta:S(t.resposta),acertou:!!t.acertou,motivo:Object.hasOwn(MOTIVOS,t.motivo)?t.motivo:'',nota:inteiro(t.nota,1,4,1),criadaEm:N(t.criadaEm)})),
     cartoes:l('cartoes').map(c=>{const e=c.estadoFsrs,bom=e&&typeof e==='object'&&Number.isFinite(Date.parse(e.due))&&Number.isFinite(Date.parse(e.last_review))&&e.stability>0&&e.difficulty>0;return{...c,frente:S(c.frente),verso:S(c.verso),disciplina:S(c.disciplina),materia:S(c.materia),topicoId:S(c.topicoId),artigo:S(c.artigo),criadoEm:N(c.criadoEm),estadoFsrs:bom?e:null,proximaRevisao:dia(c.proximaRevisao)||hoje()}}),
     config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),minutosProva:inteiro(c.minutosProva,30,600,240),checks:c.checks&&typeof c.checks==='object'?Object.fromEntries(Object.keys(c.checks).map(k=>[k,true])):{},marcas:L(c.marcas).filter(m=>m&&typeof m==='object'&&dia(m.data)&&m.valor!==null&&Number.isFinite(Number(m.valor))).map(m=>({id:S(m.id)||novoId(),ex:S(m.ex),data:m.data,valor:Number(m.valor),em:N(m.em)})),aulasLidas:c.aulasLidas&&typeof c.aulasLidas==='object'?Object.fromEntries(Object.entries(c.aulasLidas).map(([k,v])=>[k,S(v)]).filter(x=>dia(x[1]))):{},vozVel:N(c.vozVel,1)||1,vozSegue:!!c.vozSegue,rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
@@ -3032,7 +3121,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='versao-nova'){novaVersao=true;aplicaVersao()}});
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'){escondido=Date.now();return}
+  if(document.visibilityState!=='visible'){escondido=Date.now();if(redT)salvaRed().catch(falhou);return}
   if(escondido&&vista)vista+=Date.now()-escondido;
   telaAcesa();
   if(!telaAtual.form&&rotaAtual!==null)confereAlerta().then(desenha,falhou); /* o dia pode ter virado */

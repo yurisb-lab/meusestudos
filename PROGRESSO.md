@@ -78,12 +78,12 @@ Blocos:
 - [x] 31. Resumo de uma página por matéria
 - [x] 32. Mapas mentais
 - [x] 33. Ouvir as aulas
-- [ ] 34. Administração Geral e Pública
-- [ ] 35. Orçamento público e responsabilidade fiscal
-- [ ] 36. Direitos humanos e estatutos
-- [ ] 37. SUS e LDB
-- [ ] 38. Redação: temas e grade de correção
-- [ ] 39. Cartões de revisão prontos por matéria
+- [x] 34. Administração Geral e Pública
+- [x] 35. Orçamento público e responsabilidade fiscal
+- [x] 36. Direitos humanos e estatutos
+- [x] 37. SUS e LDB
+- [x] 38. Redação: temas e grade de correção
+- [x] 39. Cartões de revisão prontos por matéria
 - [ ] 40. Fechamento: testes, revisão das questões e PR
 
 Leis novas já conferidas em `leis/`: Constituição e Lei 8.112 completas, 9.784, 8.429, 12.527, 13.460 e Decreto 1.171. Falta pôr no índice.

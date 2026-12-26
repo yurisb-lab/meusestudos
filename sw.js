@@ -3,7 +3,7 @@
 const CACHE='estudos-app-1',FONTES='estudos-fontes-1',LIVROS='estudos-bibliotecas-1',LEIS='estudos-leis-1';
 const FSRS='https://cdn.jsdelivr.net/npm/ts-fsrs@6.0.1/dist/index.umd.js';
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
-const CASCA=['./','manifest.json','edital.json','leis/indice.json','leis/conteudo.json','leis/quadro.json','icones/icone-192.png','icones/icone-512.png'];
+const CASCA=['./','manifest.json','edital.json','leis/indice.json','leis/conteudo.json','leis/quadro.json','leis/redacao.json','icones/icone-192.png','icones/icone-512.png'];
 const RAIZ=new URL('./',self.location).href;
 
 self.addEventListener('install',e=>e.waitUntil((async()=>{

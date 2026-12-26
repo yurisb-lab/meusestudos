@@ -35,6 +35,59 @@ Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o 
 - [ ] Passo 6: reta final
 - [ ] Passo 7: depois da prova
 
+## Atualização grande (pedida em 26/12/2026)
+Combinado com o Yuri: fazer os blocos em ordem, salvar cada um nesta branch e abrir **um PR só** no fim. Uma tarefa agendada retoma o trabalho de hora em hora. O app precisa servir para **qualquer concurso**, não só Itaitinga.
+
+Como guardar o conteúdo:
+- Aulas e questões ficam em `leis/aulas-*.json` e `leis/questoes-*.json`, por matéria, e se ligam aos tópicos de qualquer edital pelos `temas`.
+- Questão inédita: `inedita: true`, selo "não é de prova", artigo e trecho literal da lei, conferido por programa.
+- Prova oficial só entra no repositório se o caderno autorizar. O Cebraspe autoriza: "É permitida a reprodução deste material apenas para fins didáticos, desde que citada a fonte". Guardar concurso, cargo, ano e link.
+- Provas das outras bancas: baixar do site oficial e entregar ao Yuri em um arquivo particular, que ele importa no app. Nunca no repositório.
+
+Blocos:
+- [ ] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
+- [ ] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
+- [ ] 3. Direito Administrativo
+- [ ] 4. Direito Constitucional, com as emendas de 2025 e 2026
+- [ ] 5. Ética e atendimento ao público
+- [ ] 6. Arquivologia e protocolo
+- [ ] 7. Redação oficial
+- [ ] 8. Rotinas, materiais e compras
+- [ ] 9. CTB
+- [ ] 10. Resoluções do Contran
+- [ ] 11. Direito Penal
+- [ ] 12. Processo Penal
+- [ ] 13. Raciocínio Lógico
+- [ ] 14. Informática
+- [ ] 15. Português: questões dos 28 capítulos
+- [ ] 16. Interpretação de texto, com textos próprios
+- [ ] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
+- [ ] 18. Certo ou errado de 5 minutos
+- [ ] 19. Treino por artigo
+- [ ] 20. Complete a lei
+- [ ] 21. Simulado completo com inéditas marcadas
+- [ ] 22. Treino dos pontos fracos
+- [ ] 23. Placar do corte
+- [ ] 24. Plano semana a semana
+- [ ] 25. Modo reta final
+- [ ] 26. Prazos do edital, com arquivo de agenda
+- [ ] 27. Lista do dia da prova
+- [ ] 28. Teste físico do Trânsito
+- [ ] 29. Comparar editais
+- [ ] 30. Tabelas de prazos e números
+- [ ] 31. Resumo de uma página por matéria
+- [ ] 32. Mapas mentais
+- [ ] 33. Ouvir as aulas
+- [ ] 34. Administração Geral e Pública
+- [ ] 35. Orçamento público e responsabilidade fiscal
+- [ ] 36. Direitos humanos e estatutos
+- [ ] 37. SUS e LDB
+- [ ] 38. Redação: temas e grade de correção
+- [ ] 39. Cartões de revisão prontos por matéria
+- [ ] 40. Fechamento: testes, revisão das questões e PR
+
+Leis novas já conferidas em `leis/`: Constituição e Lei 8.112 completas, 9.784, 8.429, 12.527, 13.460 e Decreto 1.171. Falta pôr no índice.
+
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |
 | --- | --- | --- | --- |

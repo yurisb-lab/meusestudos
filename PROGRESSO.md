@@ -1,6 +1,6 @@
 # Progresso
 
-Passo atual: **2 (Fase 2)**, programada e testada no computador. Falta o merge e o uso no celular. Depois, passo 3. Os passos estão em `ROTEIRO.md`.
+Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o PR, o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
 - [x] Cargos escolhidos (provas em dias diferentes, item 3.5.3 dos editais):
@@ -20,10 +20,17 @@ Passo atual: **2 (Fase 2)**, programada e testada no computador. Falta o merge e
 - [ ] Passo 2: Fase 2 (memória)
   - [x] Plano aprovado pelo Yuri (25/12/2026)
   - [x] App programado e testado no computador, em 320, 380 e 1440 px
-  - [ ] Publicado (merge do PR da Fase 2)
+  - [x] Publicado (merge do PR da Fase 2)
   - [ ] "Pronto quando": conferido pelo Yuri no celular
 - [ ] Passo 3: lei seca e conteúdo
+  - [x] 25 normas em `leis/`, cada uma com link oficial e data de conferência
+  - [x] Grifar, esconder, ouvir, anotar, criar cartão; ética lado a lado; busca; biblioteca; português
+  - [x] Gramática completa (28 capítulos) e texto oficial do Acordo Ortográfico, pedido do Yuri
+  - [ ] Publicado e conferido pelo Yuri no celular
 - [ ] Passo 4: provas e simulados
+  - [x] Importar prova e gabarito em PDF, resolver, simulado com cronômetro, raio-X
+  - [x] "Pronto quando": prova do IDIB importada e resolvida (feito no computador)
+  - [ ] Publicado e conferido pelo Yuri no celular
 - [ ] Passo 5: ajustes
 - [ ] Passo 6: reta final
 - [ ] Passo 7: depois da prova
@@ -66,6 +73,48 @@ Passo atual: **2 (Fase 2)**, programada e testada no computador. Falta o merge e
 - Alerta: menos de 10 questões em 14 dias ou acerto abaixo do mínimo do edital (sem mínimo, vale o de Ajustes). O de poucas questões só vale 14 dias depois do primeiro estudo ou da entrada do concurso. O de acerto espera ter 10 questões no período.
 - Cada disciplina em alerta ganha um bloco extra por rodada (`extra: true` na fila). O extra sai se o alerta acabar.
 - A aba Questões é o caderno de erros. Importar provas e resolver no app fica para a Fase 3.
+
+## Fase 3: como ficou
+- Banco na versão 3: entraram `provas`, `simulados`, `leis`, `notasLei` e `arquivos`. Os PDFs ficam em `arquivos`, só no aparelho, e **não vão no backup**. Dados e backups das fases 1 e 2 continuam valendo (testado).
+- Leitor de PDF: `pdfjs-dist` 6.5.438 pelo jsDelivr, com cópia guardada para uso sem internet.
+- Leitura de provas do IDIB conferida em três concursos (CHS PM-ES 2022, 2023 e 2026): 100 de 100 questões, com 5 alternativas cada e gabarito ligado. Anuladas: 14, 0 e 3.
+- Edital em PDF: o leitor para no ANEXO III, onde começam os formulários.
+- Simulado usa os pesos e os cortes do edital e avisa quando falta questão de uma disciplina.
+
+### Leis em `leis/`
+- `indice.json` lista as normas, com `temas` (trechos dos títulos do edital que ligam a lei ao tópico), `grupo` e `versao` (muda quando o texto muda). `quadro.json` é a comparação de ética.
+- Artigo: `numero`, `texto` (um parágrafo por linha) e, se houver, `titulo`, `secao` e `nota`. Nota que começa com REVOGADO marca o artigo na lista.
+- Conferência em 26/12/2026: numeração sem falhas e cada parágrafo comparado, por outro caminho, com o arquivo oficial.
+
+| Norma | Fonte | Observação |
+| --- | --- | --- |
+| Estatuto dos Servidores e Lei Orgânica | Prefeitura de Itaitinga | O Estatuto veio de PDF escaneado, conferido à mão |
+| CTB, LGPD e Lei 14.133 | Câmara dos Deputados | Completas. O Anexo II do CTB é só imagem e não entrou |
+| Constituição | Câmara | Arts. 1º a 43 e 144 |
+| Código Penal | Câmara | Arts. 1º a 120 e 312 a 359-H |
+| Código de Processo Penal | Câmara | Até o art. 184, só as partes do edital |
+| Lei 8.112 | Câmara | Arts. 1º a 182, como apoio |
+| Acordo Ortográfico (Decreto 6.583) | Câmara | As 21 bases |
+| Contran 985, 798, 1.031, 911, 968, 969, 916, 993, 960, 940, 819, 955, 965, 996 e 1.020 | gov.br | Da 985, a parte geral do MBFT |
+
+- Alterações já aplicadas, com aviso no artigo: 804/2020 na 798, 989/2022 na 960 e 1.012/2024 na 965.
+- O site do Planalto recusa conexão a partir do ambiente do Claude. Por isso a fonte das leis federais é a Câmara.
+- **Atenção no Estatuto**: a Emenda 001/2020 à Lei Orgânica revogou os arts. 121 a 125 dela e mudou a previdência. Os arts. 229 a 269 do Estatuto podem estar superados.
+- Antes da prova, conferir de novo se alguma norma mudou (passo 6).
+
+### Português
+- Resumos e gramática foram escritos com IA e avisam isso na tela. Texto próprio, sem cópia de livro. Dúvida de escrita: VOLP.
+
+### Não testado em celular de verdade
+- Voz de leitura das leis (depende das vozes do aparelho), escolha de PDF pelo celular e PDF escaneado muito grande.
+
+### Limites conhecidos
+- Prova em PDF escaneado (só imagem) não é lida: dá para guardar o PDF e colar as questões.
+- Figuras, tabelas e modelos dos anexos do Contran ficam só no link oficial.
+
+### Fica para depois
+- Provas do IDIB não vão para o repositório: o Yuri baixa do site oficial e adiciona pelo app.
+- IA dentro do app, discursiva e radar de concursos: passo 7, depois da prova.
 
 ## UFC (nível médio)
 - O Yuri quer também o concurso técnico-administrativo da UFC, cargos de nível médio. Em 25/12/2026 não achei edital novo; notícias falam em dezembro de 2026 ou janeiro de 2027, com 132 vagas. Conferir de novo em progep.ufc.br. Quando sair, entra por "+ Adicionar", "Edital".

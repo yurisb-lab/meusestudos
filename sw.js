@@ -1,8 +1,9 @@
 /* Guarda o app para abrir sem internet e busca a versão nova sempre que houver rede.
    Os caches começam com "estudos-" porque outros apps dividem o mesmo endereço (yurisb-lab.github.io). */
-const CACHE='estudos-app-1',FONTES='estudos-fontes-1',LIVROS='estudos-bibliotecas-1';
+const CACHE='estudos-app-1',FONTES='estudos-fontes-1',LIVROS='estudos-bibliotecas-1',LEIS='estudos-leis-1';
 const FSRS='https://cdn.jsdelivr.net/npm/ts-fsrs@6.0.1/dist/index.umd.js';
-const CASCA=['./','manifest.json','edital.json','icones/icone-192.png','icones/icone-512.png'];
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+const CASCA=['./','manifest.json','edital.json','leis/indice.json','leis/quadro.json','icones/icone-192.png','icones/icone-512.png'];
 const RAIZ=new URL('./',self.location).href;
 
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -14,7 +15,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
 })()));
 
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k.startsWith('estudos-')&&k!==CACHE&&k!==FONTES&&k!==LIVROS)await caches.delete(k);
+  for(const k of await caches.keys())if(k.startsWith('estudos-')&&k!==CACHE&&k!==FONTES&&k!==LIVROS&&k!==LEIS)await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -51,6 +52,17 @@ self.addEventListener('fetch',e=>{
     })());
     return;
   }
+  /* texto de lei: o endereço traz a versão (?v=), então a cópia guardada nunca fica velha */
+  if(u.href.startsWith(RAIZ+'leis/')&&u.searchParams.has('v')){
+    e.respondWith((async()=>{
+      const c=await caches.open(LEIS),g=await c.match(u.href);if(g)return g;
+      try{const r=await fetch(req);
+        if(r.ok){await c.put(u.href,r.clone());for(const k of await c.keys())if(k.url!==u.href&&new URL(k.url).pathname===u.pathname)await c.delete(k)}
+        return r}
+      catch(err){const v=await c.match(u.href,{ignoreSearch:true});if(v)return v;throw err}
+    })());
+    return;
+  }
   if(u.href.startsWith(RAIZ)){
     e.respondWith((async()=>{
       const c=await caches.open(CACHE);
@@ -59,10 +71,10 @@ self.addEventListener('fetch',e=>{
     })());
     return;
   }
-  if(u.href===FSRS){
+  if(u.href===FSRS||u.href.startsWith(PDFJS)){
     e.respondWith((async()=>{
-      const c=await caches.open(LIVROS),g=await c.match(FSRS);if(g)return g;
-      const r=await fetch(req);if(r.ok)await c.put(FSRS,r.clone());return r;
+      const c=await caches.open(LIVROS),g=await c.match(u.href);if(g)return g;
+      const r=await fetch(req);if(r.ok)await c.put(u.href,r.clone());return r;
     })());
     return;
   }

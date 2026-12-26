@@ -109,13 +109,39 @@ Atenção ao estudar: em 2026 mudaram as penas de furto, roubo e receptação, a
 
 IDIB: o site antigo (`concursando.idib.org.br`) responde "Cliente não encontrado". O novo tem 143 concursos, mas quase todos só com gabarito, sem o caderno. Para ter mais questões dela, o Yuri precisa importar o caderno em PDF que receber na prova.
 
-Próximos passos, o que falta:
-- [ ] 50. Direito Previdenciário (Leis 8.212 e 8.213): fazer quando um edital pedir
-- [ ] 51. Direito do Trabalho (CLT): fazer quando um edital pedir
-- [ ] 52. Direito Eleitoral: fazer quando um edital pedir
-- [ ] 53. Direito Civil e Processo Civil: fazer quando um edital pedir
-- [ ] 54. Ajustes do passo 5, conforme o uso no celular
-- [ ] 55. Correção da redação por IA dentro do app: depende de chave paga e de o Yuri querer
+O PR #4 (blocos 1 a 49) foi juntado em 26/12/2026.
+
+## Segunda atualização (pedida em 26/12/2026: "Faça até o 80, após terminar as questões")
+Mesmo combinado: fazer em ordem, salvar cada bloco nesta branch, um PR só para `main` no fim, sem merge. Uma tarefa agendada retoma de hora em hora.
+
+- [ ] 55A. Mais questões de prova de outras bancas, começando pela FGV. Vão no arquivo particular, nunca no repositório
+- [ ] 56. Simulados prontos no formato da banca, para Técnico Administrativo e Agente de Trânsito e para qualquer edital com número de questões
+- [ ] 57. Mais inéditas de múltipla escolha nas matérias com poucas
+- [ ] 58. Nível da questão (médio ou superior), com filtro
+- [ ] 59. Mais provas de múltipla escolha de outras bancas (junto com o 55A)
+- [ ] 60. Explicação nas questões de prova: artigo da lei ou aula do assunto
+- [ ] 61. Casos práticos de trânsito: infração, gravidade, multa e pontos
+- [ ] 62. Placas de trânsito com desenho e treino
+- [ ] 63. Pegadinhas por matéria
+- [ ] 64. Lei 8.112 completa e aulas de servidor federal
+- [ ] 65. Processo administrativo federal (Lei 9.784) e plano de carreira dos técnicos (Lei 11.091)
+- [ ] 66. Provas antigas da UFC, se o site oficial permitir baixar
+- [ ] 67. Questão do dia e sequência de dias estudados
+- [ ] 68. Lembrete de estudo pela agenda do celular
+- [ ] 69. Ouvir questões e cartões
+- [ ] 70. Relatório da semana
+- [ ] 71. Previsão da nota
+- [ ] 72. Marcar questão favorita ou com erro
+- [ ] 73. Imprimir simulado e folha de respostas
+- [ ] 74. Modo escuro: revisar
+- [ ] 75. Direito Previdenciário (INSS)
+- [ ] 76. Direito do Trabalho
+- [ ] 77. Direito Eleitoral
+- [ ] 78. Direito Civil e Processo Civil
+- [ ] 79. Guarda Municipal, Agente de Saúde e Agente de Endemias
+- [ ] 80. Conhecimentos bancários
+
+Dependem do Yuri e não entram agora: 81, correção da redação por IA (chave paga); 82, dados em dois aparelhos (login e servidor).
 
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |

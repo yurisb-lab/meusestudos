@@ -273,7 +273,7 @@ dialog h2{font-size:1.25rem;margin-bottom:var(--e2)}
 <script>
 'use strict';
 /* ============ utilidades ============ */
-const VERSAO='4.1 (26/12/2026)';
+const VERSAO='4.2 (26/12/2026)';
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const FUSO='America/Fortaleza';
 const $=(s,r=document)=>r.querySelector(s);
@@ -364,6 +364,7 @@ const Dados=(()=>{
   return{abrir,grava,arquivos,
     todos:c=>[...mem[c].values()],
     pega:(c,id)=>mem[c].get(id),
+    get pronto(){return!!mem},
     get config(){return{...PADRAO,...mem.config.get('config')}},
     exporta:()=>({app:'estudos',formato:FORMATO,geradoEm:new Date().toISOString(),
       dados:Object.fromEntries(COLECOES.map(c=>[c,[...mem[c].values()].filter(x=>x.id!=='cronometro'&&x.id!=='treino')]))}),
@@ -508,7 +509,7 @@ function tique(){
   const a=$('#and-t');if(a)a.textContent=t.rodando?txt:'Pausado';
   const e=$('.etapas li.agora');if(e&&x.p!=null)e.style.setProperty('--p',x.p+'%');
 }
-setInterval(()=>{tique();tiqueTreino()},500);
+setInterval(()=>{if(!Dados.pronto)return;tique();tiqueTreino()},500);
 
 /* ============ revisão espaçada (FSRS) ============ */
 const FSRS_URL='https://cdn.jsdelivr.net/npm/ts-fsrs@6.0.1/dist/index.umd.js';
@@ -2573,7 +2574,7 @@ function desenha(){
   const ab=$('.abas [aria-current]');if(ab)ab.parentNode.scrollLeft=ab.offsetLeft-ab.parentNode.offsetLeft-16;
 }
 let voltando=true,jaAbriu=false;
-addEventListener('hashchange',desenha);
+addEventListener('hashchange',()=>{if(Dados.pronto)desenha()});
 let recadoT;
 function recado(txt,botao,acao){
   const r=$('#recado');clearTimeout(recadoT);

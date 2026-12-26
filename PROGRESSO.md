@@ -88,7 +88,7 @@ Blocos:
 
 Como ficou:
 - 29 matérias, 251 aulas, 863 questões inéditas, 568 cartões e 51 tabelas (já com os blocos 41 a 48). Todo trecho de lei citado foi achado, por programa, dentro do artigo indicado.
-- 234 questões oficiais do Cebraspe (2026) no app. As das outras bancas estão no arquivo particular entregue ao Yuri.
+- 269 questões oficiais do Cebraspe no app, só de provas cuja capa autoriza a reprodução. As outras (15.296, de 9 bancas) estão no arquivo particular entregue ao Yuri, que nunca entra no repositório.
 - 50 normas em `leis/`. Entraram nos 40 blocos: ECA, Pessoa Idosa, Inclusão, Maria da Penha, Igualdade Racial, 8.080, 8.142, LDB, LRF e 4.320, comparadas parágrafo por parágrafo com o arquivo da Câmara. Sem texto no arquivo oficial: Lei 8.080, arts. 19-X a 19-Z, e ECA, art. 10-A. O artigo manda abrir o link.
 - Conteúdo de um lugar só (Itaitinga) tem o campo `lugar` e aparece apenas para concurso daquele lugar.
 - Redação: `leis/redacao.json` tem os temas. Os textos ficam na coleção `redacoes`. O banco passou para a versão 4; dados e backups das fases 1, 2 e 3 continuam valendo (testado).
@@ -105,8 +105,11 @@ Próximos passos, primeira leva (feita na mesma branch):
 
 Atenção ao estudar: em 2026 mudaram as penas de furto, roubo e receptação, a audiência de custódia e o art. 144 da Constituição. Gabarito de prova antiga pode estar vencido.
 
+- [x] 49. Banco de questões triplicado: de cerca de 4,8 mil para 15,5 mil, com provas oficiais do Cebraspe de 2021 a 2026. Cada texto, comando e gabarito foi relido no PDF oficial por um segundo programa; o que divergiu ficou de fora. Também foram corrigidos expoentes ("cm²") e comandos trocados em questões do pacote anterior
+
+IDIB: o site antigo (`concursando.idib.org.br`) responde "Cliente não encontrado". O novo tem 143 concursos, mas quase todos só com gabarito, sem o caderno. Para ter mais questões dela, o Yuri precisa importar o caderno em PDF que receber na prova.
+
 Próximos passos, o que falta:
-- [ ] 49. Mais provas do IDIB: falta liberar o endereço `concursando.idib.org.br` na rede deste ambiente
 - [ ] 50. Direito Previdenciário (Leis 8.212 e 8.213): fazer quando um edital pedir
 - [ ] 51. Direito do Trabalho (CLT): fazer quando um edital pedir
 - [ ] 52. Direito Eleitoral: fazer quando um edital pedir

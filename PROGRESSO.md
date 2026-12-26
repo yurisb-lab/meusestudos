@@ -55,8 +55,8 @@ Blocos:
 - [x] 8. Rotinas, materiais e compras
 - [x] 9. CTB
 - [x] 10. Resoluções do Contran
-- [ ] 11. Direito Penal
-- [ ] 12. Processo Penal
+- [x] 11. Direito Penal
+- [x] 12. Processo Penal
 - [ ] 13. Raciocínio Lógico
 - [ ] 14. Informática
 - [ ] 15. Português: questões dos 28 capítulos

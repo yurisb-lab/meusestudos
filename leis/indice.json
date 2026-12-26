@@ -6,6 +6,7 @@
   "ementa": "Dispõe sobre o Estatuto dos Servidores Públicos do Município de Itaitinga.",
   "fonte": "https://www.itaitinga.ce.gov.br/leis.php?id=284",
   "conferidoEm": "2026-12-25",
+  "grupo": "Itaitinga",
   "artigos": 283,
   "temas": [
    "Estatuto dos Servidores Públicos do Município"
@@ -19,10 +20,345 @@
   "ementa": "A “constituição” do Município de Itaitinga.",
   "fonte": "https://www.itaitinga.ce.gov.br/leis.php?id=84",
   "conferidoEm": "2026-12-25",
+  "grupo": "Itaitinga",
   "artigos": 275,
   "temas": [
    "Lei Orgânica da Cidade"
   ],
   "versao": "5fcddbb3"
+ },
+ {
+  "id": "acordo-ortografico",
+  "nome": "Acordo Ortográfico da Língua Portuguesa (Decreto nº 6.583, de 29 de setembro de 2008)",
+  "apelido": "Acordo Ortográfico",
+  "ementa": "As 21 bases da ortografia em vigor.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/decret/2008/decreto-6583-29-setembro-2008-581372-normaatualizada-pe.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Português",
+  "artigos": 21,
+  "temas": [
+   "Ortografia oficial",
+   "Acentuação gráfica"
+  ],
+  "versao": "4ed32801"
+ },
+ {
+  "id": "ctb",
+  "nome": "Lei nº 9.503, de 23 de setembro de 1997",
+  "apelido": "CTB",
+  "ementa": "Código de Trânsito Brasileiro.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/lei/1997/lei-9503-23-setembro-1997-372348-normaatualizada-pl.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 410,
+  "temas": [
+   "CTB -"
+  ],
+  "versao": "4fa8effe"
+ },
+ {
+  "id": "constituicao",
+  "nome": "Constituição da República Federativa do Brasil de 1988",
+  "apelido": "Constituição",
+  "ementa": "Princípios, direitos, organização do Estado, administração pública e segurança pública.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/consti/1988/constituicao-1988-5-outubro-1988-322142-normaatualizada-pl.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 47,
+  "temas": [
+   "Direito Constitucional -",
+   "princípios constitucionais da Administração Pública"
+  ],
+  "versao": "6e6baa5d"
+ },
+ {
+  "id": "lei-14133",
+  "nome": "Lei nº 14.133, de 1º de abril de 2021",
+  "apelido": "Licitações",
+  "ementa": "Lei de Licitações e Contratos Administrativos.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/lei/2021/lei-14133-1-abril-2021-791222-normaatualizada-pl.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 196,
+  "temas": [
+   "Lei Federal nº 14.133/2021",
+   "compras e contratos administrativos"
+  ],
+  "versao": "faeb9cb6"
+ },
+ {
+  "id": "lgpd",
+  "nome": "Lei nº 13.709, de 14 de agosto de 2018",
+  "apelido": "LGPD",
+  "ementa": "Lei Geral de Proteção de Dados Pessoais.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 81,
+  "temas": [
+   "Lei Geral de Proteção de Dados Pessoais"
+  ],
+  "versao": "6779f08c"
+ },
+ {
+  "id": "codigo-penal",
+  "nome": "Decreto-Lei nº 2.848, de 7 de dezembro de 1940",
+  "apelido": "Código Penal",
+  "ementa": "Parte Geral e crimes contra a administração pública.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-2848-7-dezembro-1940-412868-normaatualizada-pe.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 199,
+  "temas": [
+   "Infração penal: elementos",
+   "Sujeito ativo e sujeito passivo",
+   "Tipicidade, ilicitude",
+   "Erro de tipo",
+   "Imputabilidade penal",
+   "Concurso de pessoas",
+   "Crimes contra a administração pública"
+  ],
+  "versao": "9bcaa273"
+ },
+ {
+  "id": "codigo-processo-penal",
+  "nome": "Decreto-Lei nº 3.689, de 3 de outubro de 1941",
+  "apelido": "Processo Penal",
+  "ementa": "Inquérito, ação penal, competência e prova.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-3689-3-outubro-1941-322206-normaatualizada-pe.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 131,
+  "temas": [
+   "Inquérito policial",
+   "Ação penal",
+   "Jurisdição; competência",
+   "Prova (do art. 158"
+  ],
+  "versao": "6810e7f4"
+ },
+ {
+  "id": "lei-8112",
+  "nome": "Lei nº 8.112, de 11 de dezembro de 1990",
+  "apelido": "Lei 8.112 (apoio)",
+  "ementa": "Regime dos servidores federais, para comparar com o Estatuto.",
+  "fonte": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8112-11-dezembro-1990-322161-normaatualizada-pl.html",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Leis federais",
+  "artigos": 191,
+  "temas": [
+   "Agentes públicos: espécies"
+  ],
+  "versao": "47547eb4"
+ },
+ {
+  "id": "contran-985",
+  "nome": "Resolução Contran nº 985, de 15 de dezembro de 2022",
+  "apelido": "Contran 985: fiscalização",
+  "ementa": "Manual Brasileiro de Fiscalização de Trânsito, parte geral.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9852022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 24,
+  "temas": [
+   "Resolução nº 985/"
+  ],
+  "versao": "4db1f43c"
+ },
+ {
+  "id": "contran-798",
+  "nome": "Resolução Contran nº 798, de 2 de setembro de 2020",
+  "apelido": "Contran 798: velocidade",
+  "ementa": "Fiscalização da velocidade dos veículos.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao798-2020.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 15,
+  "temas": [
+   "Resolução nº 798/"
+  ],
+  "versao": "626843b3"
+ },
+ {
+  "id": "contran-1031",
+  "nome": "Resolução Contran nº 1.031, de 17 de agosto de 2026",
+  "apelido": "Contran 1.031: alcoolemia",
+  "ementa": "Fiscalização de álcool e de outras substâncias.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao10312026.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 17,
+  "temas": [
+   "Resolução nº 1.031/"
+  ],
+  "versao": "056ae8ce"
+ },
+ {
+  "id": "contran-911",
+  "nome": "Resolução Contran nº 911, de 28 de março de 2022",
+  "apelido": "Contran 911: veículo novo",
+  "ementa": "Trânsito de veículo antes do registro.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9112022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 17,
+  "temas": [
+   "Resolução nº 911/"
+  ],
+  "versao": "82c73bd8"
+ },
+ {
+  "id": "contran-968",
+  "nome": "Resolução Contran nº 968, de 20 de junho de 2022",
+  "apelido": "Contran 968: identificação",
+  "ementa": "Identificação de veículos: chassi e vidros.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9682022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 51,
+  "temas": [
+   "Resolução nº 968/"
+  ],
+  "versao": "9089bbed"
+ },
+ {
+  "id": "contran-969",
+  "nome": "Resolução Contran nº 969, de 20 de junho de 2022",
+  "apelido": "Contran 969: placas",
+  "ementa": "Placas de identificação de veículos.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao9692022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 38,
+  "temas": [
+   "Resolução nº 969/"
+  ],
+  "versao": "18bfa959"
+ },
+ {
+  "id": "contran-916",
+  "nome": "Resolução Contran nº 916, de 28 de março de 2022",
+  "apelido": "Contran 916: modificações",
+  "ementa": "Mudanças nas características do veículo.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9162022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 20,
+  "temas": [
+   "Resolução nº 916/"
+  ],
+  "versao": "11d9f73e"
+ },
+ {
+  "id": "contran-993",
+  "nome": "Resolução Contran nº 993, de 15 de junho de 2023",
+  "apelido": "Contran 993: equipamentos",
+  "ementa": "Equipamentos obrigatórios.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9932023.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 11,
+  "temas": [
+   "Resolução nº 993/"
+  ],
+  "versao": "469a6695"
+ },
+ {
+  "id": "contran-960",
+  "nome": "Resolução Contran nº 960, de 17 de maio de 2022",
+  "apelido": "Contran 960: vidros",
+  "ementa": "Segurança dos vidros e películas.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9602022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 23,
+  "temas": [
+   "Resolução nº 960/"
+  ],
+  "versao": "03c39833"
+ },
+ {
+  "id": "contran-940",
+  "nome": "Resolução Contran nº 940, de 28 de março de 2022",
+  "apelido": "Contran 940: capacete",
+  "ementa": "Capacete para condutor e passageiro.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9402022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 9,
+  "temas": [
+   "Resolução nº 940/"
+  ],
+  "versao": "bb388aad"
+ },
+ {
+  "id": "contran-819",
+  "nome": "Resolução Contran nº 819, de 17 de março de 2021",
+  "apelido": "Contran 819: crianças",
+  "ementa": "Transporte de crianças menores de 10 anos.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8192021.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 9,
+  "temas": [
+   "Resolução nº 819/"
+  ],
+  "versao": "041b154d"
+ },
+ {
+  "id": "contran-955",
+  "nome": "Resolução Contran nº 955, de 28 de março de 2022",
+  "apelido": "Contran 955: carga externa",
+  "ementa": "Carga e bicicleta na parte externa do veículo.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9552022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 14,
+  "temas": [
+   "Resolução nº 955/"
+  ],
+  "versao": "9b6d9a1f"
+ },
+ {
+  "id": "contran-965",
+  "nome": "Resolução Contran nº 965, de 17 de maio de 2022",
+  "apelido": "Contran 965: estacionamento",
+  "ementa": "Áreas de segurança e de estacionamento.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9652022.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 25,
+  "temas": [
+   "Resolução nº 965/"
+  ],
+  "versao": "b5ac465c"
+ },
+ {
+  "id": "contran-996",
+  "nome": "Resolução Contran nº 996, de 15 de junho de 2023",
+  "apelido": "Contran 996: ciclomotores",
+  "ementa": "Ciclomotores, bicicletas elétricas e autopropelidos.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao9962023.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 22,
+  "temas": [
+   "Resolução nº 996/"
+  ],
+  "versao": "8b1091ff"
+ },
+ {
+  "id": "contran-1020",
+  "nome": "Resolução Contran nº 1.020, de 1º de dezembro de 2025",
+  "apelido": "Contran 1.020: habilitação",
+  "ementa": "Formação de condutores e habilitação.",
+  "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao10202025.pdf",
+  "conferidoEm": "2026-12-26",
+  "grupo": "Contran",
+  "artigos": 142,
+  "temas": [
+   "Resolução nº 1.020/"
+  ],
+  "versao": "ce877240"
  }
 ]

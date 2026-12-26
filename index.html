@@ -169,6 +169,14 @@ fieldset{border:0;margin:var(--e4) 0 0;padding:0;min-width:0}
 .trio span.op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--e1);min-height:64px;padding:var(--e2) var(--e1);font-size:.9375rem;font-weight:600;text-align:center;line-height:1.2}
 .trio input:checked+.op{background:var(--caneta-tom);color:var(--caneta)}
 .trio input:focus-visible+.op{outline:3px solid var(--caneta);outline-offset:-3px}
+.raiz{background:var(--forma);color:var(--sobre-forma);font-weight:800;padding:var(--e3) var(--e4);border-radius:6px;text-align:center}
+.ramo{border-left:3px solid var(--caneta);margin-left:var(--e3);padding-left:var(--e3)}
+.mapa,.mapa ul{padding-left:var(--e3)}
+.mapa li{position:relative;padding:var(--e1) 0 var(--e1) var(--e4);border-left:2px solid var(--linha-forte)}
+.mapa li:last-child{border-left-color:transparent}
+.mapa li::before{content:"";position:absolute;left:-2px;top:0;width:12px;height:18px;border-left:2px solid var(--linha-forte);border-bottom:2px solid var(--linha-forte);border-bottom-left-radius:6px}
+.tb td{text-align:left;white-space:normal}.tb thead th+th{text-align:left;white-space:normal}.tb th,.tb td{vertical-align:top}
+.teoria .lendo{background:var(--tom);box-shadow:0 0 0 6px var(--tom)}
 .selo{display:inline-block;margin-top:var(--e2);padding:2px var(--e2);border:1.5px solid var(--linha-forte);border-radius:4px;font-size:.9375rem;font-weight:600;color:var(--tinta2)}
 .aviso{background:var(--tom);padding:var(--e3) var(--e4);border-radius:4px}
 .aviso.erro{background:var(--erro-tom);color:var(--erro);font-weight:500}
@@ -607,7 +615,9 @@ function palpiteTopico(q,ts){
 /* liga as questões do banco ao edital que o usuário tem agora. O que ele corrigiu à mão não muda */
 async function ligaQuestoes(){
   const vivas=new Set(frentes(true).map(f=>f.id)),cache={},P=[];
+  const daAula=new Map();if(conteudo)for(const f of frentes(true))for(const t of topicosDaFrente(f))for(const a of aulasDoTopico(t))if(!daAula.has(a.m+'/'+a.id))daAula.set(a.m+'/'+a.id,{f,t});
   for(const q of Dados.todos('questoes'))if(q.tema&&MATS[q.tema]&&!vivas.has(q.materia)){
+    const au=q.aula&&daAula.get(q.aula);if(au){P.push({...q,materia:au.f.id,topicoId:au.t.grupo,topico:au.t.titulo,topicoPor:'app'});continue}
     const l=q.tema in cache?cache[q.tema]:cache[q.tema]=lugarDaMat(q.tema);
     if(!l){if(q.materia)P.push({...q,materia:'',topicoId:'',topico:''});continue}
     const t=palpiteTopico(q,l.p===1e3?topicosDaFrente(l.f):l.ts);P.push({...q,materia:l.f.id,disciplina:nomeMat(q.tema),topicoId:t?t.grupo:'',topico:t?t.titulo:'',topicoPor:t?'app':''})}
@@ -985,7 +995,7 @@ function proximoBloco(b){
 function atalhosBloco(t,x,q,fim){
   if(t.frente==='simulado')return h`<a class="b pri gr mt2" href="#/${treino()?'treino':'simulado'}">${treino()?'Continuar o simulado':'Montar o simulado'}</a>`;
   if(fim)return'';const l=[];
-  if(x.i===1&&q){const p=portDoTopico(q);for(const y of leisDoTopico(q))l.push(h`<a class="b pri" href="#/lei/${y.id}">Ler ${nomeLei(y)}</a>`);if(p)l.push(h`<a class="b pri" href="#/portugues/${p.id}">Ler ${p.nome}</a>`)}
+  if(x.i===1&&q){const p=portDoTopico(q);for(const a of aulasDoTopico(q).slice(0,3))l.push(h`<a class="b pri" href="#/aula/${a.m}/${a.id}">Aula: ${a.nome}</a>`);for(const y of leisDoTopico(q))l.push(h`<a class="b pri" href="#/lei/${y.id}">Ler ${nomeLei(y)}</a>`);if(p)l.push(h`<a class="b pri" href="#/portugues/${p.id}">Ler ${p.nome}</a>`)}
   if(x.i===2){const c=contagem();if(treino())l.push(h`<a class="b pri" href="#/treino">Continuar as questões</a>`);else if(q&&c.topicoId[q.grupo])l.push(h`<a class="b pri" href="#/resolver/topico/${q.grupo}">Questões deste tópico (${c.topicoId[q.grupo]})</a>`);if(!treino()&&c.materia[t.frente])l.push(h`<a class="b${l.length?'':' pri'}" href="#/resolver/materia/${t.frente}">Questões da disciplina (${c.materia[t.frente]})</a>`)}
   return l.length?h`<div class="bs mt2">${l}</div>`:'';
 }
@@ -1033,12 +1043,13 @@ T.edital=(id)=>{
 T.topico=(id)=>{
   const t=Dados.pega('topicos',id);if(!t)return T.sumiu();
   const c=Dados.pega('concursos',t.concursoId),d=c.disciplinas.find(x=>x.id===t.disciplinaId),ir=irmaos(t.grupo).filter(x=>x.id!==t.id&&!x.arquivado);
-  const lei=leisDoTopico(t),po=portDoTopico(t),nq=contagem().topicoId[t.grupo]||0,ss=sessoes().filter(s=>s.topicoId===t.grupo),f=ss.reduce((a,s)=>a+s.feitas,0),a=ss.reduce((x,s)=>x+s.acertos,0),[cab,resto]=parteTitulo(t.titulo),ms=Dados.todos('materiais').filter(m=>m.topicoIds.includes(t.grupo)&&!m.arquivado);
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('topico'));
+  const aulas=aulasDoTopico(t),lei=leisDoTopico(t),po=portDoTopico(t),nq=contagem().topicoId[t.grupo]||0,ss=sessoes().filter(s=>s.topicoId===t.grupo),f=ss.reduce((a,s)=>a+s.feitas,0),a=ss.reduce((x,s)=>x+s.acertos,0),[cab,resto]=parteTitulo(t.titulo),ms=Dados.todos('materiais').filter(m=>m.topicoIds.includes(t.grupo)&&!m.arquivado);
   return{titulo:'Tópico',volta:'edital/'+c.id,corpo:h`<section class="bloco"><h2>${cab}</h2>${resto&&h`<p class="topico">${resto}</p>`}<p class="nota mt1">${d?d.nome:''} · ${c.cargo||c.nome}</p></section>
     ${ir.length>0&&h`<div class="aviso mt2"><p>Vale também para ${ir.map(x=>{const y=Dados.pega('concursos',x.concursoId);return y.cargo||y.nome}).join(' e ')}: status e histórico são os mesmos.</p><button class="b liso" style="padding-left:0" data-a="separa" data-id="${t.id}">Separar deste concurso</button></div>`}
     <fieldset><legend>Como está este tópico</legend><div data-m="statusTopico" data-id="${t.id}">${trioStatus('status',t.status)}</div></fieldset>
     ${!t.arquivado&&h`<div class="bs mt2"><button class="b pri" data-a="estudaTopico" data-id="${t.id}">${ic('play')}Estudar agora</button><a class="b" href="#/sessao/nova/topico/${t.id}">Registrar estudo</a></div>`}
-    ${(lei.length>0||po||nq>0)&&h`<section class="sec"><h2>Estudar aqui no app</h2><ul class="lista">${lei.map(l=>linha('lei/'+l.id,nomeLei(l),`lei seca, ${plural(l.artigos,'artigo','artigos')}`))}${po&&linha('portugues/'+po.id,po.nome,'teoria curta')}${nq>0&&linha('resolver/topico/'+t.grupo,'Resolver questões','de provas importadas',nq)}</ul></section>`}
+    ${(lei.length>0||po||nq>0||aulas.length>0)&&h`<section class="sec"><h2>Estudar aqui no app</h2><ul class="lista">${aulas.map(a=>linha(`aula/${a.m}/${a.id}`,a.nome,'aula, '+nomeMateriaApp(a.m)))}${lei.map(l=>linha('lei/'+l.id,nomeLei(l),`lei seca, ${plural(l.artigos,'artigo','artigos')}`))}${po&&linha('portugues/'+po.id,po.nome,'teoria curta')}${nq>0&&linha('resolver/topico/'+t.grupo,'Resolver questões','sobre este tópico',nq)}</ul></section>`}
     <section class="sec"><header><h2>Materiais</h2><a class="b liso" href="#/material/novo/${t.grupo}">Adicionar</a></header>${ms.length?h`<ul class="lista">${ms.map(itemMaterial)}</ul>`:h`<p class="nota">Prenda aqui a apostila, o vídeo ou o link deste assunto.</p>`}</section>
     ${(()=>{const qs=doCaderno().filter(q=>q.topicoId===t.grupo&&!q.arquivada);return h`<section class="sec"><header><h2>Erros e cartões</h2><a class="b liso" href="#/cartao/novo/${d?d.grupo:''}/${t.grupo}">Criar cartão</a></header>${qs.length?h`<ul class="lista">${qs.map(q=>linha('questao/'+q.id,resumo(q.enunciado),etiqueta(q)))}</ul>`:h`<p class="nota">Nenhum erro anotado neste tópico.</p>`}</section>`})()}
     <section class="sec"><h2>Histórico</h2>${ss.length?h`<p>${fmtMin(ss.reduce((x,s)=>x+s.minutos,0))} de estudo${f?`, ${a} de ${plural(f,'questão certa','questões certas')} (${Math.round(a/f*100)}%)`:''}.</p><ul class="lista mt1">${ss.slice(0,20).map(s=>linha('sessao/'+s.id,fmtData(s.data),descSessao(s)))}</ul>`:h`<p class="nota">Nenhum estudo registrado neste tópico.</p>`}</section>
@@ -1073,11 +1084,11 @@ function gabaritada(q,resposta){
 }
 T.questao=id=>{
   const q=Dados.pega('questoes',id);if(!q)return T.sumiu();
-  const ts=tentativasDe(id),c=cartaoDaQuestao(id),err=ts.find(x=>!x.acertou),t=tentativaMotivo(id)||err,nova=q.provaId&&!ts.length,p=q.provaId&&Dados.pega('provas',q.provaId),f=frente(q.materia),lt=f?topicosDaFrente(f):[];
+  const ts=tentativasDe(id),c=cartaoDaQuestao(id),err=ts.find(x=>!x.acertou),t=tentativaMotivo(id)||err,nova=(q.provaId||q.inedita)&&!ts.length,p=q.provaId&&Dados.pega('provas',q.provaId),f=frente(q.materia),lt=f?topicosDaFrente(f):[];
   return{titulo:q.provaId?`Questão ${q.numero}`:'Questão',volta:q.provaId?'prova/'+q.provaId:'caderno',corpo:h`<p class="nota">${[materiaDaQuestao(q),q.topico&&curto(q.topico),etiqueta(q),p?p.nome:q.origem].filter(Boolean).join(' · ')}</p>
    ${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>${nova&&resolvivel(q)?h`<ul class="alts">${q.alternativas.map((a,i)=>h`<li>${bolha('',letraDe(q,LETRAS[i]))}<span>${rico(a)}</span></li>`)}</ul>`:gabaritada(q,t&&t.resposta)}
    ${q.anulada&&h`<p class="aviso mt2">Questão anulada pela banca.</p>`}
-   ${err?h`<div class="mt2">${botoesMotivo(q,t&&t.motivo)}</div>`:''}${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
+   ${err?h`<div class="mt2">${botoesMotivo(q,t&&t.motivo)}</div>`:''}${!nova&&(ts.length||!q.inedita)&&explica(q)}
    <div class="bs mt2">${resolvivel(q)&&!treino()&&h`<button class="b${nova?' pri':''}" data-a="resolveUma" data-id="${id}">${nova?'Resolver esta questão':'Resolver de novo'}</button>`}${noPdf(q)}<button class="b" data-a="perguntaClaude" data-id="${id}">Copiar para perguntar ao Claude</button></div>
    ${q.provaId&&lt.length>0&&campo('Tópico do edital',h`<select data-m="topicoQuestao" data-id="${id}"><option value="">Escolha</option>${opcoes(lt.map(x=>[x.grupo,curto(x.titulo)]),q.topicoId)}</select>`,q.topicoPor==='ia'?'Escolhido pelo Claude. Corrija se estiver errado.':q.topicoPor==='app'?'Escolhido pelo app pelas palavras da questão. Corrija se estiver errado.':'')}
    ${(c||ts.length>0)&&h`<section class="sec"><h2>Revisão</h2><p>${c&&!q.arquivada?difDias(hoje(),c.proximaRevisao)<0?h`<b>Venceu</b> em ${fmtData(c.proximaRevisao)}.`:h`Volta <b>${emDias(c.proximaRevisao)}</b> (${fmtData(c.proximaRevisao)}).`:'Fora da revisão.'}</p><ul class="lista mt1">${ts.map(x=>h`<li class="linha"><span class="txt"><b>${x.acertou?'Acertou':'Errou'}</b><small>${[fmtData(x.data),x.resposta&&`marcou ${letraDe(q,x.resposta)}`,x.inicial?'quando você anotou':x.origem==='simulado'?'no simulado':x.origem==='treino'?'resolvendo aqui':(NOTAS.find(n=>n[0]===x.nota)||[])[1]].filter(Boolean).join(' · ')}</small></span></li>`)}</ul></section>`}
@@ -1131,10 +1142,10 @@ T.revisar=(materia='')=>{
   const comLetra=q&&q.gabarito,ops=q?(q.alternativas.length?LETRAS.slice(0,q.alternativas.length):comLetra?(LETRAS.includes(q.gabarito)?LETRAS:['Certo','Errado']):[]):[];
   const frenteC=q?h`${apoio(q)}<div class="mt1">${corpoQuestao(q)}</div>`:h`<div class="enun grande">${c.frente}</div>`;
   const errou=rev.resposta&&q&&q.gabarito&&rev.resposta!==q.gabarito;
-  return{...base,titulo:`Revisar: ${feitas+1} de ${feitas+l.length}`,corpo:h`<p class="nota">${[nomeMateria(c.materia,q&&q.disciplina),q&&etiqueta(q)].filter(Boolean).join(' · ')}</p><div class="mt2">${frenteC}</div>
+  return{...base,titulo:`Revisar: ${feitas+1} de ${feitas+l.length}`,corpo:h`<p class="nota">${[q?materiaDaQuestao(q):nomeMateria(c.materia,c.disciplina),q&&etiqueta(q)].filter(Boolean).join(' · ')}</p><div class="mt2">${frenteC}</div>
    ${!rev.virado?h`${ops.length>0&&h`<ul class="alts">${ops.map((L,i)=>h`<li><button data-a="responde" data-n="${L}">${bolha('',L.length>1?L[0]:letraDe(q,L))}<span>${q.alternativas[i]&&rico(q.alternativas[i])||(L.length>1?L:`Letra ${L}`)}</span></button></li>`)}</ul>`}<button class="b ${ops.length?'':'pri gr'} mt2" data-a="vira">Mostrar resposta</button>`
    :h`${q?gabaritada(q,rev.resposta):h`<div class="aviso mt2 enun">${c.verso}</div>${c.artigo&&h`<p class="nota mt1">${c.artigo}</p>`}`}
-     ${q&&q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}
+     ${q&&explica(q)}
      <h2 class="mt3" id="como" tabindex="-1">${errou?'Você errou. Como foi?':'Como foi lembrar?'}</h2>
      <div class="notas mt1">${NOTAS.map(([n,t])=>{const d=avalia(c,n).proximaRevisao,k=difDias(hoje(),d);return h`<button class="b${errou&&n===1?' pri':''}" data-a="nota" data-n="${n}"><b>${t}</b><small>${k===1?'1 dia':k<60?`${k} dias`:`${Math.round(k/30)} meses`}</small></button>`})}</div>
      ${q&&h`<button class="b liso mt2" data-a="perguntaClaude" data-id="${q.id}">Copiar para perguntar ao Claude</button>`}`}${desfaz}`};
@@ -1361,7 +1372,7 @@ T.treino=()=>{
    ${sim&&!t.rodando?h`<p class="mt3">O tempo está parado. Na prova não tem pausa: use só se for mesmo preciso.</p>`:h`<p class="nota">${[materiaDaQuestao(q),etiqueta(q),q.numero&&`questão ${q.numero}`].filter(Boolean).join(' · ')}</p>
    ${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>
    ${feita?gabaritada(q,r):h`<ul class="alts">${q.alternativas.map((a,k)=>h`<li><button data-a="respondeTreino" data-n="${LETRAS[k]}"${new Cru(sim?` aria-pressed="${r===LETRAS[k]}"`:'')}>${bolha(sim&&r===LETRAS[k]?'cheia':'',letraDe(q,LETRAS[k]))}<span>${rico(a)}</span></button></li>`)}</ul>`}
-   ${feita&&h`<h2 class="mt3" id="como" tabindex="-1">${r===q.gabarito?'Você acertou':q.tipo==='ce'?`Errou. A resposta é “${q.gabarito==='A'?'Certo':'Errado'}”`:`Errou. O gabarito é ${q.gabarito}`}</h2>${r!==q.gabarito&&botoesMotivo(q,mot)}`}
+   ${feita&&h`<h2 class="mt3" id="como" tabindex="-1">${r===q.gabarito?'Você acertou':q.tipo==='ce'?`Errou. A resposta é “${q.gabarito==='A'?'Certo':'Errado'}”`:`Errou. O gabarito é ${q.gabarito}`}</h2>${r!==q.gabarito&&botoesMotivo(q,mot)}${explica(q)}`}
    <div class="bs mt3">${i>0&&h`<button class="b" data-a="irPara" data-n="${i-1}">Anterior</button>`}${(i<its.length-1||!sim)&&h`<button class="b${feita||sim?' pri':''}" data-a="irPara" data-n="${i+1}">${feita||sim?i<its.length-1?'Próxima':'Ver resultado':'Pular'}</button>`}</div>
    <div class="bs mt2">${noPdf(q)}${feita&&h`<button class="b" data-a="perguntaClaude" data-id="${q.id}">Copiar para perguntar ao Claude</button>`}</div>
    ${sim&&h`<section class="sec"><h2>Cartão-resposta</h2><p class="nota">${nResp} de ${its.length} marcadas. Toque no número para ir à questão.</p><div class="cartela">${its.map((x,k)=>h`<button class="marca" data-a="irPara" data-n="${k}" aria-label="Questão ${k+1}: ${t.resp[x.id]?`marcada ${letraDe(x,t.resp[x.id])}`:'em branco'}"${new Cru(k===i?' aria-current="true"':'')}>${bolha(t.resp[x.id]?'cheia':'',k+1)}</button>`)}</div></section>`}`}
@@ -1750,7 +1761,7 @@ T.leis=()=>{if(!indiceLeis&&!falhaLeis)buscaIndice().then(()=>redesenha('leis'))
   const l=leis(),n=new Map(),gs=[...new Set(l.map(x=>x.minha?'Coladas por você':x.grupo||'Leis'))];for(const x of Dados.todos('notasLei'))n.set(x.norma,(n.get(x.norma)||0)+1);
   return{titulo:'Lei seca',volta:'mais',corpo:h`${!indiceLeis&&!falhaLeis&&h`<p class="nota">Buscando a lista…</p>`}${falhaLeis&&!indiceLeis&&h`<p class="aviso">${falhaLeis}</p>`}
    ${gs.map(gr=>h`${gs.length>1&&h`<h2 class="secao">${gr}</h2>`}<ul class="lista">${l.filter(x=>(x.minha?'Coladas por você':x.grupo||'Leis')===gr).map(x=>linha('lei/'+x.id,nomeLei(x),[x.apelido&&x.nome,x.minha&&'colada por você',plural(x.artigos,'artigo','artigos'),n.get(x.id)&&plural(n.get(x.id),'artigo com marca','artigos com marcas')].filter(Boolean).join(' · ')))}</ul>`)}
-   <div class="bs mt3"><a class="b" href="#/lei-nova">${ic('add')}Adicionar lei</a>${(indiceLeis||[]).length>0&&h`<button class="b" data-a="guardaLeis">Guardar todas para ler sem internet</button>`}</div>
+   <div class="bs mt3"><a class="b" href="#/lei-nova">${ic('add')}Adicionar lei</a>${(indiceLeis||[]).length>0&&h`<button class="b" data-a="guardaLeis">Guardar leis e aulas para usar sem internet</button>`}</div>
    <p class="nota mt2">Cada lei mostra o link oficial e a data em que o texto foi conferido.</p>`}};
 let buscaNaLei='';
 T.lei=id=>{
@@ -1803,6 +1814,7 @@ T.artigo=(id,num)=>{
    <div class="bs mt2"><button class="b" data-a="ouve" data-id="${id}" data-n="${num}">${fala?h`${ic('pausa')}Parar`:h`${ic('play')}Ouvir`}</button><button class="b" data-a="cartaoDoArtigo" data-id="${id}" data-n="${num}">Criar cartão</button><button class="b" data-a="perguntaArtigo" data-id="${id}" data-n="${num}">Copiar para perguntar ao Claude</button></div>
    ${fala&&h`<div class="duplo">${campo('Velocidade',h`<select data-m="vozVel">${opcoes([['0.8','Devagar'],['1','Normal'],['1.25','Rápida'],['1.5','Mais rápida'],['2','Dobro']],String(cfg().vozVel||1))}</select>`)}<label class="opc" style="align-self:end"><input type="checkbox" data-m="vozSegue" ${new Cru(cfg().vozSegue?'checked':'')}>Seguir para o próximo</label></div>`}
    ${campo('Minha anotação',h`<textarea data-m="anotaLei" data-id="${id}" data-n="${num}" rows="3">${n?n.anotacao:''}</textarea>`,'Salva sozinha quando você sai do campo.')}
+   ${(()=>{const n=materiasApp().reduce((s,m)=>s+((m.arts||{})[id+'|'+num]||0),0);return n>0&&h`<button class="b pri mt2" data-a="treinaArtigo" data-id="${id}" data-n="${num}">${ic('play')}Treinar este artigo (${n})</button>`})()}
    <div class="bs mt3">${viz(i-1)}${viz(i+1)}</div>
    <p class="nota mt3">Texto conferido em ${fmtData(L.conferidoEm)}. ${urlBoa(L.fonte)&&h`<a href="${L.fonte}" target="_blank" rel="noopener noreferrer">Ver no site oficial</a>`}</p>`};
 };
@@ -1857,6 +1869,113 @@ T.etica=()=>{
    ${t.dica&&h`<p class="nota">${t.dica}</p>`}
    <div class="quadro">${t.leis.map(c=>{const L=leiPronta(c.lei);return h`<section class="sec"><h2>${nomeLei(L)}</h2>${c.artigos.map(n=>{const a=L.artigos.find(x=>x.numero===n);return a?h`<div class="artigo mt1">${a.texto.split('\n').map((p,k)=>h`<p>${k===0&&h`<a class="art" href="#/artigo/${c.lei}/${encodeURIComponent(n)}">${rotArt(n)}</a> `}${p}</p>`)}</div>${a.nota&&h`<p class="nota">${a.nota}</p>`}`:''})}</section>`})}</div>`};
 };
+
+/* ============ aulas por matéria: teoria, inéditas, cartões, resumo, mapa e tabelas ============ */
+/* leis/conteudo.json lista o que existe. Cada matéria vem de leis/materia-*.json e se liga aos tópicos de qualquer edital pelos temas */
+const matAbertas=new Map();let falhaMat={};
+const materiasApp=()=>conteudo?conteudo.materias:[];
+const nomeMateriaApp=id=>(materiasApp().find(m=>m.id===id)||{}).nome||nomeMat(id);
+async function buscaMateria(id){
+  if(matAbertas.has(id))return matAbertas.get(id);
+  await buscaConteudo();const x=materiasApp().find(m=>m.id===id);if(!x)throw new Error(contFalha||'Esta matéria não está no app.');
+  const j=await buscaPacote('materia-'+id,x.v);matAbertas.set(id,j);return j;
+}
+function esperaMat(id,volta){
+  if(falhaMat.id===id)return{titulo:'Aulas',volta,corpo:vazio('Não deu para abrir',falhaMat.m,h`<button class="b pri" data-a="tentaMat">Tentar de novo</button>`)};
+  buscaMateria(id).then(()=>redesenha('materia','aula','mat-resumo','mat-mapa','mat-tabelas')).catch(e=>{falhaMat={id,m:e.message};redesenha('materia','aula','mat-resumo','mat-mapa','mat-tabelas')});
+  return{titulo:'Aulas',volta,corpo:h`<p class="nota">Abrindo…</p>`};
+}
+/* o tema combina quando aparece inteiro no tópico ou quando todas as palavras dele estão lá */
+const serveTema=(titulo,tema)=>{const n=' '+norm(titulo)+' ',x=norm(tema);if(n.includes(' '+x+' '))return true;const w=x.split(' ').filter(p=>p.length>3||/^\d+$/.test(p));return w.length>1&&w.every(p=>n.includes(' '+(/^\d+$/.test(p)?p+' ':p.slice(0,Math.max(4,p.length-2)))))};
+const memAulas=new Map();
+function aulasDoTopico(t){
+  if(!conteudo)return[];const k=t.titulo;if(memAulas.has(k))return memAulas.get(k);
+  const mun=/municip/.test(norm(k)),l=materiasApp().flatMap(m=>mun&&m.id!=='munic'?[]:m.aulas.filter(a=>a[2].some(x=>serveTema(t.titulo,x))).map(a=>({m:m.id,id:a[0],nome:a[1]})));memAulas.set(k,l);return l;
+}
+const lida=(m,a)=>(cfg().aulasLidas||{})[m+'/'+a];
+/* questões inéditas viram registros iguais aos das provas, com selo. Guarda no aparelho só quando o usuário pede para treinar */
+async function poeIneditas(ids){
+  const P=[],agora=Date.now();
+  for(const id of ids){const m=await buscaMateria(id);m.questoes.forEach((q,i)=>{const v=Dados.pega('questoes',q.id),au=m.aulas.find(a=>a.id===q.aula),n={enunciado:q.e,alternativas:q.a,gabarito:q.g,comentario:q.c||'',lei:q.lei||'',artigo:q.art||'',trecho:q.tr||''};
+    if(v&&Object.keys(n).every(k=>JSON.stringify(v[k])===JSON.stringify(n[k])))return;
+    P.push({criadaEm:agora+i,arquivada:false,provaId:'',numero:0,pagina:0,anulada:false,materia:'',topicoId:'',topico:'',banca:'',ano:null,origem:'Inédita, feita com IA',textoBase:'',...v,...n,id:q.id,inedita:true,tema:au&&au.tema||id,aula:id+'/'+q.aula,disciplina:nomeMat(au&&au.tema||id)})})}
+  if(P.length){await Dados.grava({questoes:P});await ligaQuestoes()}
+}
+async function abreTreino(l,n=0){
+  if(!l.length)return recado('Nenhuma questão para treinar aqui.');
+  if(treino()&&!await confirma('Começar outro?','O que está em andamento será encerrado. As respostas do treino já foram contadas; as de um simulado não entregue se perdem.','Começar outro'))return;
+  const u=ultimas(),k=q=>u.has(q.id)?u.get(q.id).acertou?2:1:0,s=[...l].sort((a,b)=>k(a)-k(b)||Math.random()-.5).slice(0,n||l.length);
+  await Dados.grava({config:[novoTreino('treino',s.map(q=>q.id))]});vista=0;vai('treino');
+}
+/* depois de responder: comentário e o trecho da lei */
+const explica=q=>h`${q.comentario&&h`<p class="aviso mt2 enun">${q.comentario}</p>`}${q.lei&&q.artigo&&h`<p class="nota mt2">${q.trecho&&h`“${q.trecho}”. `}<a href="#/artigo/${q.lei}/${encodeURIComponent(q.artigo)}">${rotArt(q.artigo)}, ${nomeLei(leis().find(x=>x.id===q.lei)||{nome:'lei'})}</a></p>`}`;
+const forte=l=>new Cru(esc(l.replace(/^!\s*/,'')).replace(/\*([^*]+)\*/g,'<b>$1</b>'));
+const partesAula=a=>a.partes.map(([t,ls],i)=>h`<section class="sec"${new Cru(i?'':' style="margin-top:0"')}><h2>${t}</h2><ul class="teoria">${ls.map((l,k)=>h`<li data-f="${i}.${k}">${forte(l)}</li>`)}</ul></section>`);
+T.materias=()=>{
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('materias'));
+  const ts=concursos().flatMap(c=>topicosDe(c.id)),meu=m=>ts.some(t=>aulasDoTopico(t).some(a=>a.m===m.id)),l=materiasApp(),A=l.filter(meu),B=l.filter(m=>!meu(m)),n=m=>m.aulas.filter(a=>lida(m.id,a[0])).length;
+  const it=m=>linha('materia/'+m.id,m.nome,[plural(m.aulas.length,'aula','aulas'),m.questoes&&plural(m.questoes,'inédita','inéditas'),n(m)&&plural(n(m),'lida','lidas')].filter(Boolean).join(' · ')),pt=linha('portugues','Língua Portuguesa',`${GRAM.length} capítulos de gramática`);
+  return{titulo:'Aulas',volta:'mais',corpo:h`${contFalha&&!conteudo&&h`<p class="aviso">${contFalha}</p>`}${!conteudo&&!contFalha&&h`<p class="nota">Buscando a lista…</p>`}
+   ${A.length?h`<h2 class="tit">Do seu edital</h2><ul class="lista mt1">${pt}${A.map(it)}</ul>${B.length>0&&h`<h2 class="secao">Para outros concursos</h2><ul class="lista">${B.map(it)}</ul>`}`:h`<ul class="lista">${pt}${l.map(it)}</ul>`}
+   <div class="bs mt3"><a class="b" href="#/tabelas">Tabelas de prazos e números</a><a class="b" href="#/cobertura">O que o app cobre do meu edital</a></div>
+   <p class="nota mt2">${AVISO_IA}</p>`};
+};
+T.materia=id=>{
+  const m=matAbertas.get(id);if(!m)return esperaMat(id,'materias');
+  const qs=Dados.todos('questoes').filter(q=>resolvivel(q)&&temaDe(q)===id&&!q.inedita).length,nc=m.cartoes.length,tem=m.cartoes.filter(c=>Dados.pega('cartoes',c.id)).length;
+  return{titulo:nomeMateriaApp(id),volta:'materias',corpo:h`<div class="bs">${m.questoes.length>0&&h`<button class="b pri" data-a="treinaMat" data-id="${id}">${ic('play')}Treinar inéditas (${m.questoes.length})</button>`}${qs>0&&h`<a class="b" href="#/resolver/mat/${id}">Questões de prova (${qs})</a>`}</div>
+   <div class="bs mt1"><a class="b" href="#/mat-resumo/${id}">Resumo</a><a class="b" href="#/mat-mapa/${id}">Mapa mental</a>${m.tabelas.length>0&&h`<a class="b" href="#/mat-tabelas/${id}">Tabelas</a>`}</div>
+   <section class="sec"><h2>Aulas</h2><ul class="lista">${m.aulas.map((a,i)=>h`<li><a class="linha" href="#/aula/${id}/${a.id}">${bolha(lida(id,a.id)?'cheia':'',i+1)}<span class="txt"><b>${a.nome}</b><small>${a.resumo}</small></span>${ic('vai')}</a></li>`)}</ul></section>
+   ${nc>0&&h`<section class="sec"><h2>Cartões prontos</h2><p>${tem?`${tem} de ${nc} já estão na sua Revisão.`:`${plural(nc,'cartão pronto','cartões prontos')} de pergunta e resposta para a Revisão.`} Entram 10 por dia, para não acumular.</p>${tem<nc&&h`<button class="b mt2" data-a="poeCartoes" data-id="${id}">Colocar na minha Revisão</button>`}</section>`}
+   <p class="nota mt3">${AVISO_IA}</p>`};
+};
+T.aula=(mid,aid)=>{
+  const m=matAbertas.get(mid);if(!m)return esperaMat(mid,'materia/'+mid);
+  const i=m.aulas.findIndex(a=>a.id===aid),a=m.aulas[i];if(!a)return T.sumiu();
+  if(!indiceLeis&&!falhaLeis&&a.leis.length)buscaIndice().then(()=>redesenha('aula'));
+  const nq=m.questoes.filter(q=>q.aula===aid).length,lei=a.leis.filter(l=>l.length>1),fala=voz.lei==='aula'&&voz.num===mid+'/'+aid,prox=m.aulas[i+1],ts=concursos().flatMap(c=>topicosDe(c.id)).filter(t=>aulasDoTopico(t).some(x=>x.m===mid&&x.id===aid)),li=lida(mid,aid);
+  return{titulo:nomeMateriaApp(mid),volta:'materia/'+mid,corpo:h`<section class="bloco"><h2>${a.nome}</h2>${ts.length>0&&h`<p class="nota mt1">Cai no seu edital: ${[...new Set(ts.map(t=>curto(t.titulo)))].slice(0,3).join('; ')}</p>`}</section>
+   <div class="bs mt2 mb3"><button class="b" data-a="ouveAula" data-id="${mid}" data-n="${aid}">${fala?h`${ic('pausa')}Parar`:h`${ic('play')}Ouvir a aula`}</button>${nq>0&&h`<a class="b" href="#" data-a="treinaAula" data-id="${mid}" data-n="${aid}">Treinar (${nq})</a>`}</div>
+   ${partesAula(a)}
+   ${lei.length>0&&h`<section class="sec"><h2>Ler na lei</h2>${lei.map(([l,...ar])=>h`<p class="mt1"><b>${nomeLei(leis().find(x=>x.id===l)||{nome:''})}</b></p><div class="bs" style="gap:6px">${ar.map(n=>h`<a class="b" style="flex:none;min-height:44px" href="#/artigo/${l}/${encodeURIComponent(n)}">${rotArt(n)}</a>`)}</div>`)}</section>`}
+   <div class="bs mt3">${nq>0&&h`<button class="b pri" data-a="treinaAula" data-id="${mid}" data-n="${aid}">${ic('play')}Treinar ${plural(nq,'questão','questões')}</button>`}<button class="b" data-a="marcaAula" data-id="${mid}/${aid}">${li?'Lida: desmarcar':'Marcar como lida'}</button></div>
+   ${prox&&h`<a class="b gr mt2" href="#/aula/${mid}/${prox.id}" data-troca>Próxima: ${prox.nome}</a>`}
+   <p class="nota mt3">${AVISO_IA}</p>`};
+};
+/* resumo de uma página: as linhas marcadas como essenciais ou, sem marca, a primeira de cada parte */
+const essencial=a=>{const l=a.partes.flatMap(p=>p[1]),e=l.filter(x=>x[0]==='!');return e.length?e:a.partes.filter(p=>!/banca cobra|pegadinha/i.test(p[0])).map(p=>p[1][0]).slice(0,3)};
+T['mat-resumo']=id=>{const m=matAbertas.get(id);if(!m)return esperaMat(id,'materia/'+id);
+  return{titulo:'Resumo',volta:'materia/'+id,corpo:h`<section class="bloco"><h2>${nomeMateriaApp(id)}</h2><p class="nota mt1">Só o essencial de cada aula. Bom para a véspera.</p></section>
+   ${m.aulas.map(a=>h`<section class="sec"><h2><a href="#/aula/${id}/${a.id}">${a.nome}</a></h2><ul class="teoria">${essencial(a).map(l=>h`<li>${forte(l)}</li>`)}</ul></section>`)}
+   ${m.tabelas.length>0&&h`<a class="b mt3" href="#/mat-tabelas/${id}">Ver as tabelas</a>`}<p class="nota mt3">${AVISO_IA}</p>`}};
+/* mapa mental montado com os títulos e as palavras em negrito de cada aula */
+T['mat-mapa']=(id,aid)=>{const m=matAbertas.get(id);if(!m)return esperaMat(id,'materia/'+id);
+  const galho=a=>h`<ul class="mapa">${a.partes.filter(p=>!/banca cobra|pegadinha/i.test(p[0])).map(([t,ls])=>{const w=[...new Set(ls.flatMap(l=>[...l.matchAll(/\*([^*]+)\*/g)].map(x=>x[1].replace(/[:.,;]$/,''))).filter(x=>x.length<48))].slice(0,7);return h`<li><b>${t}</b>${w.length>0&&h`<ul>${w.map(x=>h`<li>${x}</li>`)}</ul>`}</li>`})}</ul>`;
+  return{titulo:'Mapa mental',volta:'materia/'+id,corpo:h`<p class="raiz">${nomeMateriaApp(id)}</p>${m.aulas.map((a,i)=>{const k='mp'+id+a.id;return h`<details class="ramo" data-k="${k}"${new Cru(abertos.has(k)||a.id===aid||m.aulas.length===1?' open':'')}><summary><span class="txt"><b>${a.nome}</b></span>${ic('abre')}</summary>${galho(a)}<a class="b liso" href="#/aula/${id}/${a.id}">Abrir a aula</a></details>`})}<p class="nota mt3">Abra um ramo, tente lembrar o que vai em cada item e só depois confira na aula.</p>`}};
+const tabelaHtml=t=>h`<section class="sec"><h2>${t.nome}</h2><div style="overflow-x:auto"><table class="tb">${t.cab.length>0&&h`<thead><tr>${t.cab.map(c=>h`<th scope="col">${c}</th>`)}</tr></thead>`}<tbody>${t.linhas.map(l=>h`<tr>${l.map((c,i)=>i?h`<td>${forte(c)}</td>`:h`<th scope="row">${forte(c)}</th>`)}</tr>`)}</tbody></table></div></section>`;
+T['mat-tabelas']=id=>{const m=matAbertas.get(id);if(!m)return esperaMat(id,'materia/'+id);return{titulo:'Tabelas',volta:'materia/'+id,corpo:h`<p class="tit">${nomeMateriaApp(id)}</p>${m.tabelas.map(tabelaHtml)}<p class="nota mt3">${AVISO_IA}</p>`}};
+T.tabelas=()=>{if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('tabelas'));const l=materiasApp().filter(m=>m.tabelas&&m.tabelas.length);
+  return{titulo:'Tabelas',volta:'materias',corpo:h`<p>Prazos, números e comparações para decorar.</p>${l.map(m=>h`<h2 class="secao">${m.nome}</h2><ul class="lista">${linha('mat-tabelas/'+m.id,plural(m.tabelas.length,'tabela','tabelas'),m.tabelas.join('; '))}</ul>`)}`}};
+/* o que o app tem para cada tópico do edital */
+function recursos(t,cont){const p=portDoTopico(t);return{aulas:aulasDoTopico(t),leis:leisDoTopico(t),port:p,nq:cont[t.grupo]||0,mat:materiaisDoTopico(t.grupo).length}}
+T.cobertura=id=>{
+  const cs=concursos();if(!cs.length)return{titulo:'Cobertura',volta:'mais',corpo:vazio('Nenhum edital ainda','Adicione o seu concurso e o app mostra o que já tem para cada tópico.',h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`)};
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('cobertura'));if(!indiceLeis&&!falhaLeis)buscaIndice().then(()=>redesenha('cobertura'));
+  const c=cs.find(x=>x.id===id)||cs[0],cont=contagem().topicoId,ts=topicosDe(c.id).map(t=>({t,r:recursos(t,cont)})),teo=x=>x.r.aulas.length||x.r.leis.length||x.r.port||x.r.mat,ok=ts.filter(teo).length;
+  return{titulo:'O que o app cobre',volta:'mais',corpo:h`${cs.length>1&&h`<div class="abas">${cs.map(x=>h`<a href="#/cobertura/${x.id}"${new Cru(x.id===c.id?' aria-current="page"':'')}>${x.cargo||x.nome}</a>`)}</div>`}
+   <p><b>${ok} de ${ts.length}</b> tópicos têm aula, lei ou material seu.</p><span class="barra" style="--v:${ts.length?Math.round(ok/ts.length*100):0}%"></span>
+   ${c.disciplinas.filter(d=>!d.arquivada).map(d=>{const l=ts.filter(x=>x.t.disciplinaId===d.id),k='cb'+d.id;return h`<details class="mt1" data-k="${k}"${new Cru(abertos.has(k)?' open':'')}><summary><span class="txt"><b>${d.nome}</b></span><span class="num">${l.filter(teo).length}/${l.length}</span>${ic('abre')}</summary><ul class="lista">${l.map(x=>{const r=x.r;return linha('topico/'+x.t.id,curto(x.t.titulo),h`${teo(x)?[r.aulas.length&&plural(r.aulas.length,'aula','aulas'),r.port&&'teoria de português',r.leis.length&&plural(r.leis.length,'lei','leis'),r.mat&&plural(r.mat,'material seu','materiais seus')].filter(Boolean).join(' · '):h`<b>Falta material: adicione a sua apostila</b>`}${r.nq?` · ${plural(r.nq,'questão','questões')}`:''}`)})}</ul></details>`})}`};
+};
+/* leitura em voz alta da aula */
+function falaAula(mid,a){
+  speechSynthesis.cancel();Object.assign(voz,{lei:'aula',num:mid+'/'+a.id,par:0});const vez=++voz.vez,fila=[[-1,a.nome+'.']];
+  a.partes.forEach(([t,ls],i)=>{fila.push([`${i}.0`,t+'.']);ls.forEach((l,k)=>parteFala(paraFalar(l.replace(/^!\s*/,'').replace(/\*/g,''))).forEach(x=>fila.push([`${i}.${k}`,x])))});
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^pt[-_]BR/i.test(x.lang))||vs.find(x=>/^pt/i.test(x.lang));
+  const passo=()=>{if(vez!==voz.vez)return;const x=fila.shift();if(!x){cala();redesenha('aula');return}
+    document.querySelectorAll('.teoria [data-f]').forEach(e=>e.classList.toggle('lendo',e.dataset.f===x[0]));
+    const u=new SpeechSynthesisUtterance(x[1]);u.lang='pt-BR';if(v)u.voice=v;u.rate=Number(cfg().vozVel)||1;u.onend=passo;u.onerror=e=>{if(vez===voz.vez&&!['canceled','interrupted'].includes(e.error)){cala();redesenha('aula');recado('O celular não conseguiu ler em voz alta. Confira se há uma voz em português nas configurações.')}};speechSynthesis.speak(u)};
+  passo();
+}
 
 /* ============ português ============ */
 const VOLP='https://www.academia.org.br/nossa-lingua/busca-no-vocabulario';
@@ -1914,16 +2033,17 @@ function fechaPdf(){if(!pdfAberto)return;if(pdfAberto.doc)pdfAberto.doc.loadingT
 
 /* ============ busca ============ */
 let buscado='',limBusca={};
-T.busca=()=>{buscaIndice().then(()=>Promise.all((indiceLeis||[]).filter(l=>!l.quadro).map(l=>buscaLei(l.id).catch(()=>null)))).then(()=>{if(rota()[0]==='busca')poeResultados()});
+T.busca=()=>{Promise.all([buscaIndice(),buscaConteudo()]).then(()=>Promise.all([...(indiceLeis||[]).filter(l=>!l.quadro).map(l=>buscaLei(l.id).catch(()=>null)),...materiasApp().map(m=>buscaMateria(m.id).catch(()=>null))])).then(()=>{if(rota()[0]==='busca')poeResultados()});
   return{titulo:'Buscar',volta:null,form:1,corpo:h`<input type="search" id="q" data-busca value="${buscado}" placeholder="Assunto, artigo, questão ou material" aria-label="Buscar no app" autocomplete="off" enterkeyhint="search"><div id="res" class="mt2" aria-live="polite">${resultados()}</div>`}};
 const trecho=(t,q)=>{t=String(t).replace(/\s+/g,' ');const p=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),x=p.indexOf(q.split(' ')[0])-35,i=x>0?t.indexOf(' ',x)+1:0;return(i?'…':'')+t.slice(i,i+110)+(t.length>i+110?'…':'')};
 function resultados(){
-  const q=norm(buscado);if(q.length<2)return h`<p class="nota">Procura em tópicos, leis, questões, cartões, materiais, anotações e português.</p>`;
+  const q=norm(buscado);if(q.length<2)return h`<p class="nota">Procura em tópicos, aulas, leis, questões, cartões, materiais, anotações e português.</p>`;
   const ps=q.split(' '),tem=t=>{const n=norm(t);return ps.every(p=>n.includes(p))},G=[],poe=(nome,l,f)=>{if(l.length)G.push(h`<section class="sec"><h2>${nome} (${l.length})</h2><ul class="lista">${l.slice(0,limBusca[nome]||6).map(f)}</ul>${l.length>(limBusca[nome]||6)&&h`<button class="b mt1" data-a="maisBusca" data-n="${nome}">Mostrar mais</button>`}</section>`)};
   const vis=new Set();poe('Tópicos',Dados.todos('topicos').filter(t=>!t.arquivado&&tem(t.titulo)&&!vis.has(t.grupo)&&vis.add(t.grupo)),t=>linha('topico/'+t.id,curto(t.titulo),STATUS[t.status]));
   const num=/^(?:art\w* )?(\d+(?: [a-z])?)(?: (.+))?$/.exec(q),A1=[];
   for(const l of leis()){const L=leiPronta(l.id);if(tem(l.nome+' '+(l.apelido||'')))A1.push({l,p:0});if(L)for(const a of L.artigos){const alvo=nomeLei(L)+' '+L.nome;if(num&&norm(a.numero)===num[1]&&(!num[2]||norm(alvo).includes(num[2])))A1.push({l:L,a,p:1});else if(!num&&(t=>ps.every(p=>t.includes(p)))(normArt(a)))A1.push({l:L,a,p:2})}}
   poe('Leis',A1.sort((a,b)=>a.p-b.p),x=>x.a?linha(`artigo/${x.l.id}/${encodeURIComponent(x.a.numero)}`,`${rotArt(x.a.numero)}, ${nomeLei(x.l)}`,(x.a.titulo?x.a.titulo+': ':'')+trecho(x.a.texto,q)):linha('lei/'+x.l.id,nomeLei(x.l),x.l.nome));
+  poe('Aulas',materiasApp().flatMap(m=>{const M=matAbertas.get(m.id);return m.aulas.map(a=>({m,a,A:M&&M.aulas.find(x=>x.id===a[0])}))}).filter(x=>tem(x.a[1]+' '+x.a[2].join(' ')+' '+(x.A?x.A.partes.flat(2).join(' '):''))).sort((a,b)=>tem(b.a[1])-tem(a.a[1])),x=>{const l=x.A&&x.A.partes.flat(2).find(y=>tem(y));return linha(`aula/${x.m.id}/${x.a[0]}`,x.a[1],l?trecho(l.replace(/[*!]/g,''),q):x.m.nome)});
   poe('Português',PORT.filter(p=>tem(p.nome+' '+p.partes.flat(2).join(' '))),p=>linha('portugues/'+p.id,p.nome,p.resumo));
   poe('Gramática',GRAM.filter(p=>tem(p.nome+' '+p.partes.flat(2).join(' '))),p=>{const l=p.partes.flat(2).find(x=>tem(x));return linha('gramatica/'+p.id,p.nome,l?trecho(l.replace(/\*/g,''),q):p.resumo)});
   poe('Questões',Dados.todos('questoes').filter(x=>!x.arquivada&&tem(x.enunciado+' '+x.alternativas.join(' ')+' '+x.topico)),x=>linha('questao/'+x.id,trecho(x.enunciado,q),[nomeMateria(x.materia,x.disciplina),etiqueta(x)].filter(Boolean).join(' · ')));
@@ -1968,9 +2088,11 @@ function avisosHoje(){
     al.length>0&&h`<section class="sec"><h2>Disciplinas em alerta</h2><ul class="lista">${al.map(a=>h`<li class="linha alerta">${ic('alerta')}<span class="txt"><b>${nomeFrente(a.f)}</b><small>${a.texto}</small></span></li>`)}</ul><p class="nota mt1">Cada uma ganhou um bloco extra nesta rodada.</p></section>`]};
 }
 T.mais=()=>{const c=cfg(),n=k=>Dados.todos(k).length||'';return{titulo:'Mais',corpo:h`<section><h2 class="tit">Estudar</h2><ul class="lista mt1">
+  ${linha('materias','Aulas','Teoria, resumo, mapa, tabelas e treino por matéria')}
   ${linha('leis','Lei seca','Ler por artigo, grifar, ouvir e esconder palavras')}
   ${linha('portugues','Português','Teoria curta, VOLP e seus erros')}
   ${linha('etica','Ética e legislação','Deveres, proibições e sanções lado a lado')}
+  ${linha('cobertura','O que o app cobre','Aula, lei e questões para cada tópico do edital')}
   ${linha('materiais','Biblioteca','Apostilas, resumos, mapas e links',n('materiais'))}</ul></section>
   <section class="sec"><h2>Acompanhar</h2><ul class="lista">
   ${linha('desempenho','Desempenho','Horas, acertos e dias seguidos')}
@@ -2126,7 +2248,7 @@ T.sumiu=()=>({titulo:'Não encontrado',volta:'hoje',corpo:vazio('Este item não 
 const rota=()=>location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
 const vai=r=>{if(location.hash==='#/'+r)desenha();else location.hash='#/'+r};
 const NAV=[['hoje','Hoje'],['edital','Edital'],['questoes','Questões'],['revisao','Revisão'],['mais','Mais']];
-const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',classificar:'questoes','edital-pdf':'',busca:''};
+const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',materias:'mais',classificar:'questoes','edital-pdf':'',busca:''};
 const posicao={};let rotaAtual=null,telaAtual={};
 function desenha(){
   const r=rota(),nome=r[0]||'hoje',mudou=rotaAtual!==location.hash;
@@ -2139,7 +2261,7 @@ function desenha(){
     if(nome!=='erro')erroRasc=null;if(nome!=='cartao')cartRasc=null;if(nome!=='revisar')rev={};
     if(nome!=='artigo'||voz.num!==r[2]||voz.lei!==r[1])cala();
     if(!['lei','artigo'].includes(nome))buscaNaLei='';if(nome!=='artigo')$('#selecao').hidden=true;
-    lt.vistas=new Set();falhaLei={};if(nome==='treino')vista=Date.now();if(nome!=='leitor')fechaPdf();
+    lt.vistas=new Set();falhaLei={};falhaMat={};if(nome==='treino')vista=Date.now();if(nome!=='leitor')fechaPdf();
     if(!['lei-nova','lei-conferir'].includes(nome))leiRasc=null;if(!['edital-pdf','conferir','importar'].includes(nome))edp=null;
     $('#recado').hidden=true;
   }
@@ -2397,6 +2519,14 @@ Object.assign(A,{
     if(!await confirma('Apagar esta prova?',`Vão embora ${plural(vao.length,'questão','questões')} e o PDF guardado.${ficam.length?` ${plural(ficam.length,'questão que você errou continua','questões que você errou continuam')} no caderno e na revisão.`:''} As horas e os acertos continuam no histórico.`,'Apagar prova'))return;
     await Dados.grava({questoes:ficam.map(q=>({...q,provaId:'',provaApagada:true}))},{provas:[p.id],questoes:[...ids],tentativas:Dados.todos('tentativas').filter(t=>ids.has(t.questaoId)).map(t=>t.id)});
     if(p.arquivoId)await Dados.arquivos.apaga([p.arquivoId]).catch(console.error);vai('provas');recado('Prova apagada.')},
+  tentaMat(){falhaMat={};desenha()},
+  async treinaMat(b){await poeIneditas([b.id]);await abreTreino(Dados.todos('questoes').filter(q=>q.inedita&&!q.arquivada&&q.aula.startsWith(b.id+'/')),10)},
+  async treinaAula(b){const k=b.id+'/'+b.n;await poeIneditas([b.id]);await abreTreino(Dados.todos('questoes').filter(q=>q.inedita&&!q.arquivada&&q.aula===k))},
+  async treinaArtigo(b){const k=b.id+'|'+b.n;await poeIneditas(materiasApp().filter(m=>(m.arts||{})[k]).map(m=>m.id));await abreTreino(Dados.todos('questoes').filter(q=>q.lei===b.id&&q.artigo===b.n&&resolvivel(q)))},
+  async marcaAula(b){const l={...cfg().aulasLidas};if(l[b.id])delete l[b.id];else l[b.id]=hoje();await gravaCfg({aulasLidas:l});const y=scrollY;desenha();scrollTo(0,y);if(l[b.id])recado('Aula marcada como lida.')},
+  async poeCartoes(b){const m=await buscaMateria(b.id),l=lugarDaMat(b.id),n=m.cartoes.filter(c=>!Dados.pega('cartoes',c.id)),d0=hoje();
+    await Dados.grava({cartoes:n.map((c,i)=>({id:c.id,questaoId:null,frente:c.f,verso:c.v,disciplina:nomeMat(b.id),materia:l?l.f.id:'',topicoId:'',artigo:'',estadoFsrs:null,proximaRevisao:somaDias(d0,Math.floor(i/10)),criadoEm:Date.now()+i,arquivado:false}))});desenha();recado(`${plural(n.length,'cartão entrou','cartões entraram')} na Revisão, 10 por dia.`)},
+  ouveAula(b){if(voz.lei==='aula'&&voz.num===b.id+'/'+b.n){cala();desenha();return}if(!('speechSynthesis' in window))return recado('Este navegador não lê em voz alta.');cala();falaAula(b.id,matAbertas.get(b.id).aulas.find(a=>a.id===b.n));const y=scrollY;desenha();scrollTo(0,y)},
   limpaFiltros(){for(const k of Object.keys(FILTROS))resv[k]='';desenha()},
   abreFiltro(b){T.resolver();resv={ch:'|',tipo0:'',alvo:'',quem:'',banca:'',cargo:'',ano:'',tipo:'',quais:'novas',n:'10',ordem:'mistura',[b.id]:b.n};vai('resolver')},
   async poeBanco(b){const x=conteudo.bancos.find(y=>y.arquivo===b.id);recado('Adicionando…');const r=await poePacote(lePacote(await buscaPacote(x.arquivo,x.v)));desenha();recado(`Pronto: ${plural(r.questoes,'questão','questões')} no seu banco.`)},
@@ -2501,7 +2631,7 @@ Object.assign(A,{
   async tentaLei(){falhaLei={};vindo.clear();desenha()},tentaQuadro(){quadroFalha='';vindo.clear();desenha()},
   temaQuadro(b){quadroTema=Number(b.n);desenha()},
   limpaNaLei(){buscaNaLei='';desenha()},
-  async guardaLeis(){let n=0;const l=(indiceLeis||[]).filter(x=>!x.quadro);recado('Guardando as leis…');for(const x of l)try{await buscaLei(x.id);n++}catch(e){}await fetch('leis/quadro.json').catch(()=>{});recado(n===l.length?`${plural(n,'lei guardada','leis guardadas')} neste aparelho.`:`Guardei ${n} de ${l.length}. Confira a internet e tente de novo.`)},
+  async guardaLeis(){let n=0;const l=(indiceLeis||[]).filter(x=>!x.quadro);recado('Guardando as leis…');for(const x of l)try{await buscaLei(x.id);n++}catch(e){}await fetch('leis/quadro.json').catch(()=>{});await buscaConteudo();for(const m of materiasApp())await buscaMateria(m.id).catch(()=>{});recado(n===l.length?`${plural(n,'lei guardada','leis guardadas')} neste aparelho.`:`Guardei ${n} de ${l.length}. Confira a internet e tente de novo.`)},
   async salvaLei(){const r=leiRasc,l={id:'minha-'+novoId(),nome:r.nome,apelido:r.apelido,fonte:r.fonte,conferidoEm:hoje(),criadoEm:Date.now(),artigos:r.artigos};await Dados.grava({leis:[l]});leiRasc=null;voltando=false;vai('lei/'+l.id);recado(`Lei salva com ${plural(l.artigos.length,'artigo','artigos')}.`)},
   async apagaLei(b){const ns=Dados.todos('notasLei').filter(n=>n.norma===b.id);if(await confirma('Apagar esta lei?',`Vão embora o texto colado${ns.length?` e ${plural(ns.length,'artigo com marcas suas','artigos com marcas suas')}`:''}.`,'Apagar')){await Dados.grava({},{leis:[b.id],notasLei:ns.map(n=>n.id)});vai('leis')}},
   revela(b){b.n==='todas'?lt.vistas.add('todas'):lt.vistas.add(b.n);const y=scrollY;desenha();scrollTo(0,y)},
@@ -2612,14 +2742,14 @@ function leBackup(txt){
     topicos:l('topicos').map(t=>({...t,titulo:S(t.titulo),grupo:S(t.grupo)||t.id,ordem:N(t.ordem),status:st(t.status)})),
     sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm)})),
     materiais:l('materiais').map(m=>({...m,titulo:S(m.titulo),url:S(m.url),tipo:Object.hasOwn(TIPOS,m.tipo)?m.tipo:'link',texto:S(m.texto),arquivoId:S(m.arquivoId)||null,arquivoNome:S(m.arquivoNome),arquivoTam:N(m.arquivoTam),topicoIds:L(m.topicoIds).map(S)})),
-    questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),textoBase:S(q.textoBase),tema:MATS[q.tema]?q.tema:'',cargo:S(q.cargo),tipo:q.tipo==='ce'?'ce':'',provaId:S(q.provaId),numero:N(q.numero),pagina:N(q.pagina),anulada:!!q.anulada,criadaEm:N(q.criadaEm)})),
+    questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),textoBase:S(q.textoBase),tema:MATS[q.tema]?q.tema:'',cargo:S(q.cargo),tipo:q.tipo==='ce'?'ce':'',provaId:S(q.provaId),inedita:q.inedita===true,aula:S(q.aula),lei:S(q.lei),artigo:S(q.artigo),trecho:S(q.trecho),numero:N(q.numero),pagina:N(q.pagina),anulada:!!q.anulada,criadaEm:N(q.criadaEm)})),
     provas:l('provas').map(p=>({...p,nome:S(p.nome)||'Prova',banca:S(p.banca),cargo:S(p.cargo),orgao:S(p.orgao),link:urlBoa(p.link)?p.link:'',tipo:S(p.tipo),ano:N(p.ano)||null,criadaEm:N(p.criadaEm),arquivoId:S(p.arquivoId)||null})),
     simulados:l('simulados').filter(x=>dia(x.data)).map(x=>({...x,nome:S(x.nome)||'Simulado',minutos:N(x.minutos),limite:N(x.limite),criadoEm:N(x.criadoEm),disciplinas:L(x.disciplinas).filter(d=>d&&typeof d==='object').map(d=>({materia:S(d.materia),nome:S(d.nome),nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:N(d.minimo)})),itens:L(x.itens).filter(i=>i&&typeof i==='object').map(i=>({q:S(i.q),g:S(i.g),r:S(i.r),c:S(i.c)}))})),
     leis:l('leis').map(x=>({...x,nome:S(x.nome)||'Lei',apelido:S(x.apelido),fonte:S(x.fonte),conferidoEm:dia(x.conferidoEm),artigos:L(x.artigos).filter(a=>a&&typeof a==='object').map(a=>({numero:S(a.numero),texto:S(a.texto),...(a.secao?{secao:S(a.secao)}:{})}))})).filter(x=>x.artigos.length),
     notasLei:l('notasLei').map(n=>({...n,norma:S(n.norma),artigo:S(n.artigo),anotacao:S(n.anotacao),grifos:L(n.grifos).filter(g=>g&&typeof g==='object').map(g=>({p:N(g.p),i:N(g.i),f:N(g.f),t:S(g.t)}))})),
     tentativas:l('tentativas').filter(t=>dia(t.data)).map(t=>({...t,resposta:S(t.resposta),acertou:!!t.acertou,motivo:Object.hasOwn(MOTIVOS,t.motivo)?t.motivo:'',nota:inteiro(t.nota,1,4,1),criadaEm:N(t.criadaEm)})),
-    cartoes:l('cartoes').map(c=>{const e=c.estadoFsrs,bom=e&&typeof e==='object'&&Number.isFinite(Date.parse(e.due))&&Number.isFinite(Date.parse(e.last_review))&&e.stability>0&&e.difficulty>0;return{...c,frente:S(c.frente),verso:S(c.verso),materia:S(c.materia),topicoId:S(c.topicoId),artigo:S(c.artigo),criadoEm:N(c.criadoEm),estadoFsrs:bom?e:null,proximaRevisao:dia(c.proximaRevisao)||hoje()}}),
-    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),minutosProva:inteiro(c.minutosProva,30,600,240),vozVel:N(c.vozVel,1)||1,vozSegue:!!c.vozSegue,rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
+    cartoes:l('cartoes').map(c=>{const e=c.estadoFsrs,bom=e&&typeof e==='object'&&Number.isFinite(Date.parse(e.due))&&Number.isFinite(Date.parse(e.last_review))&&e.stability>0&&e.difficulty>0;return{...c,frente:S(c.frente),verso:S(c.verso),disciplina:S(c.disciplina),materia:S(c.materia),topicoId:S(c.topicoId),artigo:S(c.artigo),criadoEm:N(c.criadoEm),estadoFsrs:bom?e:null,proximaRevisao:dia(c.proximaRevisao)||hoje()}}),
+    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),minutosProva:inteiro(c.minutosProva,30,600,240),aulasLidas:c.aulasLidas&&typeof c.aulasLidas==='object'?Object.fromEntries(Object.entries(c.aulasLidas).map(([k,v])=>[k,S(v)]).filter(x=>dia(x[1]))):{},vozVel:N(c.vozVel,1)||1,vozSegue:!!c.vozSegue,rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
   };
   const cids=new Set(dados.concursos.map(c=>c.id));dados.topicos=dados.topicos.filter(t=>cids.has(t.concursoId));
   const qids=new Set(dados.questoes.map(q=>q.id));dados.cartoes=dados.cartoes.filter(c=>!c.questaoId||qids.has(c.questaoId));dados.tentativas=dados.tentativas.filter(t=>!t.questaoId||qids.has(t.questaoId));
@@ -2683,7 +2813,7 @@ document.addEventListener('visibilitychange',()=>{
   await confereAlerta().catch(console.error);
   carregaMotor().catch(()=>{}); /* deixa guardado para usar sem internet */
   desenha();telaAcesa();
-  buscaIndice().then(()=>redesenha('hoje','topico'));
+  buscaIndice().then(()=>redesenha('hoje','topico'));buscaConteudo().then(()=>redesenha('hoje','topico'));
   fetch('edital.json').then(r=>{temEditalSite=r.ok;if(r.ok&&['hoje','importar'].includes(rota()[0])&&!DEMO&&!concursos().length&&!textoImporta)desenha()}).catch(()=>{});
 })();
 </script>

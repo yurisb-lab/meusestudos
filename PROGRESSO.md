@@ -112,9 +112,12 @@ IDIB: o site antigo (`concursando.idib.org.br`) responde "Cliente não encontrad
 O PR #4 (blocos 1 a 49) foi juntado em 26/12/2026.
 
 ## Segunda atualização (pedida em 26/12/2026: "Faça até o 80, após terminar as questões")
-Mesmo combinado: fazer em ordem, salvar cada bloco nesta branch, um PR só para `main` no fim, sem merge. Uma tarefa agendada retoma de hora em hora.
+**Adiada em 26/12/2026 a pedido do Yuri** ("vamos deixar pra outro dia"). Só as questões (55A, 59 e 66) ficaram prontas; no app, nada dos blocos 56 a 80 começou. A tarefa agendada de hora em hora foi desligada.
 
-- [x] 55A. Mais questões de prova de outras bancas: de 15.296 para 24.584, de 1.014 provas. Entraram FGV (8.436), Comperve/UFRN (619), CEV/UECE (544), COSEAC/UFF (96) e COPEVE/UFAL (48), todas baixadas da página oficial da banca, com o gabarito definitivo. Cada questão foi lida por dois programas diferentes e saiu quando o texto não bateu; também saíram anuladas, com figura e com resposta divergente entre cadernos. Vão no arquivo particular, nunca no repositório
+Como retomar, quando ele pedir: um PR só para `main` no fim, sem merge. Fazer primeiro a ligação da questão com a aula ou o artigo (60), porque 56, 58 e as matérias novas usam isso; depois 56 e 58; depois o resto na ordem. No 58, agrupar a tela Provas por banca: com mais de mil provas ela leva cerca de 2,5 s para abrir (medido com o processador 4 vezes mais lento).
+
+- [x] 55A. Mais questões de prova de outras bancas: de 15.296 para 24.533, de 1.011 provas. Entraram FGV (8.390 no total), Comperve/UFRN (619), CEV/UECE (539), COSEAC/UFF (96) e COPEVE/UFAL (48), todas baixadas da página oficial da banca, com o gabarito definitivo. Cada questão foi lida por dois programas diferentes e saiu quando o texto não bateu; também saíram anuladas, com figura e com resposta divergente entre cadernos. Vão no arquivo particular, nunca no repositório
+  - Correção: o primeiro arquivo enviado (24.584 questões) tinha 13 provas com o gabarito de outro turno, cargo ou prova reaplicada (11 da FGV e 2 da UECE). A causa foi haver, no mesmo concurso, dois gabaritos definitivos com o mesmo título. No arquivo novo, 12 provas receberam o gabarito certo e um código novo (final `-b`), e a de Auditor do Estado da CAGE/RS (manhã) saiu porque só achamos o gabarito da tarde. Quem importou o primeiro arquivo precisa apagar essas 13 provas à mão, porque o app não troca prova que já está no aparelho
 - [ ] 56. Simulados prontos no formato da banca, para Técnico Administrativo e Agente de Trânsito e para qualquer edital com número de questões
 - [ ] 57. Mais inéditas de múltipla escolha nas matérias com poucas
 - [ ] 58. Nível da questão (médio ou superior), com filtro

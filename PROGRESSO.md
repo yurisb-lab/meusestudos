@@ -1,6 +1,6 @@
 # Progresso
 
-Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o PR, o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
+Passo atual: **atualização grande de 26/12/2026**, 40 blocos programados e testados no computador. Faltam o merge e o uso no celular. Depois, passo 5 (ajustes), que depende do que o Yuri achar do uso. Os passos estão em `ROTEIRO.md`.
 
 ## Passo 0: preparação
 - [x] Cargos escolhidos (provas em dias diferentes, item 3.5.3 dos editais):
@@ -39,7 +39,7 @@ Passo atual: **3 e 4 (Fase 3)**, programados e testados no computador. Faltam o 
 Combinado com o Yuri: fazer os blocos em ordem, salvar cada um nesta branch e abrir **um PR só** no fim. Uma tarefa agendada retoma o trabalho de hora em hora. O app precisa servir para **qualquer concurso**, não só Itaitinga.
 
 Como guardar o conteúdo:
-- Aulas e questões ficam em `leis/aulas-*.json` e `leis/questoes-*.json`, por matéria, e se ligam aos tópicos de qualquer edital pelos `temas`.
+- Aulas, questões inéditas, cartões e tabelas ficam em `leis/materia-*.json`, por matéria (lista em `leis/conteudo.json`), e se ligam aos tópicos de qualquer edital pelos `temas`.
 - Questão inédita: `inedita: true`, selo "não é de prova", artigo e trecho literal da lei, conferido por programa.
 - Prova oficial só entra no repositório se o caderno autorizar. O Cebraspe autoriza: "É permitida a reprodução deste material apenas para fins didáticos, desde que citada a fonte". Guardar concurso, cargo, ano e link.
 - Provas das outras bancas: baixar do site oficial e entregar ao Yuri em um arquivo particular, que ele importa no app. Nunca no repositório.
@@ -84,9 +84,14 @@ Blocos:
 - [x] 37. SUS e LDB
 - [x] 38. Redação: temas e grade de correção
 - [x] 39. Cartões de revisão prontos por matéria
-- [ ] 40. Fechamento: testes, revisão das questões e PR
+- [x] 40. Fechamento: testes, revisão das questões e PR
 
-Leis novas já conferidas em `leis/`: Constituição e Lei 8.112 completas, 9.784, 8.429, 12.527, 13.460 e Decreto 1.171. Falta pôr no índice.
+Como ficou:
+- 25 matérias, 223 aulas, 768 questões inéditas, 511 cartões e 45 tabelas. Todo trecho de lei citado foi achado, por programa, dentro do artigo indicado.
+- 234 questões oficiais do Cebraspe (2026) no app. As das outras bancas estão no arquivo particular entregue ao Yuri.
+- 40 normas em `leis/`. Entraram por último ECA, Pessoa Idosa, Inclusão, Maria da Penha, Igualdade Racial, 8.080, 8.142, LDB, LRF e 4.320, comparadas parágrafo por parágrafo com o arquivo da Câmara. Sem texto no arquivo oficial: Lei 8.080, arts. 19-X a 19-Z, e ECA, art. 10-A. O artigo manda abrir o link.
+- Conteúdo de um lugar só (Itaitinga) tem o campo `lugar` e aparece apenas para concurso daquele lugar.
+- Redação: `leis/redacao.json` tem os temas. Os textos ficam na coleção `redacoes`. O banco passou para a versão 4; dados e backups das fases 1, 2 e 3 continuam valendo (testado).
 
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |
@@ -167,7 +172,7 @@ Leis novas já conferidas em `leis/`: Constituição e Lei 8.112 completas, 9.78
 
 ### Fica para depois
 - Provas do IDIB não vão para o repositório: o Yuri baixa do site oficial e adiciona pelo app.
-- IA dentro do app, discursiva e radar de concursos: passo 7, depois da prova.
+- IA dentro do app e radar de concursos: passo 7, depois da prova.
 
 ## UFC (nível médio)
 - O Yuri quer também o concurso técnico-administrativo da UFC, cargos de nível médio. Em 25/12/2026 não achei edital novo; notícias falam em dezembro de 2026 ou janeiro de 2027, com 132 vagas. Conferir de novo em progep.ufc.br. Quando sair, entra por "+ Adicionar", "Edital".

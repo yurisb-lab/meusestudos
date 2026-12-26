@@ -53,8 +53,8 @@ Blocos:
 - [x] 6. Arquivologia e protocolo
 - [x] 7. Redação oficial
 - [x] 8. Rotinas, materiais e compras
-- [ ] 9. CTB
-- [ ] 10. Resoluções do Contran
+- [x] 9. CTB
+- [x] 10. Resoluções do Contran
 - [ ] 11. Direito Penal
 - [ ] 12. Processo Penal
 - [ ] 13. Raciocínio Lógico

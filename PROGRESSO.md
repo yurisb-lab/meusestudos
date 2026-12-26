@@ -46,8 +46,8 @@ Como guardar o conteúdo:
 
 Blocos:
 - [x] 1. Banco de questões de prova, várias bancas (prioridade 1): filtros por banca, matéria, assunto, cargo, ano e origem; importar arquivo de questões; coletar provas oficiais
-- [ ] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
-- [ ] 3. Direito Administrativo
+- [x] 2. Aulas, leis e questões ligadas a qualquer edital; tela "o que o app cobre deste concurso"
+- [x] 3. Direito Administrativo
 - [ ] 4. Direito Constitucional, com as emendas de 2025 e 2026
 - [ ] 5. Ética e atendimento ao público
 - [ ] 6. Arquivologia e protocolo
@@ -62,22 +62,22 @@ Blocos:
 - [ ] 15. Português: questões dos 28 capítulos
 - [ ] 16. Interpretação de texto, com textos próprios
 - [ ] 17. Itaitinga: Estatuto, Lei Orgânica e dados de fonte oficial
-- [ ] 18. Certo ou errado de 5 minutos
-- [ ] 19. Treino por artigo
-- [ ] 20. Complete a lei
-- [ ] 21. Simulado completo com inéditas marcadas
-- [ ] 22. Treino dos pontos fracos
-- [ ] 23. Placar do corte
-- [ ] 24. Plano semana a semana
-- [ ] 25. Modo reta final
-- [ ] 26. Prazos do edital, com arquivo de agenda
-- [ ] 27. Lista do dia da prova
-- [ ] 28. Teste físico do Trânsito
-- [ ] 29. Comparar editais
-- [ ] 30. Tabelas de prazos e números
-- [ ] 31. Resumo de uma página por matéria
-- [ ] 32. Mapas mentais
-- [ ] 33. Ouvir as aulas
+- [x] 18. Certo ou errado de 5 minutos
+- [x] 19. Treino por artigo
+- [x] 20. Complete a lei
+- [x] 21. Simulado completo com inéditas marcadas
+- [x] 22. Treino dos pontos fracos
+- [x] 23. Placar do corte
+- [x] 24. Plano semana a semana
+- [x] 25. Modo reta final
+- [x] 26. Prazos do edital, com arquivo de agenda
+- [x] 27. Lista do dia da prova
+- [x] 28. Teste físico do Trânsito
+- [x] 29. Comparar editais
+- [x] 30. Tabelas de prazos e números
+- [x] 31. Resumo de uma página por matéria
+- [x] 32. Mapas mentais
+- [x] 33. Ouvir as aulas
 - [ ] 34. Administração Geral e Pública
 - [ ] 35. Orçamento público e responsabilidade fiscal
 - [ ] 36. Direitos humanos e estatutos

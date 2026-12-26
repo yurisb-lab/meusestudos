@@ -177,6 +177,9 @@ fieldset{border:0;margin:var(--e4) 0 0;padding:0;min-width:0}
 .mapa li::before{content:"";position:absolute;left:-2px;top:0;width:12px;height:18px;border-left:2px solid var(--linha-forte);border-bottom:2px solid var(--linha-forte);border-bottom-left-radius:6px}
 .tb td{text-align:left;white-space:normal}.tb thead th+th{text-align:left;white-space:normal}.tb th,.tb td{vertical-align:top}
 .teoria .lendo{background:var(--tom);box-shadow:0 0 0 6px var(--tom)}
+.barra.corte{position:relative}.barra.corte::after{content:"";position:absolute;left:var(--m);top:-3px;bottom:-3px;width:2px;background:var(--tinta)}
+.lacuna{display:inline-block;min-width:3.5em;text-align:center;border-bottom:2px solid var(--caneta);color:var(--caneta);padding:0 6px}
+.quatro>.b{min-height:52px}
 .selo{display:inline-block;margin-top:var(--e2);padding:2px var(--e2);border:1.5px solid var(--linha-forte);border-radius:4px;font-size:.9375rem;font-weight:600;color:var(--tinta2)}
 .aviso{background:var(--tom);padding:var(--e3) var(--e4);border-radius:4px}
 .aviso.erro{background:var(--erro-tom);color:var(--erro);font-weight:500}
@@ -831,7 +834,7 @@ function sequencia(){
 /* ============ importar edital ============ */
 const PEDIDO=`Leia o edital em anexo e devolva SOMENTE um JSON, sem nenhum texto antes ou depois, neste formato:
 
-{"concurso":{"nome":"","banca":"","cargo":"","dataProva":"AAAA-MM-DD","link":"","regrasCorte":""},
+{"concurso":{"nome":"","banca":"","cargo":"","dataProva":"AAAA-MM-DD","link":"","regrasCorte":"","prazos":[{"nome":"","data":"AAAA-MM-DD","fim":""}],"levar":[""]},
  "disciplinas":[{"nome":"","nQuestoes":0,"peso":1,"minimo":null,"topicos":[""]}]}
 
 Regras:
@@ -841,7 +844,13 @@ Regras:
 - "nQuestoes" é o número de questões da disciplina na prova objetiva.
 - "minimo" é a porcentagem mínima de pontos exigida na disciplina (exemplo: 50). Se não houver, use null.
 - "topicos" traz cada assunto do conteúdo programático, na ordem do edital, sem juntar nem resumir.
-- "regrasCorte" resume as regras de eliminação, com o número do item do edital.`;
+- "regrasCorte" resume as regras de eliminação, com o número do item do edital.
+- "prazos" traz as datas do cronograma que o candidato precisa cumprir ou acompanhar. Use "fim" só quando for um período.
+- "levar" traz o que o edital manda levar no dia da prova.`;
+/* prazos e o que levar são opcionais: só entram quando a leitura do edital trouxe */
+const limpaPrazos=l=>(Array.isArray(l)?l:[]).filter(p=>p&&typeof p==='object'&&p.nome&&dataValida(String(p.data||''))).map(p=>({id:typeof p.id==='string'?p.id:novoId(),nome:String(p.nome).trim(),data:p.data,fim:dataValida(String(p.fim||''))&&p.fim>p.data?p.fim:'',hora:/^\d\d:\d\d$/.test(p.hora)?p.hora:'',feito:p.feito===true}));
+const limpaFisico=l=>(Array.isArray(l)?l:[]).filter(e=>e&&typeof e==='object'&&e.nome&&Number(e.meta)>0).map(e=>({id:typeof e.id==='string'?e.id:novoId(),nome:String(e.nome),meta:Number(e.meta),unidade:String(e.unidade||'')}));
+function extrasLidos(c){const r={},p=limpaPrazos(c.prazos),l=(Array.isArray(c.levar)?c.levar:[]).map(x=>String(x||'').trim()).filter(Boolean);if(p.length)r.prazos=p;if(l.length)r.levar=l;return r}
 function leEdital(texto){
   let t=String(texto).replace(/^\uFEFF/,'').trim();
   if(!t)throw new Error('O campo está vazio. Cole a resposta inteira do Claude.');
@@ -862,7 +871,7 @@ function leEdital(texto){
     const data=s(c.dataProva);
     if(data&&data!=='AAAA-MM-DD'&&!dataValida(data))throw new Error(q+`a data da prova “${data}” não existe ou não está como ano-mês-dia (exemplo: 2027-03-21).`);
     const link=s(c.link);
-    return{concurso:{nome:s(c.nome),banca:s(c.banca),cargo:s(c.cargo),dataProva:dataValida(data)?data:'',link:urlBoa(link)?link:'',regrasCorte:s(c.regrasCorte)},
+    return{concurso:{nome:s(c.nome),banca:s(c.banca),cargo:s(c.cargo),dataProva:dataValida(data)?data:'',link:urlBoa(link)?link:'',regrasCorte:s(c.regrasCorte),...extrasLidos(c)},
       disciplinas:x.disciplinas.map((d,i)=>{
         const nome=s(d&&d.nome);if(!nome)throw new Error(q+`a disciplina ${i+1} está sem nome.`);
         const num=(v,rot)=>{if(v===null||v===undefined||v==='')return null;const k=Number(String(v).replace(',','.'));if(!Number.isFinite(k)||k<0)throw new Error(q+`em “${nome}”, ${rot} deveria ser um número, mas veio “${s(v)||'outra coisa'}”.`);return k};
@@ -887,7 +896,7 @@ async function salvaRascunho(){
   const todosC=()=>{const m=new Map(Dados.todos('concursos').map(c=>[c.id,c]));C.forEach(c=>m.set(c.id,c));return[...m.values()]};
   for(const it of rasc.itens){
     const velho=it.destino?Dados.pega('concursos',it.destino):null;
-    const c={noCiclo:true,criadoEm:Date.now(),...velho,...it.concurso,arquivado:false,id:velho?velho.id:novoId(),disciplinas:[]};
+    const c={noCiclo:true,criadoEm:Date.now(),...velho,...it.concurso,...(it.concurso.prazos&&velho&&velho.prazos?{prazos:[...it.concurso.prazos.map(p=>{const v=velho.prazos.find(y=>norm(y.nome)===norm(p.nome));return v?{...p,id:v.id,feito:v.feito}:p}),...velho.prazos.filter(y=>!it.concurso.prazos.some(p=>norm(p.nome)===norm(y.nome)))]}:{}),arquivado:false,id:velho?velho.id:novoId(),disciplinas:[]};
     if(!c.nome)c.nome=c.cargo||'Concurso sem nome';
     const ind=new Map();
     if(it.aproveitar)for(const t of todosT())if(t.concursoId!==c.id&&!t.arquivado){const k=norm(t.titulo),a=ind.get(k);if(!a||ordem[t.status]>ordem[a.status])ind.set(k,t)}
@@ -952,6 +961,9 @@ T.hoje=()=>{
   else if(t)corpo.push(blocoAndando(t));
   else if(c.fila.length)corpo.push(proximoBloco(c.fila[0]));
   else corpo.push(vazio('A fila está vazia','Nenhum concurso com disciplinas está no ciclo.',h`<a class="b pri" href="#/concursos">Ver concursos</a>`));
+  const pzs=prazosPerto();if(pzs.length)corpo.push(h`<section class="sec"><header><h2>Prazos perto</h2><a class="b liso" href="#/prazos">Ver todos</a></header><ul class="lista">${pzs.slice(0,3).map(({c:x,p})=>linha('prazos/'+x.id,p.nome,`${quando(p)} · ${datasPrazo(p)} · ${x.cargo||x.nome}`))}</ul></section>`);
+  const semPz=cs.filter(x=>!(x.prazos||[]).length&&(extrasDe(x)||{}).prazos);if(semPz.length)corpo.push(h`<section class="sec aviso"><p><b>O app já tem as datas do seu edital.</b> Traga os prazos para ser lembrado aqui da inscrição, da isenção e do local de prova.</p><button class="b pri mt1" data-a="trazPrazos">Trazer os prazos</button></section>`);
+  const rt=cs.find(x=>x.dataProva&&difDias(d,x.dataProva)>=0&&difDias(d,x.dataProva)<=30);if(rt)corpo.push(h`<section class="sec aviso"><p><b>Reta final: ${faltam(rt.dataProva)}.</b> Veja o que ainda falta para ${rt.cargo||rt.nome}.</p><a class="b pri mt1" href="#/reta/${rt.id}">Abrir a reta final</a></section>`);
   corpo.push(av.depois);
   if(cs.length){
     const n=blocosSemana(c),cheias=w.minutos/c.duracaoBloco,mais=Math.max(0,Math.floor(cheias)-n),sq=sequencia().n;
@@ -960,7 +972,7 @@ T.hoje=()=>{
       <p class="nota mt1">${mais?`${plural(mais,'bloco','blocos')} além da meta. `:''}${w.feitas?`${plural(w.feitas,'questão','questões')}, ${Math.round(w.acertos/w.feitas*100)}% de acerto. `:''}Vai de ${fmtData(w.ini).slice(0,5)} a ${fmtData(w.fim).slice(0,5)}.${sq>1?` ${sq} dias seguidos de estudo.`:''}</p>${Dados.todos('sessoes').length>0&&h`<a class="b liso" style="padding-left:0" href="#/desempenho">Ver desempenho</a>`}</section>`);
     novasBolhas=0;
     const prova=cs.filter(x=>x.dataProva);
-    if(prova.length)corpo.push(h`<section class="sec"><h2>Provas</h2><ul class="lista">${prova.map(x=>linha('edital/'+x.id,x.cargo||x.nome,`${diaSemana(x.dataProva)}, ${fmtData(x.dataProva)}`,faltam(x.dataProva)))}</ul></section>`);
+    if(prova.length)corpo.push(h`<section class="sec"><header><h2>Provas</h2><a class="b liso" href="#/plano">Ver o plano</a></header><ul class="lista">${prova.map(x=>linha('edital/'+x.id,x.cargo||x.nome,`${diaSemana(x.dataProva)}, ${fmtData(x.dataProva)}`,faltam(x.dataProva)))}</ul></section>`);
     const resto=c.fila.filter(b=>!t||b.id!==t.blocoId).slice(t?0:1,t?3:4);
     if(resto.length)corpo.push(h`<section class="sec"><header><h2>Depois deste</h2><a class="b liso" href="#/ciclo">Ver ciclo</a></header><ol class="lista">${resto.map(b=>{const f=frente(b.frente),q=topicoDoBloco(b);return h`<li class="linha"><span class="txt"><b>${nomeFrente(f)}</b>${q&&h`<small>${curto(q.titulo)}</small>`}</span></li>`})}</ol></section>`);
     const hj=sessoes().filter(s=>s.data===d);
@@ -1029,7 +1041,7 @@ T.edital=(id)=>{
   return{titulo:'Edital',corpo:h`${cs.length>1&&h`<div class="abas">${cs.map(x=>h`<a href="#/edital/${x.id}"${new Cru(x.id===c.id?' aria-current="page"':'')}>${x.cargo||x.nome}</a>`)}</div>`}
     <p><b>${c.nome}</b></p><p class="nota">${[c.banca,c.dataProva&&`prova ${fmtData(c.dataProva)}, ${faltam(c.dataProva)}`].filter(Boolean).join(' · ')}</p>
     ${c.regrasCorte&&h`<p class="aviso mt2">${c.regrasCorte}</p>`}
-    <div class="bs mt2"><a class="b" href="#/concurso/${c.id}">Editar concurso</a>${urlBoa(c.link)&&h`<a class="b" href="${c.link}" target="_blank" rel="noopener noreferrer">Página oficial ${ic('fora')}</a>`}</div>
+    <div class="bs mt2"><a class="b" href="#/concurso/${c.id}">Editar concurso</a>${urlBoa(c.link)&&h`<a class="b" href="${c.link}" target="_blank" rel="noopener noreferrer">Página oficial ${ic('fora')}</a>`}<a class="b" href="#/plano/${c.id}">Plano até a prova</a><a class="b" href="#/prazos/${c.id}">Prazos</a><a class="b" href="#/cobertura/${c.id}">O que o app cobre</a></div>
     ${tt.length?h`<p class="mt3"><b>${dom}</b> ${dom===1?'dominado':'dominados'} e <b>${est}</b> em estudo, de ${tt.length} tópicos. Toque na bolinha para marcar.</p>`:''}
     ${ds.length?h`<ul class="lista mt2">${ds.map(d=>{const l=tt.filter(t=>t.disciplinaId===d.id),k='d'+d.id,q=minimoAcertos(d),feitos=l.filter(t=>t.status==='dominado').length;
       const info=[d.nQuestoes?`${plural(d.nQuestoes,'questão','questões')}, peso ${String(d.peso).replace('.',',')}`:'',q?`mínimo de ${plural(q,'acerto','acertos')}`:''].filter(Boolean).join(' · ');
@@ -1384,6 +1396,9 @@ function tiqueTreino(){const e=$('#relogio-sim'),t=treino();if(!e||!t)return;con
 
 /* ============ simulado no formato do edital ============ */
 let simForm=null;
+/* quantas inéditas as aulas ligadas aos tópicos desta disciplina têm */
+function ineditasDa(materia){const f=frente(materia),v=new Map();if(f&&conteudo)for(const t of topicosDaFrente(f))for(const a of aulasDoTopico(t)){const m=materiasApp().find(x=>x.id===a.m),y=m.aulas.find(x=>x[0]===a.id);v.set(a.m+'/'+a.id,y[3]||0)}
+  return{n:[...v.values()].reduce((a,b)=>a+b,0),ms:[...new Set([...v.keys()].map(k=>k.split('/')[0]))]}}
 function planoSimulado(c,cont=contagem(q=>!q.inedita&&(q.tipo!=='ce'||/cebraspe|cespe/.test(norm(c.banca)))).materia){
   const ds=c.disciplinas.filter(d=>!d.arquivada&&d.nQuestoes>0).map(d=>({materia:d.grupo,nome:d.nome,nQuestoes:d.nQuestoes,peso:d.peso||1,minimo:d.minimo||0,tem:Math.min(d.nQuestoes,cont[d.grupo]||0),banco:cont[d.grupo]||0}));
   return{ds,total:ds.reduce((a,d)=>a+d.nQuestoes,0),tem:ds.reduce((a,d)=>a+d.tem,0)};
@@ -1395,13 +1410,15 @@ function sorteia(materia,n,banca=''){
 }
 T.simulado=(cid)=>{
   const cs=concursos().filter(c=>c.disciplinas.some(d=>!d.arquivada&&d.nQuestoes>0)),and=treino(),fs=Dados.todos('simulados').sort((a,b)=>b.criadoEm-a.criadoEm),c=cs.find(x=>x.id===cid)||cs[0],p=c&&planoSimulado(c);
-  const tempo=p&&p.total?Math.max(5,Math.round(cfg().minutosProva*p.tem/p.total)):0;
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('simulado'));
+  const ine=p?p.ds.reduce((a,d)=>a+Math.min(d.nQuestoes-d.tem,ineditasDa(d.materia).n),0):0,tempo=p&&p.total?Math.max(5,Math.round(cfg().minutosProva*(p.tem||ine)/p.total)):0;
   return{titulo:'Simulado',volta:'questoes',corpo:h`${and&&h`<section class="aviso mb3"><p><b>${and.modo==='simulado'?'Há um simulado':'Há um treino'} em andamento.</b></p><a class="b pri mt1" href="#/treino">Continuar</a></section>`}
    ${!c?vazio('Falta o formato da prova','O simulado segue o número de questões, o peso e o mínimo de cada disciplina do edital.',h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`):h`${cs.length>1&&h`<div class="abas">${cs.map(x=>h`<a href="#/simulado/${x.id}"${new Cru(x.id===c.id?' aria-current="page"':'')}>${x.cargo||x.nome}</a>`)}</div>`}
-   <p>A prova tem <b>${plural(p.total,'questão','questões')}</b>. Com as suas provas importadas dá para montar <b>${p.tem}</b>.</p>
+   <p>A prova tem <b>${plural(p.total,'questão','questões')}</b>. Com as suas provas importadas dá para montar <b>${p.tem}</b>${ine?h`, e com inéditas chega a <b>${p.tem+ine}</b>`:''}.</p>
    <table class="mt2"><thead><tr><th scope="col">Disciplina</th><th scope="col">Na prova</th><th scope="col">Você tem</th></tr></thead><tbody>${p.ds.map(d=>h`<tr class="${d.banco<d.nQuestoes?'ruim':''}"><th scope="row">${d.nome}${d.banco<d.nQuestoes&&h`<small>${ic('alerta')}${d.banco?`faltam ${d.nQuestoes-d.banco}`:'nenhuma questão'}</small>`}</th><td>${d.nQuestoes}</td><td>${d.banco}</td></tr>`)}</tbody></table>
-   ${p.tem>0?h`${campo('Tempo, em minutos',h`<input type="number" inputmode="numeric" id="simtempo" min="5" max="600" value="${tempo}">`,p.tem<p.total?`A prova inteira são ${fmtMin(cfg().minutosProva)}. O tempo foi reduzido na mesma proporção.`:'')}
-   <button class="b pri gr mt2" data-a="iniciaSimulado" data-id="${c.id}" ${new Cru(and?'disabled':'')}>${ic('play')}Começar simulado de ${p.tem}</button>`:h`<p class="aviso mt2">Importe uma prova e ligue as questões às disciplinas do seu ciclo para montar o simulado.</p><a class="b pri mt2" href="#/prova-nova">Importar prova</a>`}`}
+   ${ine>0&&h`<label class="opc mt2"><input type="checkbox" id="simineditas" ${new Cru(p.tem?'':'checked')}><span>Completar com até ${plural(ine,'inédita feita','inéditas feitas')} com IA. Elas levam o selo “não é de prova”.</span></label>`}
+   ${p.tem+ine>0?h`${campo('Tempo, em minutos',h`<input type="number" inputmode="numeric" id="simtempo" min="5" max="600" value="${tempo}">`,p.tem<p.total?`A prova inteira são ${fmtMin(cfg().minutosProva)}. O tempo foi reduzido na mesma proporção.`:'')}
+   <button class="b pri gr mt2" data-a="iniciaSimulado" data-id="${c.id}" ${new Cru(and?'disabled':'')}>${ic('play')}Começar simulado${ine?'':` de ${p.tem}`}</button>`:h`<p class="aviso mt2">Importe uma prova e ligue as questões às disciplinas do seu ciclo para montar o simulado.</p><a class="b pri mt2" href="#/prova-nova">Importar prova</a>`}`}
    ${provas().length>0&&h`<p class="nota mt3">Para fazer uma prova inteira, como ela caiu, abra em <a href="#/provas">Provas</a> e toque em “Fazer como simulado”.</p>`}
    ${fs.length>0&&h`<section class="sec"><h2>Resultados</h2><ul class="lista">${fs.map(s=>{const r=resultado(s);return linha('resultado/'+s.id,s.nome,`${fmtData(s.data)} · ${r.acertos} de ${r.total} · ${r.elimina.length?`abaixo do mínimo em ${plural(r.elimina.length,'disciplina','disciplinas')}`:'acima do mínimo'}`,r.nota+'%')})}</ul></section>`}`};
 };
@@ -1412,9 +1429,10 @@ function resultado(s){
   return{ds,acertos:ds.reduce((a,d)=>a+d.acertos,0),total:s.itens.length,brancos:ds.reduce((a,d)=>a+d.brancos,0),pts,max,nota:max?Math.round(pts/max*100):0,elimina:ds.filter(d=>d.sit==='abaixo'||d.sit==='zerou'),limite:ds.filter(d=>d.sit==='limite'),vazias:ds.filter(d=>d.sit==='vazia')};
 }
 T.resultado=id=>{const s=Dados.pega('simulados',id);if(!s)return T.sumiu();
-  const r=resultado(s),err=s.itens.filter(x=>x.r&&x.r!==x.c),SIT={zerou:'zerou',abaixo:'abaixo do mínimo',limite:'no limite',vazia:'sem questões'},nums=l=>l.map(d=>d.nome).join(', ');
+  const r=resultado(s),nin=s.itens.filter(x=>x.q.startsWith('in-')).length,err=s.itens.filter(x=>x.r&&x.r!==x.c),SIT={zerou:'zerou',abaixo:'abaixo do mínimo',limite:'no limite',vazia:'sem questões'},nums=l=>l.map(d=>d.nome).join(', ');
   return{titulo:'Resultado',volta:'simulado',corpo:h`<section class="bloco"><h2>${r.nota}% dos pontos</h2><p class="topico">${r.acertos} de ${plural(r.total,'questão','questões')}, em ${fmtMin(s.minutos)}${s.limite&&s.minutos>s.limite?` (${fmtMin(s.minutos-s.limite)} além do tempo)`:''}${r.brancos?`, ${r.brancos} em branco`:''}.</p></section>
    ${r.elimina.length?h`<p class="aviso erro mt2"><b>Este resultado eliminaria você.</b> Abaixo do mínimo em ${nums(r.elimina)}.</p>`:r.ds.some(d=>d.preciso)?h`<p class="aviso mt2"><b>Você passou do mínimo em ${r.vazias.length?'todas as disciplinas que tinham questões':'todas as disciplinas'}.</b>${r.limite.length?` Atenção: ${nums(r.limite)} ficou no limite.`:''}</p>`:''}
+   ${nin>0&&h`<p class="nota mt1">${plural(nin,'questão era inédita, feita','questões eram inéditas, feitas')} com IA: não são de prova.</p>`}
    ${r.vazias.length>0&&h`<p class="nota mt1">Ficaram de fora, por falta de questões: ${nums(r.vazias)}.</p>`}
    <table class="mt2"><thead><tr><th scope="col">Disciplina</th><th scope="col">Acertos</th><th scope="col">Mínimo</th></tr></thead><tbody>${r.ds.filter(d=>d.total).map(d=>h`<tr class="${['zerou','abaixo'].includes(d.sit)?'ruim':''}"><th scope="row">${d.nome}${SIT[d.sit]&&h`<small>${['zerou','abaixo'].includes(d.sit)&&ic('alerta')}${SIT[d.sit]}</small>`}</th><td>${d.acertos} de ${d.total}</td><td>${d.preciso||'–'}</td></tr>`)}</tbody></table>
    ${err.length>0&&h`<section class="sec"><h2>${plural(err.length,'erro','erros')}</h2><p class="nota">Abra cada um para ver o gabarito e marcar o motivo. Todos já estão na Revisão.</p><ul class="lista mt1">${err.map(x=>{const q=Dados.pega('questoes',x.q),m=q&&tentativaMotivo(q.id);return q?linha('questao/'+q.id,resumo(q.enunciado),[nomeMateria(q.materia,q.disciplina),m?MOTIVOS[m.motivo].toLowerCase():'sem motivo'].join(' · ')):h`<li class="linha"><span class="txt">Questão apagada</span></li>`})}</ul></section>`}
@@ -1470,6 +1488,9 @@ T.questoes=()=>{
    ${linha('resolver','Resolver questões','Por banca, matéria, cargo e ano',n||'')}
    ${linha('banco','Banco de questões',n?'Adicionar provas de várias bancas':'Comece por aqui: provas de várias bancas')}
    ${linha('simulado','Simulado','No formato do seu edital, com tempo',sim||'')}
+   ${linha('fracos','Pontos fracos','Treino com o que você mais erra',topicosFracos().length||'')}
+   ${linha('rapido','Certo ou errado','Itens de prova, 5 minutos')}
+   ${linha('completa','Complete a lei','Prazos, números e palavras que mudam o sentido')}
    ${linha('caderno','Caderno de erros','O que você errou e por quê',cad||'')}
    ${linha('raiox','Raio-X','O que mais cai nas provas')}
    ${linha('provas','Provas','Importar PDF da prova e do gabarito',ps||'')}</ul>
@@ -1773,6 +1794,7 @@ T.lei=id=>{
   const tudo=!!q||g.length<4;
   return{titulo:nomeLei(L),volta:'leis',corpo:h`<p><b>${L.nome}</b></p>${L.ementa&&h`<p class="nota">${L.ementa}</p>`}
    <p class="nota mt1">Conferida em ${fmtData(L.conferidoEm)}. ${urlBoa(L.fonte)&&h`<a href="${L.fonte}" target="_blank" rel="noopener noreferrer">Texto oficial</a>`}</p>${L.observacao&&h`<p class="aviso mt2">${L.observacao}</p>`}
+   ${L.artigos.length>5&&h`<a class="b mt2" href="#/completa/${id}">Completar lacunas desta lei</a>`}
    <form data-f="naLei" class="busca mt2"><input type="search" name="q" value="${buscaNaLei}" placeholder="Número do artigo ou palavra" aria-label="Procurar nesta lei"><button class="b pri">Procurar</button></form>
    ${q&&h`<p class="mt2">${plural(as.length,'artigo encontrado','artigos encontrados')}. <button class="b liso" data-a="limpaNaLei">Limpar</button></p>`}
    ${tudo?g.map(x=>h`${x.k&&h`<h2 class="secao">${x.k.split(' › ').pop()}</h2>`}<ul class="lista">${x.l.slice(0,q?80:999).map(it)}</ul>`)
@@ -1977,6 +1999,179 @@ function falaAula(mid,a){
   passo();
 }
 
+/* ============ planejar: prazos, plano até a prova, reta final, placar do corte, teste físico, comparar ============ */
+const abasConc=(cs,c,r)=>cs.length>1&&h`<div class="abas">${cs.map(x=>h`<a href="#/${r}/${x.id}"${new Cru(x.id===c.id?' aria-current="page"':'')}>${x.cargo||x.nome}</a>`)}</div>`;
+const semEdital=(titulo,p)=>({titulo,volta:'mais',corpo:vazio('Nenhum concurso ainda',p,h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`)});
+const doEdital=id=>{const cs=concursos();return cs.find(x=>x.id===id)||cs[0]};
+let extraSite=null;
+/* o edital pronto no app pode trazer prazos, índices do teste físico e o que levar. Só entra no concurso quando o usuário pede */
+async function buscaExtras(){if(extraSite)return extraSite;extraSite=await fetch('edital.json').then(r=>r.ok?r.json():[]).then(j=>(Array.isArray(j)?j:[j]).map(x=>x.concurso||{})).catch(()=>[]);return extraSite}
+const extrasDe=c=>(extraSite||[]).find(x=>norm(x.nome)===norm(c.nome)&&norm(x.cargo)===norm(c.cargo));
+const pedeExtras=t=>{if(!extraSite)buscaExtras().then(()=>redesenha(t))};
+const prazosDe=c=>(c.prazos||[]).filter(p=>p.data);
+const fimPrazo=p=>p.fim||p.data;
+const quando=p=>{const d=hoje();if(d>fimPrazo(p))return'já passou';if(d>=p.data){const n=difDias(d,fimPrazo(p));return n?`aberto, acaba ${n===1?'amanhã':`em ${n} dias`}`:'é hoje'}return faltam(p.data)};
+const datasPrazo=p=>`${fmtData(p.data)}${p.fim&&p.fim!==p.data?` a ${fmtData(p.fim)}`:''}${p.hora?`, ${p.hora}`:''}`;
+const googleAgenda=(c,p)=>{const lim=d=>d.replace(/-/g,''),i=lim(p.data),f=lim(somaDias(fimPrazo(p),1));return`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(p.nome+' ('+(c.cargo||c.nome)+')')}&dates=${i}/${f}`};
+T.prazos=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Prazos','Com o concurso no app, os prazos do edital aparecem aqui e na tela Hoje.');
+  pedeExtras('prazos');const c=doEdital(id),l=prazosDe(c).sort((a,b)=>a.data.localeCompare(b.data)),d=hoje(),vem=l.filter(p=>fimPrazo(p)>=d&&!p.feito),foi=l.filter(p=>!vem.includes(p)),x=extrasDe(c),nv=x?(x.prazos||[]).filter(p=>!l.some(y=>norm(y.nome)===norm(p.nome))):[];
+  const it=p=>h`<li><details data-k="pz${p.id}"${new Cru(abertos.has('pz'+p.id)?' open':'')}><summary><span class="txt"><b>${p.nome}</b><small class="det">${datasPrazo(p)} · ${p.feito?'feito':quando(p)}</small></span>${ic('abre')}</summary><div class="dentro bs"><button class="b" data-a="feitoPrazo" data-id="${c.id}" data-n="${p.id}">${p.feito?'Desmarcar':'Já fiz'}</button><a class="b" href="${googleAgenda(c,p)}" target="_blank" rel="noopener noreferrer">Google Agenda ${ic('fora')}</a><button class="b perigo" data-a="apagaPrazo" data-id="${c.id}" data-n="${p.id}">Apagar</button></div></details></li>`;
+  return{titulo:'Prazos',volta:'mais',form:0,corpo:h`${abasConc(cs,c,'prazos')}
+   ${nv.length>0&&h`<section class="aviso mb3"><p><b>O edital que está no app tem ${plural(nv.length,'data','datas')} do cronograma.</b> A banca pode mudar as datas: confira sempre a página oficial.</p><button class="b pri mt1" data-a="poeExtras" data-id="${c.id}" data-n="prazos">Trazer as datas do edital</button></section>`}
+   ${vem.length?h`<h2 class="tit">Próximos</h2><ul class="lista">${vem.map(it)}</ul><button class="b mt2" data-a="baixaAgenda" data-id="${c.id}">Pôr todos na agenda do celular</button><p class="nota mt1">Baixa um arquivo .ics. Abra e confirme na sua agenda.</p>`:!nv.length&&h`<p>Nenhum prazo por vir.</p>`}
+   ${foi.length>0&&h`<details class="mt3" data-k="pzfoi"${new Cru(abertos.has('pzfoi')?' open':'')}><summary><span class="txt"><b>Feitos e passados</b></span><span class="num">${foi.length}</span>${ic('abre')}</summary><ul class="lista">${foi.map(it)}</ul></details>`}
+   <section class="sec"><h2>Adicionar prazo</h2><form data-f="prazo" data-id="${c.id}">${campo('O que é',inp('nome','','required placeholder="Pagar a inscrição"'))}<div class="duplo">${campo('Dia, ou começo',inp('data','','type="date" required'))}${campo('Fim, se tiver',inp('fim','','type="date"'))}</div>${campo('Hora, se tiver',inp('hora','','type="time"'))}<button class="b pri gr mt2">Salvar prazo</button></form></section>
+   ${urlBoa(c.link)&&h`<p class="nota mt3"><a href="${c.link}" target="_blank" rel="noopener noreferrer">Página oficial do concurso</a></p>`}`};
+};
+/* lembrete na tela Hoje: prazo aberto ou que começa em até 7 dias */
+const prazosPerto=()=>{const d=hoje();return concursos().flatMap(c=>prazosDe(c).filter(p=>!p.feito&&fimPrazo(p)>=d&&difDias(d,p.data)<=7).map(p=>({c,p}))).sort((a,b)=>fimPrazo(a.p).localeCompare(fimPrazo(b.p)))};
+/* plano semana a semana: tópicos que faltam espalhados até a prova, com as últimas semanas só de revisão. Refaz a conta todo dia */
+function planoAteProva(c){
+  const d=hoje(),n=c.dataProva?difDias(d,c.dataProva):0;if(n<=0)return null;
+  const sem=Math.max(1,Math.ceil(n/7)),fim=sem>=10?3:sem>=6?2:sem>=3?1:0,uteis=Math.max(1,sem-fim),l=[];
+  for(const k of c.disciplinas.filter(x=>!x.arquivada)){const ts=topicosDe(c.id,k.id).filter(t=>t.status!=='dominado');ts.forEach((t,i)=>l.push({t,d:k,pos:(i+.5)/ts.length}))}
+  l.sort((a,b)=>a.pos-b.pos||a.t.ordem-b.t.ordem);
+  const S=Array.from({length:sem},(_,i)=>({ini:somaDias(d,i*7),fim:i===sem-1?c.dataProva:somaDias(d,i*7+6),rev:i>=uteis,l:[]}));
+  l.forEach((x,i)=>S[Math.min(uteis-1,Math.floor(i/l.length*uteis))].l.push(x));
+  return{S,n,sem,fim,falta:l.length,blocos:blocosSemana(cfg())};
+}
+T.plano=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Plano até a prova','O plano usa a data da prova e os tópicos do edital.');
+  const c=doEdital(id),p=planoAteProva(c);
+  if(!p)return{titulo:'Plano até a prova',volta:'mais',corpo:h`${abasConc(cs,c,'plano')}${vazio(c.dataProva?'A prova já passou':'Falta a data da prova','Com a data, o app divide os tópicos pelas semanas que restam.',h`<a class="b pri" href="#/concurso/${c.id}">Editar concurso</a>`)}`};
+  const cap=p.falta?Math.ceil(p.falta/Math.max(1,p.sem-p.fim)):0;
+  return{titulo:'Plano até a prova',volta:'mais',corpo:h`${abasConc(cs,c,'plano')}
+   <p><b>${plural(p.sem,'semana','semanas')}</b> até ${fmtData(c.dataProva)}. ${p.falta?`Faltam ${plural(p.falta,'tópico','tópicos')}: ${cap} por semana.`:'Todos os tópicos estão dominados: agora é revisão e questões.'}${p.fim?` ${p.fim===1?'A última semana fica':`As últimas ${p.fim} ficam`} só para revisar.`:''}</p>
+   ${cap>p.blocos&&h`<p class="aviso mt2"><b>Não cabe tudo.</b> Você faz ${plural(p.blocos,'bloco','blocos')} por semana e o plano pede ${plural(cap,'tópico','tópicos')}. Comece pelos de maior peso ou aumente as horas em <a href="#/ajustes">Ajustes</a>.</p>`}
+   ${difDias(hoje(),c.dataProva)<=30&&h`<a class="b pri gr mt2" href="#/reta/${c.id}">Abrir a reta final</a>`}
+   <ul class="lista mt2">${p.S.map((s,i)=>{const k='pl'+c.id+i;return h`<li><details data-k="${k}"${new Cru(i===0||abertos.has(k)?' open':'')}><summary>${bolha(s.rev?'cheia':'',i+1)}<span class="txt"><b>${i===0?'Esta semana':`${fmtData(s.ini).slice(0,5)} a ${fmtData(s.fim).slice(0,5)}`}</b><small class="det">${s.rev?'Revisão geral e simulados':plural(s.l.length,'tópico','tópicos')}</small></span>${ic('abre')}</summary><div class="dentro">${s.rev?h`<ul class="teoria"><li>Zere as revisões vencidas todo dia.</li><li>Faça um simulado com o tempo da prova e corrija cada erro.</li><li>Leia o resumo de uma página de cada matéria.</li><li>Nada de assunto novo na última semana.</li></ul>`:h`<ul class="lista">${s.l.map(x=>linha('topico/'+x.t.id,curto(x.t.titulo),x.d.nome+(x.t.status==='estudando'?' · em estudo':'')))}</ul>`}</div></details></li>`})}</ul>
+   <p class="nota mt2">O plano se refaz sozinho todos os dias, com o que você marcou como dominado. A tela Hoje continua dizendo qual bloco fazer agora.</p>`};
+};
+/* reta final: o que fazer nos últimos 30 dias */
+T.reta=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Reta final','Adicione o concurso com a data da prova.');
+  const c=doEdital(id),n=c.dataProva?difDias(hoje(),c.dataProva):null;if(n==null||n<0)return{titulo:'Reta final',volta:'mais',corpo:h`${abasConc(cs,c,'reta')}${vazio(n==null?'Falta a data da prova':'A prova já passou','',h`<a class="b pri" href="#/concurso/${c.id}">Editar concurso</a>`)}`};
+  if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('reta'));
+  const v=vencidos().length,sims=Dados.todos('simulados').filter(s=>difDias(s.data,hoje())<=30).length,fr=topicosFracos().length,pl=placar(c),ab=pl.ds.filter(x=>x.sit==='abaixo'||x.sit==='pouco'),ts=topicosDe(c.id),ms=materiasApp().filter(m=>ts.some(t=>aulasDoTopico(t).some(a=>a.m===m.id))),nao=ts.filter(t=>t.status==='nao').length;
+  const it=(ok,t,s,u)=>h`<li><a class="linha" href="#/${u}">${bolha(ok?'cheia':'')}<span class="txt"><b>${t}</b><small>${s}</small></span>${ic('vai')}</a></li>`;
+  return{titulo:'Reta final',volta:'plano/'+c.id,corpo:h`${abasConc(cs,c,'reta')}<section class="bloco"><h2>${n===0?'É hoje':n===1?'É amanhã':`Faltam ${n} dias`}</h2><p class="topico">${n>14?'Feche os tópicos que faltam e faça um simulado por semana.':n>3?'Pare de abrir assunto novo. Revisão, questões e simulado.':n>0?'Só resumo e cartões. Durma bem e separe o que vai levar.':'Confira a lista do dia e vá com calma.'}</p></section>
+   <ul class="lista mt2">
+   ${it(!v,'Revisões vencidas',v?plural(v,'cartão espera','cartões esperam')+' você':'Em dia','revisar')}
+   ${it(sims>=3,'Simulados nos últimos 30 dias',sims?plural(sims,'feito','feitos')+(sims<3?', a meta é 3':''):'Nenhum ainda','simulado/'+c.id)}
+   ${it(!ab.length,'Mínimo por disciplina',ab.length?`${ab.map(x=>x.nome).slice(0,3).join(', ')}: abaixo ou sem números`:'Todas acima do mínimo','corte/'+c.id)}
+   ${it(!fr,'Pontos fracos',fr?plural(fr,'tópico com menos de 70%','tópicos com menos de 70%'):'Nenhum tópico abaixo de 70%','fracos')}
+   ${it(!nao,'Tópicos nunca vistos',nao?`${plural(nao,'tópico','tópicos')}: veja ao menos o resumo`:'Nenhum','edital/'+c.id)}
+   ${it(false,'O que levar no dia','Documento, caneta e local de prova','levar/'+c.id)}</ul>
+   ${ms.length>0&&h`<section class="sec"><h2>Resumos de uma página</h2><div class="bs">${ms.map(m=>h`<a class="b" href="#/mat-resumo/${m.id}">${m.nome}</a>`)}</div></section>`}`};
+};
+/* lista do dia da prova */
+const LEVAR=['Documento de identidade original com foto','Caneta esferográfica de tinta azul ou preta, de material transparente','Cartão ou comprovante de inscrição com o local de prova','Endereço conferido e o caminho planejado'];
+T.levar=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Dia da prova','Adicione o concurso para montar a lista do dia.');
+  pedeExtras('levar');const c=doEdital(id),l=c.levar||LEVAR,ck=cfg().checks||{},x=extrasDe(c),falta=!c.levar&&x&&(x.levar||[]).length;
+  return{titulo:'Dia da prova',volta:'mais',corpo:h`${abasConc(cs,c,'levar')}${c.dataProva&&h`<p><b>${c.cargo||c.nome}</b>: ${diaSemana(c.dataProva)}, ${fmtData(c.dataProva)}, ${faltam(c.dataProva)}.</p>`}
+   ${falta?h`<section class="aviso mt2"><p><b>O edital que está no app diz o que levar.</b></p><button class="b pri mt1" data-a="poeExtras" data-id="${c.id}" data-n="levar">Usar a lista do edital</button></section>`:!c.levar&&h`<p class="aviso mt2">Esta é uma lista comum em concursos. Confira no seu edital o que ele exige e o que ele proíbe.</p>`}
+   <ul class="mt2">${l.map((t,i)=>h`<li style="display:flex;gap:8px;align-items:center"><label class="opc" style="flex:1"><input type="checkbox" data-m="checaLevar" data-id="${c.id}" value="${t}" ${new Cru(ck[c.id+'|'+t]?'checked':'')}><span>${t}</span></label><button class="b liso" data-a="tiraLevar" data-id="${c.id}" data-n="${i}" aria-label="Tirar da lista: ${t}">Tirar</button></li>`)}</ul>
+   <form data-f="levar" data-id="${c.id}">${campo('Acrescentar à lista',inp('item','','required'))}<button class="b gr mt2">Acrescentar</button></form>
+   <button class="b liso mt2" data-a="limpaLevar" data-id="${c.id}">Desmarcar tudo</button>`};
+};
+/* placar do corte: acerto dos últimos 60 dias em cada disciplina contra o mínimo do edital */
+function placar(c){
+  const de=somaDias(hoje(),-60),ss=Dados.todos('sessoes').filter(s=>s.feitas&&s.data>de),ds=c.disciplinas.filter(d=>!d.arquivada).map(d=>{const x=numeros(ss.filter(s=>s.frente===d.grupo)),min=d.minimo||0,q=d.nQuestoes||0;
+    return{id:d.id,grupo:d.grupo,nome:d.nome,q,peso:d.peso||1,min,preciso:minimoAcertos(d),feitas:x.feitas,pct:x.pct,preve:x.pct==null?null:Math.round(q*x.pct/100),sit:x.feitas<10?'pouco':!min?'':x.pct<min?'abaixo':x.pct<min+10?'limite':'ok'}});
+  const com=ds.filter(d=>d.pct!=null&&d.q),max=com.reduce((a,d)=>a+d.q*d.peso,0),pts=com.reduce((a,d)=>a+d.q*d.peso*d.pct/100,0);
+  return{ds,total:max?Math.round(pts/max*100):null,sem:ds.length-com.length};
+}
+T.corte=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Placar do corte','O placar compara o seu acerto com o mínimo de cada disciplina.');
+  const c=doEdital(id),p=placar(c),TX={abaixo:'abaixo do mínimo',limite:'no limite',pouco:'faça pelo menos 10 questões',ok:'acima do mínimo','':''};
+  return{titulo:'Placar do corte',volta:'mais',corpo:h`${abasConc(cs,c,'corte')}
+   <section class="bloco"><h2>${p.total==null?'Ainda sem números':`${p.total}% dos pontos`}</h2><p class="topico">${p.total==null?'Resolva questões e o placar aparece aqui.':`Se a prova fosse hoje, com o seu acerto dos últimos 60 dias.${p.sem?` ${plural(p.sem,'disciplina ficou','disciplinas ficaram')} de fora por falta de questões.`:''}`}</p></section>
+   ${c.regrasCorte&&h`<p class="aviso mt2">${c.regrasCorte}</p>`}
+   <ul class="lista mt2">${p.ds.map(d=>h`<li><a class="linha" href="#/${d.pct!=null&&d.sit!=='pouco'?'resolver/materia/'+d.grupo:'resolver/materia/'+d.grupo}"><span class="txt"><b>${d.nome}</b><span class="barra corte" style="--v:${d.pct||0}%;--m:${d.min}%"></span><small${new Cru(d.sit==='abaixo'?' class="extra"':'')}>${d.sit==='abaixo'&&ic('alerta')}${[d.pct!=null&&`${d.pct}% em ${plural(d.feitas,'questão','questões')}`,d.preciso&&d.q?`precisa de ${d.preciso} de ${d.q}${d.preve!=null&&d.sit!=='pouco'?`, faria ${d.preve}`:''}`:'',TX[d.sit]].filter(Boolean).join(' · ')}</small></span>${ic('vai')}</a></li>`)}</ul>
+   <p class="nota mt2">O risco na barra é o mínimo do edital. O placar conta questões de prova, inéditas e o que você registrou à mão. É uma estimativa.</p>`};
+};
+/* pontos fracos: tópicos com menos de 70% de acerto e questões cuja última resposta foi errada */
+function topicosFracos(){const m=new Map();for(const s of Dados.todos('sessoes'))if(s.topicoId&&s.feitas){const x=m.get(s.topicoId)||{g:s.topicoId,f:0,a:0};x.f+=s.feitas;x.a+=s.acertos;m.set(s.topicoId,x)}
+  return[...m.values()].filter(x=>x.f>=3&&x.a/x.f<.7).map(x=>({...x,t:topicoDoGrupo(x.g),pct:Math.round(x.a/x.f*100)})).filter(x=>x.t&&!x.t.arquivado).sort((a,b)=>a.pct-b.pct||b.f-a.f)}
+const erradas=()=>{const u=ultimas();return Dados.todos('questoes').filter(q=>resolvivel(q)&&u.has(q.id)&&!u.get(q.id).acertou)};
+T.fracos=()=>{
+  const l=topicosFracos(),e=erradas();
+  if(!l.length&&!e.length)return{titulo:'Pontos fracos',volta:'questoes',corpo:vazio('Nada fraco por enquanto','Quando você resolver questões, os tópicos com menos de 70% de acerto aparecem aqui.',h`<a class="b pri" href="#/resolver">Resolver questões</a>`)};
+  return{titulo:'Pontos fracos',volta:'questoes',corpo:h`<p>${l.length?`${plural(l.length,'tópico','tópicos')} com menos de 70% de acerto`:'Nenhum tópico abaixo de 70%'}${e.length?` e ${plural(e.length,'questão','questões')} que você errou na última vez`:''}.</p>
+   <button class="b pri gr mt2" data-a="treinaFracos">${ic('play')}Treinar 15 questões</button><p class="nota mt1">Metade do que você errou, metade nova dos tópicos mais fracos.</p>
+   ${l.length>0&&h`<ul class="lista mt2">${l.slice(0,15).map(x=>linha('topico/'+x.t.id,curto(x.t.titulo),`${x.a} de ${plural(x.f,'questão','questões')}`,x.pct+'%'))}</ul>`}`};
+};
+/* teste físico: exercícios e índices vêm do edital ou do usuário, nunca do app */
+T.fisico=id=>{
+  const cs=concursos();if(!cs.length)return semEdital('Teste físico','Adicione o concurso que tem teste físico.');
+  pedeExtras('fisico');const c=cs.find(x=>x.id===id)||cs.find(x=>(x.fisico||[]).length)||cs.find(x=>{const y=extrasDe(x);return y&&y.fisico})||cs[0],x=extrasDe(c),l=c.fisico||[],mk=(cfg().marcas||[]),pt=prazosDe(c).find(p=>/aptidao fisica|teste fisico|taf/.test(norm(p.nome))&&/realiza|teste/.test(norm(p.nome))&&!/resultado|convoca/.test(norm(p.nome))&&fimPrazo(p)>=hoje());
+  return{titulo:'Teste físico',volta:'mais',corpo:h`${abasConc(cs,c,'fisico')}
+   ${pt&&h`<p><b>${pt.nome}</b>: ${datasPrazo(pt)}, ${quando(pt)}.</p>`}
+   ${!l.length&&(x&&x.fisico?h`<section class="aviso"><p><b>O edital que está no app traz os índices mínimos.</b> Qual tabela vale para você?</p><div class="bs mt1">${Object.keys(x.fisico).map(k=>h`<button class="b pri" data-a="poeExtras" data-id="${c.id}" data-n="fisico" data-k2="${k}">${k}</button>`)}</div></section>`:h`<p>Escreva os exercícios e o mínimo que o edital pede. Depois anote cada treino e veja quanto falta.</p>`)}
+   ${l.map(e=>{const ms=mk.filter(m=>m.ex===e.id).sort((a,b)=>b.data.localeCompare(a.data)||b.em-a.em),me=ms.length?Math.max(...ms.map(m=>m.valor)):null,ok=me!=null&&me>=e.meta;return h`<section class="sec"><header><h2>${e.nome}</h2><button class="b liso" data-a="apagaExercicio" data-id="${c.id}" data-n="${e.id}">Tirar</button></header><p>Mínimo: <b>${e.meta} ${e.unidade}</b>. ${me==null?'Sem marca ainda.':h`Sua melhor marca: <b>${me}</b>${ok?', já passa':`, faltam ${Math.round((e.meta-me)*10)/10}`}.`}</p><span class="barra" style="--v:${me==null?0:Math.min(100,Math.round(me/e.meta*100))}%"></span>
+     <form data-f="marca" data-id="${e.id}" class="busca mt2"><input type="number" inputmode="decimal" step="any" min="0" name="valor" required placeholder="Marca de hoje, em ${e.unidade}" aria-label="Marca de hoje em ${e.nome}"><button class="b pri">Anotar</button></form>
+     ${ms.length>0&&h`<details data-k="mk${e.id}"${new Cru(abertos.has('mk'+e.id)?' open':'')}><summary><span class="txt"><b>Marcas anotadas</b></span><span class="num">${ms.length}</span>${ic('abre')}</summary><ul class="lista">${ms.slice(0,30).map(m=>h`<li class="linha"><span class="txt"><b>${m.valor} ${e.unidade}</b><small>${fmtData(m.data)}</small></span><button class="b liso" data-a="apagaMarca" data-id="${m.id}">Apagar</button></li>`)}</ul></details>`}</section>`})}
+   <details class="mt3" data-k="fnovo"${new Cru(!l.length&&!(x&&x.fisico)||abertos.has('fnovo')?' open':'')}><summary><span class="txt"><b>Adicionar exercício</b></span>${ic('abre')}</summary><form class="dentro" data-f="exercicio" data-id="${c.id}">${campo('Exercício',inp('nome','','required placeholder="Corrida de 12 minutos"'))}<div class="duplo">${campo('Mínimo do edital',inp('meta','','type="number" inputmode="decimal" step="any" min="0" required'))}${campo('Unidade',inp('unidade','','required placeholder="metros"'))}</div><button class="b pri gr mt2">Salvar exercício</button></form></details>
+   <p class="nota mt3">Antes de treinar forte, fale com um médico. O edital costuma pedir atestado para o dia do teste.</p>`};
+};
+/* comparar dois editais: o que vale para os dois */
+T.comparar=(a,b)=>{
+  const cs=concursos();if(cs.length<2)return{titulo:'Comparar editais',volta:'mais',corpo:vazio('São precisos dois concursos','Adicione outro edital e veja o que vale para os dois.',h`<a class="b pri" href="#/adicionar">Adicionar concurso</a>`)};
+  const A=cs.find(x=>x.id===a)||cs[0],B=cs.find(x=>x.id===b&&x!==A)||cs.find(x=>x!==A),ta=topicosDe(A.id),tb=topicosDe(B.id),ch=t=>[t.grupo,norm(t.titulo)],sb=new Set(tb.flatMap(ch)),sa=new Set(ta.flatMap(ch)),com=ta.filter(t=>ch(t).some(k=>sb.has(k))),soA=ta.filter(t=>!com.includes(t)),soB=tb.filter(t=>!ch(t).some(k=>sa.has(k))),n=c=>c.cargo||c.nome;
+  const bl=(k,t,l,ab)=>h`<details class="mt1" data-k="cp${k}"${new Cru(ab||abertos.has('cp'+k)?' open':'')}><summary><span class="txt"><b>${t}</b></span><span class="num">${l.length}</span>${ic('abre')}</summary><ul class="lista">${l.map(x=>{const c=Dados.pega('concursos',x.concursoId),d=c.disciplinas.find(y=>y.id===x.disciplinaId);return linha('topico/'+x.id,curto(x.titulo),d&&d.nome)})}</ul></details>`;
+  const dn=[...new Map([...A.disciplinas,...B.disciplinas].filter(d=>!d.arquivada).map(d=>[norm(d.nome),d.nome]))],q=(c,k)=>{const d=c.disciplinas.find(x=>!x.arquivada&&norm(x.nome)===k);return d?d.nQuestoes||'–':'–'};
+  return{titulo:'Comparar editais',volta:'mais',corpo:h`<div class="duplo">${campo('Primeiro',h`<select data-m="cmpA">${opcoes(cs.map(c=>[c.id,n(c)]),A.id)}</select>`)}${campo('Segundo',h`<select data-m="cmpB" data-id="${A.id}">${opcoes(cs.filter(c=>c!==A).map(c=>[c.id,n(c)]),B.id)}</select>`)}</div>
+   <p class="mt2"><b>${plural(com.length,'tópico vale','tópicos valem')} para os dois.</b> ${com.length?'Estude estes primeiro: contam em dobro.':'Os editais não têm tópicos iguais.'}</p>
+   ${bl('com','Valem para os dois',com,com.length<15)}${bl('a','Só '+n(A),soA)}${bl('b','Só '+n(B),soB)}
+   <section class="sec"><h2>Questões por disciplina</h2><table><thead><tr><th scope="col">Disciplina</th><th scope="col">1º</th><th scope="col">2º</th></tr></thead><tbody>${dn.map(([k,m])=>h`<tr><th scope="row">${m}</th><td>${q(A,k)}</td><td>${q(B,k)}</td></tr>`)}</tbody></table></section>
+   <p class="nota mt2">1º: ${n(A)}${A.dataProva?`, prova ${fmtData(A.dataProva)}`:''}. 2º: ${n(B)}${B.dataProva?`, prova ${fmtData(B.dataProva)}`:''}.</p>`};
+};
+/* ============ treinos rápidos: certo ou errado em 5 minutos e complete a lei ============ */
+let rap=null,relRap=0;
+const itensCE=m=>Dados.todos('questoes').filter(q=>q.tipo==='ce'&&resolvivel(q)&&(!m||temaDe(q)===m));
+T.rapido=()=>{
+  clearInterval(relRap);
+  if(!rap||rap.fim){const l=itensCE(),f=rap;
+    if(f)return{titulo:'Certo ou errado',volta:'questoes',corpo:h`<section class="bloco"><h2>${f.ac} de ${plural(f.n,'item certo','itens certos')}</h2><p class="topico">${f.n?`${Math.round(f.ac/f.n*100)}% de acerto. `:''}${f.n-f.ac?`Na regra em que um erro tira um certo, a nota seria ${f.ac-(f.n-f.ac)}.`:f.n?'Nenhum erro.':'O tempo acabou sem respostas.'}</p></section>
+     ${f.er.length>0&&h`<section class="sec"><h2>Para rever</h2><ul class="lista">${f.er.map(id=>{const q=Dados.pega('questoes',id);return q?linha('questao/'+id,resumo(q.enunciado),materiaDaQuestao(q)):''})}</ul></section>`}<button class="b pri gr mt3" data-a="outroRapido">Fazer outro</button>`};
+    if(!l.length){if(!conteudo&&!contFalha)buscaConteudo().then(()=>redesenha('rapido'));return{titulo:'Certo ou errado',volta:'questoes',corpo:vazio('Faltam itens de certo ou errado','Adicione as provas do Cebraspe que já vêm no app. Elas usam esse formato.',h`<a class="b pri" href="#/banco">Abrir o banco de questões</a>`)}}
+    const ms=contaPor(l,temaDe);
+    return{titulo:'Certo ou errado',volta:'questoes',corpo:h`<section class="bloco"><h2>5 minutos</h2><p class="topico">Leia, decida e siga. Acertou, o próximo item vem sozinho.</p></section>${campo('Matéria',h`<select id="rapmat">${opcoes([['',`Todas (${l.length})`],...ms.map(([m,n])=>[m,`${nomeMat(m)} (${n})`])],'')}</select>`)}<button class="b pri gr mt2" data-a="iniciaRapido">${ic('play')}Começar</button><p class="nota mt2">São itens de prova de verdade. O que você errar entra na Revisão.</p>`};
+  }
+  const q=Dados.pega('questoes',rap.ids[rap.i]);relRap=setInterval(tiqueRapido,500);setTimeout(tiqueRapido);
+  return{titulo:`Item ${rap.i+1}`,volta:'questoes',form:1,corpo:h`<div class="relogio-sim"><span id="relrap" role="timer"></span><button class="b" data-a="fimRapido">Parar</button></div><p class="nota">${[materiaDaQuestao(q),etiqueta(q),`${rap.ac} de ${rap.n} certos`].filter(Boolean).join(' · ')}</p>${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>
+   ${rap.r?h`${gabaritada(q,rap.r)}<h2 class="mt2" id="como" tabindex="-1">${rap.r===q.gabarito?'Certo':'Errou'}</h2>${explica(q)}${rap.r!==q.gabarito&&h`<button class="b pri gr mt2" data-a="segueRapido">Próximo item</button>`}`:h`<div class="bs mt3"><button class="b gr" data-a="respondeRapido" data-n="A">Certo</button><button class="b gr" data-a="respondeRapido" data-n="B">Errado</button></div>`}`};
+};
+function tiqueRapido(){const e=$('#relrap');if(!e||!rap||rap.fim)return clearInterval(relRap);const r=rap.ate-Date.now();e.textContent=fmtRel(Math.max(0,r/1000));if(r<=0&&!rap.r){rap.fim=true;apita();desenha()}}
+/* complete a lei: esconde um número ou palavra que muda o sentido e oferece opções tiradas da mesma lei */
+const CHAVE2=new Set('vedado vedada proibido obrigatorio facultativo privativa exclusiva apenas somente sempre nunca podera devera poderao deverao dias meses anos horas dois duas tres quatro cinco seis sete oito nove dez doze quinze vinte trinta quarenta cinquenta sessenta oitenta noventa cento'.split(' ')),NUMS=new Set('dois duas tres quatro cinco seis sete oito nove dez doze quinze vinte trinta quarenta cinquenta sessenta oitenta noventa cento'.split(' ')),TROCA={vedado:['permitido','facultado','obrigatório'],vedada:['permitida','facultada','obrigatória'],proibido:['permitido','facultativo','obrigatório'],obrigatorio:['facultativo','proibido','dispensado'],facultativo:['obrigatório','proibido','dispensado'],privativa:['concorrente','comum','suplementar'],exclusiva:['concorrente','comum','compartilhada'],apenas:['também','inclusive','exceto'],somente:['também','inclusive','salvo'],sempre:['nunca','raramente','às vezes'],nunca:['sempre','às vezes','em regra'],podera:['deverá','não poderá','deve'],devera:['poderá','não deverá','pode'],poderao:['deverão','não poderão','devem'],deverao:['poderão','não deverão','podem'],dias:['meses','anos','horas'],meses:['dias','anos','semanas'],anos:['meses','dias','semestres'],horas:['dias','minutos','semanas']};
+let lac=null;
+function lacunas(L,n=10){
+  const r=[],ns=new Set(),alvo=[];
+  for(const a of L.artigos){if(/^REVOGADO/.test(a.nota||''))continue;a.texto.split('\n').forEach((p,k)=>{if(p.length<50||p.length>700||/revogad|vetad/i.test(p))return;for(const m of p.matchAll(/[0-9A-Za-zÀ-ÿ]+(?:[.,]\d+)*/g)){const w=m[0],x=norm(w),i=m.index,antes=p.slice(Math.max(0,i-22),i),dep=p.slice(i+w.length),num=/^\d/.test(w)||NUMS.has(x),ext=(/^\d/.test(w)&&/^%?\s*\([a-zà-ú\s]+\)/.exec(dep)||[''])[0];if(/\(\s*$|R\$\s*$/.test(antes)||NUMS.has(x)&&(/^ e [a-z]/.test(dep)&&NUMS.has(norm(dep.slice(3).split(/[^a-zà-ú]/i)[0]))||/[a-z] e $/.test(antes)&&NUMS.has(norm(antes.trim().split(' ').slice(-2)[0]))||/^,\d/.test(dep))||/^(poder|dever)/.test(x)&&/não\s$/i.test(antes))continue;if(i<6||!(/^\d/.test(w)||CHAVE2.has(x)))continue;
+    if(/^\d/.test(w)&&(/(art\.?s?|arts\.|artigos?|§§?|incisos?|n[ºo°]\.?|lei|emenda|decreto|de|,|e|a|\/|-|\()\s*$/i.test(antes)&&!/^\s*(%|dias?|meses|m[êe]s|anos?|horas?|metros|km|quil|cent|por cento|\()/i.test(p.slice(i+w.length))||/^[\/\-ºª.]/.test(p.slice(i+w.length))))continue;
+    if(num)ns.add(w.toLowerCase());alvo.push({a,k,p,i,w,x,num,ext:ext.replace(/^%/,'')&&ext,f:i+w.length+ext.length})}})}
+  const usados=new Set();for(const y of alvo.sort(()=>Math.random()-.5)){if(r.length>=n)break;if(usados.has(y.a.numero+y.k))continue;
+    let ops;if(y.num){const dig=/^\d/.test(y.w),v=parseFloat(y.w.replace(/\./g,'').replace(',','.')),b=[...ns].filter(z=>/^\d/.test(z)===dig&&norm(z)!==y.x);if(dig)b.sort((p,q)=>Math.abs(parseFloat(p)-v)-Math.abs(parseFloat(q)-v));ops=(dig?b.slice(0,6):b).sort(()=>Math.random()-.5).slice(0,3)}else ops=TROCA[y.x];
+    if(!ops||ops.length<3)continue;usados.add(y.a.numero+y.k);r.push({...y,ops:[y.w,...ops.map(o=>/^[A-ZÀ-Ý]/.test(y.w)?o[0].toUpperCase()+o.slice(1):o)].sort(()=>Math.random()-.5)})}
+  return r;
+}
+T.completa=id=>{
+  if(!id){if(!indiceLeis&&!falhaLeis)buscaIndice().then(()=>redesenha('completa'));const meu=new Set(concursos().flatMap(c=>topicosDe(c.id)).flatMap(t=>leisDoTopico(t).map(l=>l.id))),l=leis().filter(x=>x.artigos>5).sort((a,b)=>meu.has(b.id)-meu.has(a.id));
+    return{titulo:'Complete a lei',volta:'questoes',corpo:h`<p>O app esconde um prazo, um número ou uma palavra que muda o sentido. Você escolhe o que estava lá.</p><ul class="lista mt2">${l.map(x=>linha('completa/'+x.id,nomeLei(x),meu.has(x.id)?'está no seu edital':x.grupo||''))}</ul>`}}
+  const L=leiPronta(id);if(!L){buscaLei(id).then(()=>redesenha('completa')).catch(e=>{falhaLei={id,m:e.message};redesenha('completa')});return falhaLei.id===id?{titulo:'Complete a lei',volta:'completa',corpo:vazio('Não deu para abrir',falhaLei.m,h`<button class="b pri" data-a="tentaLei">Tentar de novo</button>`)}:{titulo:'Complete a lei',volta:'completa',corpo:h`<p class="nota">Abrindo a lei…</p>`}}
+  if(!lac||lac.id!==id)lac={id,l:lacunas(L),i:0,ac:0,r:''};
+  if(!lac.l.length)return{titulo:'Complete a lei',volta:'completa',corpo:vazio('Esta lei não tem lacunas boas','Ela quase não traz prazos e números. Tente outra.',h`<a class="b pri" href="#/completa">Escolher outra</a>`)};
+  if(lac.i>=lac.l.length)return{titulo:'Complete a lei',volta:'completa',corpo:h`<section class="bloco"><h2>${lac.ac} de ${lac.l.length}</h2><p class="topico">${nomeLei(L)}</p></section><div class="bs mt3"><button class="b pri" data-a="maisLacuna">Mais 10</button><a class="b" href="#/lei/${id}">Ler a lei</a></div>`};
+  const x=lac.l[lac.i],r=lac.r;
+  return{titulo:`Lacuna ${lac.i+1} de ${lac.l.length}`,volta:'completa',form:1,corpo:h`<p class="nota">${nomeLei(L)} · ${rotArt(x.a.numero)}</p>
+   <p class="artigo mt2">${x.p.slice(0,x.i)}${r?h`<mark>${x.w}${x.ext}</mark>`:h`<b class="lacuna" aria-label="lacuna">?</b>${x.ext[0]==='%'?'%':''}`}${x.p.slice(x.f)}</p>
+   <div class="quatro mt2">${x.ops.map(o=>h`<button class="b${r?o===x.w?' pri':o===r?' perigo':'':''}" data-a="respondeLacuna" data-n="${o}" ${new Cru(r?'disabled':'')}>${o}</button>`)}</div>
+   ${r&&h`<h2 class="mt3" id="como" tabindex="-1">${r===x.w?'Você acertou':h`Errou. O certo é “${x.w}”`}</h2><div class="bs mt2"><button class="b pri" data-a="segueLacuna">${lac.i<lac.l.length-1?'Próxima':'Ver resultado'}</button><a class="b" href="#/artigo/${id}/${encodeURIComponent(x.a.numero)}">Ler o artigo</a></div>`}`};
+};
+
 /* ============ português ============ */
 const VOLP='https://www.academia.org.br/nossa-lingua/busca-no-vocabulario';
 const portDoTopico=t=>{const n=' '+norm(t.titulo)+' ';return PORT.find(p=>p.temas.some(x=>n.includes(' '+norm(x)+' ')))};
@@ -2094,7 +2289,15 @@ T.mais=()=>{const c=cfg(),n=k=>Dados.todos(k).length||'';return{titulo:'Mais',co
   ${linha('etica','Ética e legislação','Deveres, proibições e sanções lado a lado')}
   ${linha('cobertura','O que o app cobre','Aula, lei e questões para cada tópico do edital')}
   ${linha('materiais','Biblioteca','Apostilas, resumos, mapas e links',n('materiais'))}</ul></section>
+  <section class="sec"><h2>Planejar</h2><ul class="lista">
+  ${linha('plano','Plano até a prova','Os tópicos divididos pelas semanas que restam')}
+  ${linha('prazos','Prazos do edital','Inscrição, pagamento, local de prova, recursos',prazosPerto().length||'')}
+  ${linha('reta','Reta final','O que falta fazer nos últimos 30 dias')}
+  ${linha('levar','Dia da prova','O que levar e conferir')}
+  ${linha('fisico','Teste físico','Mínimo do edital e as suas marcas')}
+  ${linha('comparar','Comparar editais','O que vale para os dois concursos')}</ul></section>
   <section class="sec"><h2>Acompanhar</h2><ul class="lista">
+  ${linha('corte','Placar do corte','Seu acerto contra o mínimo de cada disciplina')}
   ${linha('desempenho','Desempenho','Horas, acertos e dias seguidos')}
   ${linha('ciclo','Ciclo','Ver e reordenar a fila de blocos',c.fila.length||'')}
   ${linha('sessoes','Estudos registrados','Corrigir ou apagar um registro',n('sessoes'))}</ul></section>
@@ -2248,7 +2451,7 @@ T.sumiu=()=>({titulo:'Não encontrado',volta:'hoje',corpo:vazio('Este item não 
 const rota=()=>location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
 const vai=r=>{if(location.hash==='#/'+r)desenha();else location.hash='#/'+r};
 const NAV=[['hoje','Hoje'],['edital','Edital'],['questoes','Questões'],['revisao','Revisão'],['mais','Mais']];
-const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',materias:'mais',classificar:'questoes','edital-pdf':'',busca:''};
+const DE={topico:'edital','topico-editar':'edital',disciplina:'edital',concluir:'hoje',adicionar:'',importar:'',conferir:'',questao:'questoes',erro:'questoes',revisar:'revisao',cartao:'revisao',cartoes:'revisao',caderno:'questoes',provas:'questoes','prova-nova':'questoes','prova-conferir':'questoes','prova-questao':'questoes',prova:'questoes',resolver:'questoes',treino:'questoes',simulado:'questoes',resultado:'questoes',raiox:'questoes',banco:'questoes','banco-conferir':'questoes',materias:'mais',fracos:'questoes',rapido:'questoes',completa:'questoes',classificar:'questoes','edital-pdf':'',busca:''};
 const posicao={};let rotaAtual=null,telaAtual={};
 function desenha(){
   const r=rota(),nome=r[0]||'hoje',mudou=rotaAtual!==location.hash;
@@ -2445,6 +2648,10 @@ const F={
       for(const d of it.disciplinas)if(!d.nome.trim()&&d.topicos.some(t=>t.trim()))return mostraErro('Há uma disciplina sem nome, mas com tópicos. Dê um nome ou tire a disciplina.')}
     const cs=await salvaRascunho();navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
     const sem=cs.some(c=>!c.disciplinas.length);voltando=false;vai(sem?'edital/'+cs[0].id:'hoje');recado(cs.length>1?`${cs.length} concursos salvos. Sua fila está pronta.`:sem?'Concurso salvo. Falta o edital.':'Concurso salvo. Sua fila está pronta.')},
+  async prazo(f,o){const c=Dados.pega('concursos',f.dataset.id);if(o.fim&&o.fim<o.data)return recado('O fim vem antes do começo.');await Dados.grava({concursos:[{...c,prazos:[...(c.prazos||[]),{id:novoId(),nome:o.nome.trim(),data:o.data,fim:o.fim||'',hora:o.hora||'',feito:false}]}]});desenha();recado('Prazo salvo.')},
+  async levar(f,o){const c=Dados.pega('concursos',f.dataset.id),v=o.item.trim();if(!v)return;await Dados.grava({concursos:[{...c,levar:[...(c.levar||LEVAR).filter(x=>x!==v),v]}]});desenha()},
+  async exercicio(f,o){const c=Dados.pega('concursos',f.dataset.id),m=Number(o.meta);if(!(m>0))return recado('O mínimo precisa ser maior que zero.');await Dados.grava({concursos:[{...c,fisico:[...(c.fisico||[]),{id:novoId(),nome:o.nome.trim(),meta:m,unidade:o.unidade.trim()}]}]});abertos.delete('fnovo');desenha()},
+  async marca(f,o){const v=Number(o.valor);if(!(v>=0))return;await gravaCfg({marcas:[...(cfg().marcas||[]),{id:novoId(),ex:f.dataset.id,data:hoje(),valor:v,em:Date.now()}]});const y=scrollY;desenha();scrollTo(0,y);recado('Marca anotada.')},
   async concurso(f,o){const c=Dados.pega('concursos',f.dataset.id);if(o.link&&!urlBoa(o.link))return recado('A página oficial precisa começar com https://');
     const pr=cfg().concursoPrincipal;
     await gravaCfg({concursoPrincipal:o.principal?c.id:pr},{concursos:[{...c,nome:o.nome.trim(),cargo:o.cargo.trim(),banca:o.banca.trim(),dataProva:o.dataProva,link:o.link.trim(),regrasCorte:o.regrasCorte.trim(),noCiclo:!!o.noCiclo}]});await reajusta();vai('edital/'+c.id);recado('Concurso salvo.')},
@@ -2527,6 +2734,29 @@ Object.assign(A,{
   async poeCartoes(b){const m=await buscaMateria(b.id),l=lugarDaMat(b.id),n=m.cartoes.filter(c=>!Dados.pega('cartoes',c.id)),d0=hoje();
     await Dados.grava({cartoes:n.map((c,i)=>({id:c.id,questaoId:null,frente:c.f,verso:c.v,disciplina:nomeMat(b.id),materia:l?l.f.id:'',topicoId:'',artigo:'',estadoFsrs:null,proximaRevisao:somaDias(d0,Math.floor(i/10)),criadoEm:Date.now()+i,arquivado:false}))});desenha();recado(`${plural(n.length,'cartão entrou','cartões entraram')} na Revisão, 10 por dia.`)},
   ouveAula(b){if(voz.lei==='aula'&&voz.num===b.id+'/'+b.n){cala();desenha();return}if(!('speechSynthesis' in window))return recado('Este navegador não lê em voz alta.');cala();falaAula(b.id,matAbertas.get(b.id).aulas.find(a=>a.id===b.n));const y=scrollY;desenha();scrollTo(0,y)},
+  async poeExtras(b){const c=Dados.pega('concursos',b.id),x=extrasDe(c);if(!x)return;const p={};
+    if(b.n==='prazos')p.prazos=[...(c.prazos||[]),...x.prazos.filter(y=>!(c.prazos||[]).some(z=>norm(z.nome)===norm(y.nome))).map(y=>({...y,id:novoId(),feito:false}))];
+    if(b.n==='levar')p.levar=[...x.levar];if(b.n==='fisico')p.fisico=(x.fisico[b.k2]||[]).map(y=>({...y,id:novoId()}));
+    await Dados.grava({concursos:[{...c,...p}]});desenha();recado('Pronto, veio do edital.')},
+  async trazPrazos(){const l=concursos().filter(x=>!(x.prazos||[]).length&&(extrasDe(x)||{}).prazos);await Dados.grava({concursos:l.map(c=>({...c,prazos:limpaPrazos(extrasDe(c).prazos)}))});desenha();recado('Pronto. Os prazos vieram do edital.')},
+  async feitoPrazo(b){const c=Dados.pega('concursos',b.id);await Dados.grava({concursos:[{...c,prazos:c.prazos.map(p=>p.id===b.n?{...p,feito:!p.feito}:p)}]});const y=scrollY;desenha();scrollTo(0,y)},
+  async apagaPrazo(b){const c=Dados.pega('concursos',b.id);if(await confirma('Apagar este prazo?','Ele sai da lista e da tela Hoje.','Apagar')){await Dados.grava({concursos:[{...c,prazos:c.prazos.filter(p=>p.id!==b.n)}]});desenha()}},
+  baixaAgenda(b){const c=Dados.pega('concursos',b.id),t=x=>String(x).replace(/([,;\\])/g,'\\$1').replace(/\n/g,' '),d=x=>x.replace(/-/g,''),l=prazosDe(c).filter(p=>!p.feito&&fimPrazo(p)>=hoje()),
+    e=l.map(p=>['BEGIN:VEVENT',`UID:${p.id}@meusestudos`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;VALUE=DATE:${d(p.data)}`,`DTEND;VALUE=DATE:${d(somaDias(fimPrazo(p),1))}`,`SUMMARY:${t(p.nome+' ('+(c.cargo||c.nome)+')')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${t(p.nome)}`,'TRIGGER:-PT12H','END:VALARM','END:VEVENT'].join('\r\n'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//meusestudos//pt-BR',...e,'END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}));a.download='prazos.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);recado('Abra o arquivo baixado para pôr na agenda.')},
+  async tiraLevar(b){const c=Dados.pega('concursos',b.id);await Dados.grava({concursos:[{...c,levar:(c.levar||LEVAR).filter((_,i)=>i!==Number(b.n))}]});desenha()},
+  async limpaLevar(b){await gravaCfg({checks:Object.fromEntries(Object.entries(cfg().checks||{}).filter(([k])=>!k.startsWith(b.id+'|')))});desenha()},
+  async treinaFracos(){const fr=topicosFracos().slice(0,6),gs=new Set(fr.map(x=>x.g)),ms=[...new Set(fr.flatMap(x=>aulasDoTopico(x.t).map(a=>a.m)))];await poeIneditas(ms).catch(()=>{});
+    const u=ultimas(),mx=l=>l.sort(()=>Math.random()-.5),e=mx(erradas()),nv=mx(Dados.todos('questoes').filter(q=>resolvivel(q)&&gs.has(q.topicoId)&&!u.has(q.id))),a=e.slice(0,Math.max(8,15-nv.length));await abreTreino([...a,...nv.slice(0,15-a.length)],15)},
+  async apagaExercicio(b){const c=Dados.pega('concursos',b.id);if(await confirma('Tirar este exercício?','As marcas anotadas nele também saem.','Tirar')){await gravaCfg({marcas:(cfg().marcas||[]).filter(m=>m.ex!==b.n)},{concursos:[{...c,fisico:c.fisico.filter(e=>e.id!==b.n)}]});desenha()}},
+  async apagaMarca(b){await gravaCfg({marcas:cfg().marcas.filter(m=>m.id!==b.id)});const y=scrollY;desenha();scrollTo(0,y)},
+  iniciaRapido(){const m=$('#rapmat').value,u=ultimas(),l=itensCE(m).map(q=>({q,k:(u.has(q.id)?u.get(q.id).criadaEm:0)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,60).map(x=>x.q.id);prepSom();rap={ids:l,i:0,ac:0,n:0,er:[],r:'',ate:Date.now()+3e5,t:novoTreino('rapido',[]),ini:Date.now(),fim:false};desenha();scrollTo(0,0)},
+  async respondeRapido(b){if(!rap||rap.r||rap.fim)return;const q=Dados.pega('questoes',rap.ids[rap.i]),ok=b.n===q.gabarito;rap.r=b.n;rap.n++;rap.ac+=ok;if(!ok)rap.er.push(q.id);
+    await Dados.grava(await contabiliza(rap.t,[{q,resp:b.n,seg:Math.min(120,Math.round((Date.now()-rap.ini)/1000))}]));desenha();if(ok)setTimeout(()=>{if(rap&&rap.r&&rota()[0]==='rapido')A.segueRapido()},700)},
+  segueRapido(){rap.r='';rap.i++;rap.ini=Date.now();if(rap.i>=rap.ids.length||Date.now()>=rap.ate)rap.fim=true;desenha();scrollTo(0,0)},
+  fimRapido(){rap.fim=true;rap.r='';desenha()},outroRapido(){rap=null;desenha()},
+  respondeLacuna(b){if(lac.r)return;lac.r=b.n;lac.ac+=b.n===lac.l[lac.i].w;desenha();const c=$('#como');if(c)c.focus({preventScroll:true})},
+  segueLacuna(){lac.i++;lac.r='';desenha();scrollTo(0,0)},maisLacuna(){lac=null;desenha();scrollTo(0,0)},
   limpaFiltros(){for(const k of Object.keys(FILTROS))resv[k]='';desenha()},
   abreFiltro(b){T.resolver();resv={ch:'|',tipo0:'',alvo:'',quem:'',banca:'',cargo:'',ano:'',tipo:'',quais:'novas',n:'10',ordem:'mistura',[b.id]:b.n};vai('resolver')},
   async poeBanco(b){const x=conteudo.bancos.find(y=>y.arquivo===b.id);recado('Adicionando…');const r=await poePacote(lePacote(await buscaPacote(x.arquivo,x.v)));desenha();recado(`Pronto: ${plural(r.questoes,'questão','questões')} no seu banco.`)},
@@ -2547,7 +2777,9 @@ Object.assign(A,{
   async pausaTreino(){const t=treino();tempoTreino();await gravaTreino(t.rodando?{rodando:false,acumulado:decorrido(t),tempos}:{rodando:true,inicio:Date.now()});vista=Date.now();desenha()},
   async iniciaSimulado(b){
     const c=Dados.pega('concursos',b.id),p=planoSimulado(c),itens=[],lim=inteiro($('#simtempo').value,5,600,240),usadas=new Set();
-    for(const d of p.ds)for(const q of sorteia(d.materia,d.nQuestoes,c.banca))if(!usadas.has(q.id)){usadas.add(q.id);itens.push(q.id)}
+    const inx=$('#simineditas'),com=inx&&inx.checked;if(com){recado('Buscando as inéditas…');await poeIneditas([...new Set(p.ds.flatMap(d=>ineditasDa(d.materia).ms))])}
+    for(const d of p.ds){const l=sorteia(d.materia,d.nQuestoes,c.banca);if(com&&l.length<d.nQuestoes){const u=ultimas();l.push(...Dados.todos('questoes').filter(q=>q.inedita&&resolvivel(q)&&q.materia===d.materia).sort((a,b)=>u.has(a.id)-u.has(b.id)||Math.random()-.5).slice(0,d.nQuestoes-l.length))}
+      for(const q of l)if(!usadas.has(q.id)){usadas.add(q.id);itens.push(q.id)}}
     await comecaSimulado({nome:c.cargo||c.nome,limite:lim,concursoId:c.id,disciplinas:p.ds.map(({materia,nome,nQuestoes,peso,minimo})=>({materia,nome,nQuestoes,peso,minimo}))},itens)},
   async simulaProva(b){
     const p=Dados.pega('provas',b.id),qs=questoesDaProva(p.id).filter(resolvivel);if(!qs.length)return recado('Esta prova está sem gabarito. Anote o gabarito nas questões para simular.');
@@ -2570,6 +2802,8 @@ async function comecaSimulado(x,itens){
   if(!itens.length)return recado('Nenhuma questão com gabarito para este simulado.');
   prepSom();await Dados.grava({config:[novoTreino('simulado',itens,x)]});vista=Date.now();voltando=false;vai('treino')}
 Object.assign(M,{
+  async checaLevar(e){const k=e.dataset.id+'|'+e.value,x={...cfg().checks};if(e.checked)x[k]=true;else delete x[k];await gravaCfg({checks:x})},
+  cmpA(e){vai('comparar/'+e.value)},cmpB(e){vai(`comparar/${e.dataset.id}/${e.value}`)},
   impCaderno(e){escolheCaderno(Number(e.value));desenha()},
   impGabarito(e){imp.g=Number(e.value);poeGabarito();desenha()},
   impMateria(e){imp.mapa[e.dataset.id]=e.value;const y=scrollY;desenha();scrollTo(0,y)},
@@ -2737,7 +2971,7 @@ function leBackup(txt){
   const l=k=>L(j.dados[k]).filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
   const st=v=>Object.hasOwn(STATUS,v)?v:'nao',bl=v=>L(v).filter(b=>b&&typeof b.id==='string'&&typeof b.frente==='string');
   const dados={
-    concursos:l('concursos').map(c=>({...c,nome:S(c.nome)||'Concurso',cargo:S(c.cargo),banca:S(c.banca),link:S(c.link),regrasCorte:S(c.regrasCorte),dataProva:dia(c.dataProva),
+    concursos:l('concursos').map(c=>({...c,nome:S(c.nome)||'Concurso',cargo:S(c.cargo),banca:S(c.banca),link:S(c.link),regrasCorte:S(c.regrasCorte),dataProva:dia(c.dataProva),prazos:limpaPrazos(c.prazos),fisico:limpaFisico(c.fisico),levar:Array.isArray(c.levar)?c.levar.map(S).filter(Boolean):undefined,
       disciplinas:L(c.disciplinas).filter(d=>d&&typeof d.id==='string').map(d=>({...d,nome:S(d.nome),grupo:S(d.grupo)||d.id,nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:d.minimo==null?null:N(d.minimo),dificuldade:inteiro(d.dificuldade,1,3,2)}))})),
     topicos:l('topicos').map(t=>({...t,titulo:S(t.titulo),grupo:S(t.grupo)||t.id,ordem:N(t.ordem),status:st(t.status)})),
     sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm)})),
@@ -2749,7 +2983,7 @@ function leBackup(txt){
     notasLei:l('notasLei').map(n=>({...n,norma:S(n.norma),artigo:S(n.artigo),anotacao:S(n.anotacao),grifos:L(n.grifos).filter(g=>g&&typeof g==='object').map(g=>({p:N(g.p),i:N(g.i),f:N(g.f),t:S(g.t)}))})),
     tentativas:l('tentativas').filter(t=>dia(t.data)).map(t=>({...t,resposta:S(t.resposta),acertou:!!t.acertou,motivo:Object.hasOwn(MOTIVOS,t.motivo)?t.motivo:'',nota:inteiro(t.nota,1,4,1),criadaEm:N(t.criadaEm)})),
     cartoes:l('cartoes').map(c=>{const e=c.estadoFsrs,bom=e&&typeof e==='object'&&Number.isFinite(Date.parse(e.due))&&Number.isFinite(Date.parse(e.last_review))&&e.stability>0&&e.difficulty>0;return{...c,frente:S(c.frente),verso:S(c.verso),disciplina:S(c.disciplina),materia:S(c.materia),topicoId:S(c.topicoId),artigo:S(c.artigo),criadoEm:N(c.criadoEm),estadoFsrs:bom?e:null,proximaRevisao:dia(c.proximaRevisao)||hoje()}}),
-    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),minutosProva:inteiro(c.minutosProva,30,600,240),aulasLidas:c.aulasLidas&&typeof c.aulasLidas==='object'?Object.fromEntries(Object.entries(c.aulasLidas).map(([k,v])=>[k,S(v)]).filter(x=>dia(x[1]))):{},vozVel:N(c.vozVel,1)||1,vozSegue:!!c.vozSegue,rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
+    config:l('config').filter(c=>c.id==='config').map(c=>({...PADRAO,...c,minutosSemana:inteiro(c.minutosSemana,30,4800,780),duracaoBloco:inteiro(c.duracaoBloco,15,180,50),blocosSimulado:inteiro(c.blocosSimulado,0,10,2),minutosProva:inteiro(c.minutosProva,30,600,240),checks:c.checks&&typeof c.checks==='object'?Object.fromEntries(Object.keys(c.checks).map(k=>[k,true])):{},marcas:L(c.marcas).filter(m=>m&&typeof m==='object'&&dia(m.data)&&m.valor!==null&&Number.isFinite(Number(m.valor))).map(m=>({id:S(m.id)||novoId(),ex:S(m.ex),data:m.data,valor:Number(m.valor),em:N(m.em)})),aulasLidas:c.aulasLidas&&typeof c.aulasLidas==='object'?Object.fromEntries(Object.entries(c.aulasLidas).map(([k,v])=>[k,S(v)]).filter(x=>dia(x[1]))):{},vozVel:N(c.vozVel,1)||1,vozSegue:!!c.vozSegue,rodada:N(c.rodada,1),fila:bl(c.fila),feitos:bl(c.feitos),errosPendentes:c.errosPendentes&&c.errosPendentes.n>0?{n:inteiro(c.errosPendentes.n,1,999,1),materia:S(c.errosPendentes.materia),nome:S(c.errosPendentes.nome),topicoId:S(c.errosPendentes.topicoId),banca:S(c.errosPendentes.banca)}:null,divisao:c.divisao&&typeof c.divisao==='object'?Object.fromEntries(Object.entries(c.divisao).map(([k,v])=>[k,inteiro(v,0,50,1)])):null}))
   };
   const cids=new Set(dados.concursos.map(c=>c.id));dados.topicos=dados.topicos.filter(t=>cids.has(t.concursoId));
   const qids=new Set(dados.questoes.map(q=>q.id));dados.cartoes=dados.cartoes.filter(c=>!c.questaoId||qids.has(c.questaoId));dados.tentativas=dados.tentativas.filter(t=>!t.questaoId||qids.has(t.questaoId));
@@ -2814,6 +3048,7 @@ document.addEventListener('visibilitychange',()=>{
   carregaMotor().catch(()=>{}); /* deixa guardado para usar sem internet */
   desenha();telaAcesa();
   buscaIndice().then(()=>redesenha('hoje','topico'));buscaConteudo().then(()=>redesenha('hoje','topico'));
+  buscaExtras().then(()=>{if(concursos().some(x=>!(x.prazos||[]).length&&extrasDe(x)))redesenha('hoje')});
   fetch('edital.json').then(r=>{temEditalSite=r.ok;if(r.ok&&['hoje','importar'].includes(rota()[0])&&!DEMO&&!concursos().length&&!textoImporta)desenha()}).catch(()=>{});
 })();
 </script>

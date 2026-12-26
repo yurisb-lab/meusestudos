@@ -114,18 +114,18 @@ O PR #4 (blocos 1 a 49) foi juntado em 26/12/2026.
 ## Segunda atualização (pedida em 26/12/2026: "Faça até o 80, após terminar as questões")
 Mesmo combinado: fazer em ordem, salvar cada bloco nesta branch, um PR só para `main` no fim, sem merge. Uma tarefa agendada retoma de hora em hora.
 
-- [ ] 55A. Mais questões de prova de outras bancas, começando pela FGV. Vão no arquivo particular, nunca no repositório
+- [x] 55A. Mais questões de prova de outras bancas: de 15.296 para 24.584, de 1.014 provas. Entraram FGV (8.436), Comperve/UFRN (619), CEV/UECE (544), COSEAC/UFF (96) e COPEVE/UFAL (48), todas baixadas da página oficial da banca, com o gabarito definitivo. Cada questão foi lida por dois programas diferentes e saiu quando o texto não bateu; também saíram anuladas, com figura e com resposta divergente entre cadernos. Vão no arquivo particular, nunca no repositório
 - [ ] 56. Simulados prontos no formato da banca, para Técnico Administrativo e Agente de Trânsito e para qualquer edital com número de questões
 - [ ] 57. Mais inéditas de múltipla escolha nas matérias com poucas
 - [ ] 58. Nível da questão (médio ou superior), com filtro
-- [ ] 59. Mais provas de múltipla escolha de outras bancas (junto com o 55A)
+- [x] 59. Mais provas de múltipla escolha: passaram de 4,2 mil para 13,5 mil (junto com o 55A). O IBFC recente pede login e ficou de fora
 - [ ] 60. Explicação nas questões de prova: artigo da lei ou aula do assunto
 - [ ] 61. Casos práticos de trânsito: infração, gravidade, multa e pontos
 - [ ] 62. Placas de trânsito com desenho e treino
 - [ ] 63. Pegadinhas por matéria
 - [ ] 64. Lei 8.112 completa e aulas de servidor federal
 - [ ] 65. Processo administrativo federal (Lei 9.784) e plano de carreira dos técnicos (Lei 11.091)
-- [ ] 66. Provas antigas da UFC, se o site oficial permitir baixar
+- [x] 66. Provas antigas da UFC: não foi possível. O site da CCV/UFC não publica mais as provas antigas. No lugar entraram as provas de Assistente em Administração da UFRN (2021, 2023 e 2025), da UFERSA (2024) e da UFF (2023 e 2025), que cobram o mesmo programa
 - [ ] 67. Questão do dia e sequência de dias estudados
 - [ ] 68. Lembrete de estudo pela agenda do celular
 - [ ] 69. Ouvir questões e cartões

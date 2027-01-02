@@ -117,6 +117,18 @@ Próximos passos, o que falta:
 - [ ] 54. Ajustes do passo 5, conforme o uso no celular
 - [ ] 55. Correção da redação por IA dentro do app: depende de chave paga e de o Yuri querer
 
+## Busca por erros (02/01/2027, versão 4.3)
+Código lido inteiro, 671 telas abertas em 380 px e fluxos testados no computador (simulado, revisão, backup, sem internet, PDF do edital, 15 mil questões). Corrigido:
+- [x] Voz: "no", "nos" e "normas" eram lidos como "número"
+- [x] Classificar com o Claude: questões da mesma prova do banco tinham o mesmo código e recebiam o tópico errado. Quem já classificou questões do banco por esse caminho deve conferir os tópicos
+- [x] Raio-X não abria depois de apagar a prova da banca filtrada
+- [x] Avisos como "Tópico arquivado. Desfazer" sumiam na hora
+- [x] Texto digitado e ainda não salvo (um prazo, por exemplo) sumia ao trocar de app e voltar
+- [x] Procurar "5º" ou "art. 5º" dentro de uma lei trazia dezenas de artigos
+- [x] Desempenho por banca: treino com bancas misturadas contava tudo para a primeira. Vale para os treinos novos; os antigos ficam como foram gravados
+- [x] Certo ou errado parava no item se a tela fosse trocada logo depois de acertar
+- [x] A conferência do backup não mostrava as redações (elas já eram salvas)
+
 ## Editais de Itaitinga/CE (IDIB, 24/12/2026)
 | Edital | Cargos | Prova | Página oficial |
 | --- | --- | --- | --- |

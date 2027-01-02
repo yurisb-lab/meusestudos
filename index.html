@@ -273,7 +273,7 @@ dialog h2{font-size:1.25rem;margin-bottom:var(--e2)}
 <script>
 'use strict';
 /* ============ utilidades ============ */
-const VERSAO='4.2 (26/12/2026)';
+const VERSAO='4.3 (02/01/2027)';
 const DEMO=new URLSearchParams(location.search).get('demo')==='1';
 const FUSO='America/Fortaleza';
 const $=(s,r=document)=>r.querySelector(s);
@@ -1170,12 +1170,14 @@ T.desempenho=()=>{
   const ss=Dados.todos('sessoes'),sq=sequencia(),h0=hoje();
   if(!ss.length)return{titulo:'Desempenho',volta:'mais',corpo:vazio('Ainda sem números','Conclua blocos e anote questões e acertos. O resumo aparece aqui.',h`<a class="b pri" href="#/hoje">Ir para Hoje</a>`)};
   const l=periodo?ss.filter(s=>s.data>somaDias(h0,-periodo)):ss,t=numeros(l),al=new Map(alertas().map(a=>[a.f.id,a]));
-  const grupo=(k,n)=>{const m=new Map();for(const s of l){const c=k(s);if(c==null)continue;const x=m.get(c)||{c,nome:n(s),l:[]};x.l.push(s);m.set(c,x)}return[...m.values()].map(x=>({...x,...numeros(x.l)}))};
+  /* treino com várias bancas guarda a conta de cada uma; se o registro foi corrigido à mão, vale a banca dele */
+  const porBanca=l.flatMap(s=>{const b=Object.values(s.bancas||{}),n=k=>b.reduce((a,x)=>a+x[k],0);return b.length>1&&n('feitas')===s.feitas&&n('acertos')===s.acertos?b.map(x=>({banca:x.nome,feitas:x.feitas,acertos:x.acertos,minutos:s.minutos*x.feitas/s.feitas})):[s]});
+  const grupo=(k,n,l0=l)=>{const m=new Map();for(const s of l0){const c=k(s);if(c==null)continue;const x=m.get(c)||{c,nome:n(s),l:[]};x.l.push(s);m.set(c,x)}return[...m.values()].map(x=>({...x,...numeros(x.l)}))};
   const pct=x=>x.pct==null?'sem questões':h`${x.pct}%`,tab=(cab,ls)=>h`<table><thead><tr><th scope="col">${cab}</th><th scope="col">Horas</th><th scope="col">Questões</th><th scope="col">Acerto</th></tr></thead><tbody>${ls}</tbody></table>`;
   const tr=x=>h`<tr class="${al.has(x.c)?'ruim':''}"><th scope="row">${x.nome}${al.has(x.c)&&h`<small>${ic('alerta')}em alerta</small>`}</th><td>${fmtMin(x.minutos)}</td><td>${x.feitas}</td><td>${x.pct==null?'–':x.pct+'%'}</td></tr>`;
   const ds=grupo(s=>s.frente||'x'+norm(s.disciplina),s=>nomeMateria(s.frente,s.disciplina)).sort((a,b)=>b.minutos-a.minutos);
   for(const f of frentes())if(!ds.some(d=>d.c===f.id))ds.push({c:f.id,nome:nomeFrente(f),minutos:0,feitas:0,pct:null});
-  const tp=grupo(s=>s.topicoId||null,s=>s.topico),fracos=tp.filter(x=>x.feitas).sort((a,b)=>a.pct-b.pct||b.feitas-a.feitas).slice(0,10),bs=grupo(s=>s.feitas?norm(s.banca)||'':null,s=>s.banca||'Não informada').sort((a,b)=>b.feitas-a.feitas);
+  const tp=grupo(s=>s.topicoId||null,s=>s.topico),fracos=tp.filter(x=>x.feitas).sort((a,b)=>a.pct-b.pct||b.feitas-a.feitas).slice(0,10),bs=grupo(s=>s.feitas?norm(s.banca)||'':null,s=>s.banca||'Não informada',porBanca).sort((a,b)=>b.feitas-a.feitas);
   return{titulo:'Desempenho',volta:'mais',corpo:h`<h2 style="font-size:1.125rem">${sq.n?`${plural(sq.n,'dia seguido','dias seguidos')} de estudo`:'Nenhum dia seguido agora'}</h2>
    <div class="cartela" role="img" aria-label="Dias com estudo nas últimas duas semanas">${Array.from({length:14},(_,i)=>somaDias(h0,i-13)).map(d=>bolha(sq.dias.has(d)?'cheia':'',+d.slice(8)))}</div>
    <p class="nota mt1">Últimos 14 dias. Seu recorde é de ${plural(sq.melhor,'dia','dias')}. Dia de revisão também conta.</p>
@@ -1269,7 +1271,7 @@ async function contabiliza(t,lista){
   for(const{q,resp,seg}of lista){
     const certo=resp===q.gabarito,id=[t.id2,dia,q.materia||norm(q.disciplina),q.topicoId||''].join('|');
     const s=S.get(id)||{id,criadaEm:agora,data:dia,minutos:0,segundos:0,feitas:0,acertos:0,banca:q.banca||'',frente:q.materia||'',disciplina:nomeMateria(q.materia,q.disciplina)||'Outras questões',topicoId:q.topicoId||null,topico:q.topico||'',...Dados.pega('sessoes',id),auto:true};
-    s.feitas++;s.acertos+=certo;if(conta)s.segundos+=seg||0;s.minutos=Math.round(s.segundos/60);S.set(id,s);
+    s.feitas++;s.acertos+=certo;const kb=norm(q.banca),y=(s.bancas||{})[kb]||{nome:q.banca||'',feitas:0,acertos:0};s.bancas={...s.bancas,[kb]:{...y,feitas:y.feitas+1,acertos:y.acertos+certo}};if(conta)s.segundos+=seg||0;s.minutos=Math.round(s.segundos/60);S.set(id,s);
     let c=cartaoDaQuestao(q.id);
     if(!certo){c=c?motor?avalia(c,1):{...c,proximaRevisao:somaDias(dia,1)}:await cartaoDoErro(q);C.push({...c,arquivado:false})}
     R.push({id:novoId(),questaoId:q.id,cartaoId:c?c.id:null,resposta:resp,acertou:certo,motivo:'',nota:certo?3:1,origem:t.modo,data:dia,criadaEm:agora});
@@ -1447,6 +1449,7 @@ let rx={banca:'',materia:''};
 T.raiox=()=>{
   const ps=new Map(provas().map(p=>[p.id,p])),todas=Dados.todos('questoes').filter(q=>ps.has(q.provaId));
   if(!todas.length)return{titulo:'Raio-X',volta:'questoes',corpo:vazio('Sem provas para analisar','O Raio-X conta quantas vezes cada assunto caiu nas provas que você importou.',h`<a class="b pri" href="#/prova-nova">Importar prova</a>`)};
+  if(rx.banca&&!todas.some(q=>q.banca===rx.banca))rx={banca:'',materia:''}; /* a prova dessa banca foi apagada */
   const bs=[...new Set([...ps.values()].map(p=>p.banca).filter(Boolean))],l=todas.filter(q=>!rx.banca||q.banca===rx.banca),u=ultimas(),np=new Set(l.map(q=>q.provaId)).size;
   const ag=(k,n,x)=>{const m=new Map();for(const q of x){const c=k(q);if(!c)continue;const y=m.get(c)||{c,nome:n(q),n:0,p:new Set(),f:0,a:0};y.n++;y.p.add(q.provaId);if(u.has(q.id)){y.f++;y.a+=u.get(q.id).acertou}m.set(c,y)}return[...m.values()].sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome))};
   const ds=ag(q=>q.materia||norm(q.disciplina)||'-',q=>nomeMateria(q.materia,q.disciplina)||'Sem disciplina',l),d=ds.find(x=>x.c===rx.materia)||ds.find(x=>frente(x.c))||ds[0],qs=l.filter(q=>(q.materia||norm(q.disciplina)||'-')===d.c),tp=ag(q=>q.topicoId,q=>q.topico,qs),sem=qs.filter(q=>!q.topicoId).length,f=frente(d.c),mx=Math.max(1,...tp.map(x=>x.n));
@@ -1461,6 +1464,8 @@ T.raiox=()=>{
 };
 const semTopico=m=>Dados.todos('questoes').filter(q=>q.provaId&&q.materia===m&&!q.topicoId&&!q.arquivada).sort((a,b)=>a.provaId.localeCompare(b.provaId)||a.numero-b.numero);
 const loteIA=m=>semTopico(m).slice(0,40);
+/* código curto de cada questão. O começo do id não serve: nas provas do banco ele é igual para a prova inteira */
+const codQ=id=>{let a=5381;for(const c of id)a=(Math.imul(a,33)^c.charCodeAt(0))>>>0;return'q'+a.toString(36)};
 function pedidoClassifica(f){
   const ts=topicosDaFrente(f);
   return`Classifique cada questão de prova abaixo em UM tópico do edital.
@@ -1474,7 +1479,7 @@ TÓPICOS
 ${ts.map((t,i)=>`T${i+1}: ${t.titulo.slice(0,220)}`).join('\n')}
 
 QUESTÕES
-${loteIA(f.id).map(q=>`[${q.id.slice(0,8)}] ${q.enunciado.replace(/\s+/g,' ').slice(0,420)} | A) ${(q.alternativas[0]||'').slice(0,90)}`).join('\n')}`;
+${loteIA(f.id).map(q=>`[${codQ(q.id)}] ${q.enunciado.replace(/\s+/g,' ').slice(0,420)} | A) ${(q.alternativas[0]||'').slice(0,90)}`).join('\n')}`;
 }
 T.classificar=m=>{const f=frente(m),l=f?semTopico(m):[];if(!f)return T.sumiu();const ts=topicosDaFrente(f);
   if(!l.length||!ts.length)return{titulo:'Classificar',volta:'raiox',corpo:vazio(ts.length?'Tudo classificado':'Disciplina sem tópicos',ts.length?`Todas as questões de ${f.nome} têm tópico.`:'Adicione os tópicos na aba Edital.',h`<a class="b pri" href="#/raiox">Ver o Raio-X</a>`)};
@@ -1730,7 +1735,9 @@ const GRAM=[
 /* ============ lei seca ============ */
 /* As leis do app ficam em leis/*.json, com o texto oficial sem alteração. As que você cola ficam no aparelho. */
 let indiceLeis=null,falhaLeis='',leisAbertas=new Map(),vindo=new Map();
-const redesenha=(...rs)=>{if(rs.includes(rota()[0])&&!$('#dlg').open){const y=scrollY;desenha();scrollTo(0,y)}};
+/* há texto digitado que ainda não foi salvo: redesenhar a tela apagaria */
+const escrevendo=()=>[...document.querySelectorAll('#tela textarea,#tela input:not([type=radio]):not([type=checkbox]):not([type=file])')].some(e=>e.value!==e.defaultValue);
+const redesenha=(...rs)=>{if(rs.includes(rota()[0])&&!$('#dlg').open&&!escrevendo()){const y=scrollY;desenha();scrollTo(0,y)}};
 function buscaIndice(){return vindo.get('')||(()=>{const p=fetch('leis/indice.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{indiceLeis=j;falhaLeis=''}).catch(()=>{vindo.delete('');falhaLeis='Não consegui buscar a lista de leis. Confira a internet.'});vindo.set('',p);return p})()}
 const leis=()=>[...(indiceLeis||[]).filter(l=>!l.quadro),...Dados.todos('leis').map(l=>({id:l.id,nome:l.nome,apelido:l.apelido,ementa:l.ementa||'',fonte:l.fonte,conferidoEm:l.conferidoEm,artigos:l.artigos.length,minha:true,temas:[],topicoId:l.topicoId}))];
 const urlLei=l=>`leis/${l.id}.json?v=${l.versao||l.conferidoEm}`;
@@ -1793,8 +1800,8 @@ T.leis=()=>{if(!indiceLeis&&!falhaLeis)buscaIndice().then(()=>redesenha('leis'))
 let buscaNaLei='';
 T.lei=id=>{
   const L=leiPronta(id);if(!L)return esperaLei(id,'leis');
-  const q=norm(buscaNaLei),num=/^(?:art\w*\.?\s*)?(\d+(?:-[a-z]+)?)$/i.exec(buscaNaLei.trim());
-  let as=L.artigos;if(num)as=as.filter(a=>a.numero.toLowerCase().split(' ').pop()===num[1].toLowerCase());else if(q)as=as.filter(a=>normArt(a).includes(q));
+  const q=norm(buscaNaLei),num=/^(?:art\w*\.?\s*)?(\d+)\s*[º°ª]?(-[a-z]+)?$/i.exec(buscaNaLei.trim());
+  let as=L.artigos;if(num)as=as.filter(a=>a.numero.toLowerCase().split(' ').pop()===(num[1]+(num[2]||'')).toLowerCase());else if(q)as=as.filter(a=>normArt(a).includes(q));
   const g=[];for(const a of as){const k=a.secao||'';if(!g.length||g[g.length-1].k!==k)g.push({k,l:[]});g[g.length-1].l.push(a)}
   const it=a=>{const n=notaLei(id,a.numero);return linha(`artigo/${id}/${encodeURIComponent(a.numero)}`,rotArt(a.numero),[/^REVOGADO/.test(a.nota||'')&&'REVOGADO',a.titulo?a.titulo+': '+resumo(a.texto):resumo(a.texto),n&&(n.grifos.length&&'grifado'),n&&n.anotacao&&'com anotação'].filter(Boolean).join(' · '))};
   const tudo=!!q||g.length<4;
@@ -1861,7 +1868,7 @@ T['lei-conferir']=()=>{if(!leiRasc||!leiRasc.artigos)return T['lei-nova']();cons
 /* áudio: um parágrafo de cada vez, para o aparelho não cortar textos longos */
 const voz={lei:null,num:null,par:0,vez:0};
 const ROM={I:1,V:5,X:10,L:50,C:100,D:500,M:1000},romano=s=>[...s].reduce((a,c,i)=>a+(ROM[c]<(ROM[s[i+1]]||0)?-ROM[c]:ROM[c]),0);
-const paraFalar=t=>t.replace(/^([IVXLCDM]+)\s*[-–—]\s*/,(_,r)=>`Inciso ${romano(r)}: `).replace(/^([a-z])\)\s*/,'Alínea $1: ').replace(/§§/g,'parágrafos').replace(/§\s*/g,'parágrafo ').replace(/\barts\.\s*/gi,'artigos ').replace(/\bart\.\s*/gi,'artigo ').replace(/\bn[º°o]\s*/gi,'número ').replace(/\binc\.\s*/gi,'inciso ');
+const paraFalar=t=>t.replace(/^([IVXLCDM]+)\s*[-–—]\s*/,(_,r)=>`Inciso ${romano(r)}: `).replace(/^([a-z])\)\s*/,'Alínea $1: ').replace(/§§/g,'parágrafos').replace(/§\s*/g,'parágrafo ').replace(/\barts\.\s*/gi,'artigos ').replace(/\bart\.\s*/gi,'artigo ').replace(/\bn\.?\s?[º°]s?\s*/gi,'número ').replace(/\binc\.\s*/gi,'inciso ');
 function parteFala(t){const r=[];for(let s of t.match(/[^.;:!?]+[.;:!?]*\s*/g)||[t]){while(s.length>200){const i=s.lastIndexOf(' ',200);r.push(s.slice(0,i>50?i:200));s=s.slice(i>50?i:200)}if(r.length&&r[r.length-1].length+s.length<200)r[r.length-1]+=s;else r.push(s)}return r.filter(x=>x.trim())}
 function cala(){if(voz.lei){voz.lei=null;voz.vez++;try{speechSynthesis.cancel()}catch(e){}}}
 function falaArtigo(id,num,par=0){
@@ -2231,6 +2238,7 @@ T.rapido=()=>{
   return{titulo:`Item ${rap.i+1}`,volta:'questoes',form:1,corpo:h`<div class="relogio-sim"><span id="relrap" role="timer"></span><button class="b" data-a="fimRapido">Parar</button></div><p class="nota">${[materiaDaQuestao(q),etiqueta(q),`${rap.ac} de ${rap.n} certos`].filter(Boolean).join(' · ')}</p>${apoio(q)}<div class="mt2">${corpoQuestao(q)}</div>
    ${rap.r?h`${gabaritada(q,rap.r)}<h2 class="mt2" id="como" tabindex="-1">${rap.r===q.gabarito?'Certo':'Errou'}</h2>${explica(q)}${rap.r!==q.gabarito&&h`<button class="b pri gr mt2" data-a="segueRapido">Próximo item</button>`}`:h`<div class="bs mt3"><button class="b gr" data-a="respondeRapido" data-n="A">Certo</button><button class="b gr" data-a="respondeRapido" data-n="B">Errado</button></div>`}`};
 };
+const passaRapido=()=>{rap.r='';rap.i++;rap.ini=Date.now();if(rap.i>=rap.ids.length||Date.now()>=rap.ate)rap.fim=true};
 function tiqueRapido(){const e=$('#relrap');if(!e||!rap||rap.fim)return clearInterval(relRap);const r=rap.ate-Date.now();e.textContent=fmtRel(Math.max(0,r/1000));if(r<=0&&!rap.r){rap.fim=true;apita();desenha()}}
 /* complete a lei: esconde um número ou palavra que muda o sentido e oferece opções tiradas da mesma lei */
 const CHAVE2=new Set('vedado vedada proibido obrigatorio facultativo privativa exclusiva apenas somente sempre nunca podera devera poderao deverao dias meses anos horas dois duas tres quatro cinco seis sete oito nove dez doze quinze vinte trinta quarenta cinquenta sessenta oitenta noventa cento'.split(' ')),NUMS=new Set('dois duas tres quatro cinco seis sete oito nove dez doze quinze vinte trinta quarenta cinquenta sessenta oitenta noventa cento'.split(' ')),TROCA={vedado:['permitido','facultado','obrigatório'],vedada:['permitida','facultada','obrigatória'],proibido:['permitido','facultativo','obrigatório'],obrigatorio:['facultativo','proibido','dispensado'],facultativo:['obrigatório','proibido','dispensado'],privativa:['concorrente','comum','suplementar'],exclusiva:['concorrente','comum','compartilhada'],apenas:['também','inclusive','exceto'],somente:['também','inclusive','salvo'],sempre:['nunca','raramente','às vezes'],nunca:['sempre','às vezes','em regra'],podera:['deverá','não poderá','deve'],devera:['poderá','não deverá','pode'],poderao:['deverão','não poderão','devem'],deverao:['poderão','não deverão','podem'],dias:['meses','anos','horas'],meses:['dias','anos','semanas'],anos:['meses','dias','semestres'],horas:['dias','minutos','semanas']};
@@ -2523,7 +2531,7 @@ T.ajustes=()=>{
 };
 T.backup=()=>{
   const c=cfg(),n=k=>Dados.todos(k).length;
-  if(restaura){const r=restaura.dados,q=[['concursos','Concursos'],['topicos','Tópicos'],['sessoes','Estudos registrados'],['materiais','Materiais'],['provas','Provas'],['questoes','Questões'],['simulados','Simulados'],['cartoes','Cartões'],['leis','Leis coladas'],['notasLei','Artigos com marcas']];
+  if(restaura){const r=restaura.dados,q=[['concursos','Concursos'],['topicos','Tópicos'],['sessoes','Estudos registrados'],['materiais','Materiais'],['provas','Provas'],['questoes','Questões'],['simulados','Simulados'],['cartoes','Cartões'],['leis','Leis coladas'],['notasLei','Artigos com marcas'],['redacoes','Redações']];
     return{titulo:'Restaurar',volta:'mais',form:1,corpo:h`<p>Backup de <b>${restaura.geradoEm?new Date(restaura.geradoEm).toLocaleString('pt-BR',{timeZone:FUSO,dateStyle:'short',timeStyle:'short'}):'data desconhecida'}</b>.</p>
      <table class="mt2"><thead><tr><th scope="col">O que muda</th><th scope="col">Agora</th><th scope="col">Backup</th></tr></thead><tbody>${q.map(([k,t])=>h`<tr><th scope="row">${t}</th><td>${n(k)}</td><td>${r[k].length}</td></tr>`)}</tbody></table>
      <p class="aviso mt2">Tudo o que está no app agora será <b>substituído</b> pelo backup.${n('sessoes')>r.sessoes.length?' O app tem mais estudos registrados do que o arquivo.':''}</p>
@@ -2555,7 +2563,7 @@ function desenha(){
     if(!['lei','artigo'].includes(nome))buscaNaLei='';if(nome!=='artigo')$('#selecao').hidden=true;
     lt.vistas=new Set();falhaLei={};falhaMat={};if(nome==='treino')vista=Date.now();if(nome!=='leitor')fechaPdf();
     if(!['lei-nova','lei-conferir'].includes(nome))leiRasc=null;if(!['edital-pdf','conferir','importar'].includes(nome))edp=null;
-    $('#recado').hidden=true;
+    if(Date.now()-recadoEm>600)$('#recado').hidden=true; /* o aviso dado junto com a troca de tela continua */
   }
   const t=telaAtual=(Object.hasOwn(T,nome)?T[nome]:T.sumiu)(...r.slice(1));
   document.title=t.titulo+' · Estudos';
@@ -2575,9 +2583,9 @@ function desenha(){
 }
 let voltando=true,jaAbriu=false;
 addEventListener('hashchange',()=>{if(Dados.pronto)desenha()});
-let recadoT;
+let recadoT,recadoEm=0;
 function recado(txt,botao,acao){
-  const r=$('#recado');clearTimeout(recadoT);
+  const r=$('#recado');clearTimeout(recadoT);recadoEm=Date.now();
   r.innerHTML=h`<span>${txt}</span>${botao&&h`<button type="button">${botao}</button>`}`.s;r.hidden=false;
   if(botao)r.querySelector('button').onclick=()=>{r.hidden=true;acao()};
   if(!botao||botao==='Desfazer')recadoT=setTimeout(()=>r.hidden=true,botao?7000:4000);
@@ -2761,7 +2769,7 @@ const F={
     const fr=o.frente&&frente(o.frente),c=cfg(),dia=f.dataset.crono?sessRasc.s.data:o.data;
     if(!velha&&!fr)return mostraErro('Escolha a disciplina.');if(!dataValida(dia||''))return mostraErro('Escolha o dia do estudo.');if(dia>hoje())return mostraErro('O dia do estudo não pode ser no futuro.');
     const t=o.topicoId&&topicoDoGrupo(o.topicoId);
-    const s={criadaEm:Date.now(),...velha,id:velha?velha.id:novoId(),data:dia,minutos:min,...(velha&&velha.auto?{segundos:min*60}:{}),feitas:fe,acertos:ac,banca:(o.banca||'').trim(),...(fr?{frente:fr.id,disciplina:nomeFrente(fr),topicoId:t?t.grupo:null,topico:t?t.titulo:''}:{})};
+    const s={criadaEm:Date.now(),...velha,id:velha?velha.id:novoId(),data:dia,minutos:min,...(velha&&velha.auto?{segundos:min*60}:{}),...(velha&&velha.bancas&&(o.banca||'').trim()!==velha.banca?{bancas:null}:{}),feitas:fe,acertos:ac,banca:(o.banca||'').trim(),...(fr?{frente:fr.id,disciplina:nomeFrente(fr),topicoId:t?t.grupo:null,topico:t?t.titulo:''}:{})};
     const antes=semana().minutos,bid=f.dataset.bloco||o.contaBloco,p=bid&&!velha?conclui(c,bid,s.id):{};
     if(!velha&&fe>ac)p.errosPendentes={n:fe-ac,materia:fr.id==='simulado'?'':fr.id,nome:fr.id==='simulado'?'':nomeFrente(fr),topicoId:t?t.grupo:'',banca:s.banca};
     await gravaCfg(p,{sessoes:[s],topicos:t&&o.status&&!velha?irmaos(t.grupo).map(x=>({...x,status:o.status})):[]},f.dataset.crono?{config:['cronometro']}:{});
@@ -2850,8 +2858,8 @@ Object.assign(A,{
   async apagaMarca(b){await gravaCfg({marcas:cfg().marcas.filter(m=>m.id!==b.id)});const y=scrollY;desenha();scrollTo(0,y)},
   iniciaRapido(){const m=$('#rapmat').value,u=ultimas(),l=itensCE(m).map(q=>({q,k:(u.has(q.id)?u.get(q.id).criadaEm:0)+Math.random()})).sort((a,b)=>a.k-b.k).slice(0,60).map(x=>x.q.id);prepSom();rap={ids:l,i:0,ac:0,n:0,er:[],r:'',ate:Date.now()+3e5,t:novoTreino('rapido',[]),ini:Date.now(),fim:false};desenha();scrollTo(0,0)},
   async respondeRapido(b){if(!rap||rap.r||rap.fim)return;const q=Dados.pega('questoes',rap.ids[rap.i]),ok=b.n===q.gabarito;rap.r=b.n;rap.n++;rap.ac+=ok;if(!ok)rap.er.push(q.id);
-    await Dados.grava(await contabiliza(rap.t,[{q,resp:b.n,seg:Math.min(120,Math.round((Date.now()-rap.ini)/1000))}]));desenha();if(ok)setTimeout(()=>{if(rap&&rap.r&&rota()[0]==='rapido')A.segueRapido()},700)},
-  segueRapido(){rap.r='';rap.i++;rap.ini=Date.now();if(rap.i>=rap.ids.length||Date.now()>=rap.ate)rap.fim=true;desenha();scrollTo(0,0)},
+    await Dados.grava(await contabiliza(rap.t,[{q,resp:b.n,seg:Math.min(120,Math.round((Date.now()-rap.ini)/1000))}]));desenha();const x=rap,i=rap.i;if(ok)setTimeout(()=>{if(rap!==x||x.i!==i||!x.r||x.fim)return;if(rota()[0]==='rapido')A.segueRapido();else passaRapido()},700)},
+  segueRapido(){passaRapido();desenha();scrollTo(0,0)},
   fimRapido(){rap.fim=true;rap.r='';desenha()},outroRapido(){rap=null;desenha()},
   respondeLacuna(b){if(lac.r)return;lac.r=b.n;lac.ac+=b.n===lac.l[lac.i].w;desenha();const c=$('#como');if(c)c.focus({preventScroll:true})},
   segueLacuna(){lac.i++;lac.r='';desenha();scrollTo(0,0)},maisLacuna(){lac=null;desenha();scrollTo(0,0)},
@@ -2898,7 +2906,7 @@ let tempos={};
 function tempoTreino(){const t=treino();if(!t)return;tempos={...t.tempos};const its=t.itens.filter(id=>Dados.pega('questoes',id)),q=its[t.i],s=tempoVista();if(q&&t.rodando&&!(t.modo!=='simulado'&&t.resp[q]))tempos[q]=(tempos[q]||0)+s}
 async function comecaSimulado(x,itens){
   if(!itens.length)return recado('Nenhuma questão com gabarito para este simulado.');
-  prepSom();await Dados.grava({config:[novoTreino('simulado',itens,x)]});vista=Date.now();voltando=false;vai('treino')}
+  $('#recado').hidden=true;prepSom();await Dados.grava({config:[novoTreino('simulado',itens,x)]});vista=Date.now();voltando=false;vai('treino')}
 Object.assign(M,{
   async checaLevar(e){const k=e.dataset.id+'|'+e.value,x={...cfg().checks};if(e.checked)x[k]=true;else delete x[k];await gravaCfg({checks:x})},
   cmpA(e){vai('comparar/'+e.value)},cmpB(e){vai(`comparar/${e.dataset.id}/${e.value}`)},
@@ -2933,7 +2941,7 @@ Object.assign(F,{
     Object.assign(q,{enunciado:x.enunciado,alternativas:x.alternativas,gabarito:LETRAS.includes(o.gabarito)?o.gabarito:'',anulada:o.gabarito==='X',textoBase:o.base.trim(),problemas:x.alternativas.length<2?['sem alternativas']:[],mexida:true});vai('prova-conferir')},
   async classifica(f,o){
     const fr=frente(f.dataset.id),ts=topicosDaFrente(fr),m=/\{[\s\S]*\}/.exec(o.texto);let j;try{j=JSON.parse(m[0])}catch(e){return mostraErro('Não entendi a resposta. Copie do primeiro { até o último }.')}
-    const muda=[];let zero=0;for(const q of semTopico(fr.id)){const v=/^T?(\d+)$/i.exec(String(j[q.id.slice(0,8)]??''));if(!v)continue;const t=ts[+v[1]-1];if(t)muda.push({...q,topicoId:t.grupo,topico:t.titulo,topicoPor:'ia'});else zero++}
+    const muda=[];let zero=0;for(const q of semTopico(fr.id)){const v=/^T?(\d+)$/i.exec(String(j[codQ(q.id)]??''));if(!v)continue;const t=ts[+v[1]-1];if(t)muda.push({...q,topicoId:t.grupo,topico:t.titulo,topicoPor:'ia'});else zero++}
     if(!muda.length)return mostraErro(zero?'O Claude não achou tópico para nenhuma. Classifique à mão.':'Os códigos não batem com as questões deste lote. Copie o pedido de novo.');
     await Dados.grava({questoes:muda});desenha();scrollTo(0,0);recado(`${plural(muda.length,'questão classificada','questões classificadas')}${zero?`, ${zero} sem tópico`:''}.`)}
 });
@@ -3073,7 +3081,7 @@ function leBackup(txt){
     concursos:l('concursos').map(c=>({...c,nome:S(c.nome)||'Concurso',cargo:S(c.cargo),banca:S(c.banca),link:S(c.link),regrasCorte:S(c.regrasCorte),dataProva:dia(c.dataProva),prazos:limpaPrazos(c.prazos),fisico:limpaFisico(c.fisico),levar:Array.isArray(c.levar)?c.levar.map(S).filter(Boolean):undefined,
       disciplinas:L(c.disciplinas).filter(d=>d&&typeof d.id==='string').map(d=>({...d,nome:S(d.nome),grupo:S(d.grupo)||d.id,nQuestoes:N(d.nQuestoes),peso:N(d.peso,1),minimo:d.minimo==null?null:N(d.minimo),dificuldade:inteiro(d.dificuldade,1,3,2)}))})),
     topicos:l('topicos').map(t=>({...t,titulo:S(t.titulo),grupo:S(t.grupo)||t.id,ordem:N(t.ordem),status:st(t.status)})),
-    sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm)})),
+    sessoes:l('sessoes').filter(s=>dia(s.data)).map(s=>({...s,disciplina:S(s.disciplina),topico:S(s.topico),minutos:N(s.minutos),feitas:N(s.feitas),acertos:N(s.acertos),banca:S(s.banca),criadaEm:N(s.criadaEm),...(s.bancas&&typeof s.bancas==='object'?{bancas:Object.fromEntries(Object.entries(s.bancas).filter(([,b])=>b&&typeof b==='object').map(([k,b])=>[k,{nome:S(b.nome),feitas:N(b.feitas),acertos:N(b.acertos)}]))}:{})})),
     materiais:l('materiais').map(m=>({...m,titulo:S(m.titulo),url:S(m.url),tipo:Object.hasOwn(TIPOS,m.tipo)?m.tipo:'link',texto:S(m.texto),arquivoId:S(m.arquivoId)||null,arquivoNome:S(m.arquivoNome),arquivoTam:N(m.arquivoTam),topicoIds:L(m.topicoIds).map(S)})),
     questoes:l('questoes').map(q=>({...q,enunciado:S(q.enunciado),alternativas:L(q.alternativas).map(S).slice(0,5),gabarito:S(q.gabarito),materia:S(q.materia),disciplina:S(q.disciplina),topicoId:S(q.topicoId),topico:S(q.topico),banca:S(q.banca),ano:N(q.ano)||null,origem:S(q.origem),comentario:S(q.comentario),textoBase:S(q.textoBase),tema:MATS[q.tema]?q.tema:'',cargo:S(q.cargo),tipo:q.tipo==='ce'?'ce':'',provaId:S(q.provaId),inedita:q.inedita===true,aula:S(q.aula),lei:S(q.lei),artigo:S(q.artigo),trecho:S(q.trecho),numero:N(q.numero),pagina:N(q.pagina),anulada:!!q.anulada,criadaEm:N(q.criadaEm)})),
     provas:l('provas').map(p=>({...p,nome:S(p.nome)||'Prova',banca:S(p.banca),cargo:S(p.cargo),orgao:S(p.orgao),link:urlBoa(p.link)?p.link:'',tipo:S(p.tipo),ano:N(p.ano)||null,criadaEm:N(p.criadaEm),arquivoId:S(p.arquivoId)||null})),
@@ -3129,7 +3137,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible'){escondido=Date.now();if(redT)salvaRed().catch(falhou);return}
   if(escondido&&vista)vista+=Date.now()-escondido;
   telaAcesa();
-  if(!telaAtual.form&&rotaAtual!==null)confereAlerta().then(desenha,falhou); /* o dia pode ter virado */
+  if(!telaAtual.form&&rotaAtual!==null)confereAlerta().then(()=>escrevendo()||desenha(),falhou); /* o dia pode ter virado */
   if(Date.now()-ultimaChecagem>30*6e4&&navigator.serviceWorker&&navigator.serviceWorker.controller){ultimaChecagem=Date.now();navigator.serviceWorker.controller.postMessage('verificar')}
 });
 
@@ -3137,7 +3145,7 @@ document.addEventListener('visibilitychange',()=>{
 (async()=>{
   try{await Dados.abrir()}
   catch(e){console.error(e);$('#tela').innerHTML=h`<div class="vazio"><h2>Não consegui abrir seus dados</h2><p>${e&&e.message||''} Se você está em uma aba anônima, abra em uma aba normal. Se não, feche o app e abra de novo.</p></div>`.s;return}
-  Dados.aoMudar=()=>{if(!telaAtual.form)desenha()};
+  Dados.aoMudar=()=>{if(!telaAtual.form&&!escrevendo())desenha()};
   if(DEMO){
     if(!Dados.todos('concursos').length)await semeia();
     $('#faixa').innerHTML='<div class="faixa"><span>Demonstração (exemplo)</span><button data-a="zeraDemo">Zerar</button><a href="./">Sair</a></div>';
